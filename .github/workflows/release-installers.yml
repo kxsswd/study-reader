@@ -57,7 +57,7 @@ jobs:
             src-tauri/target/release/bundle/appimage/*.AppImage
             src-tauri/target/release/bundle/deb/*.deb
 
-   build-android:
+  build-android:
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
@@ -104,7 +104,6 @@ jobs:
         with:
           name: StudyReader-Android-APK
           path: signed-apk/StudyReader-Android-signed.apk
-
 
   publish-release:
     needs: [build-desktop, build-android]
