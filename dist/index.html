@@ -108,9 +108,43 @@ html, body {
   flex-shrink: 0;
   z-index: 60;
 }
-body.is-mobile-os .desktop-preview-btn { display: none; }
+@media (pointer: coarse) {
+  .top-chrome {
+    padding-top: max(env(safe-area-inset-top, 0px), 38px);
+  }
+  .desktop-preview-btn { display: none !important; }
+  .desk-surface { padding-bottom: max(18px, calc(12px + env(safe-area-inset-bottom, 14px))); }
+  .reader-footer { padding-bottom: env(safe-area-inset-bottom, 12px); min-height: 54px; }
+}
+body.is-mobile-os .top-chrome { padding-top: max(var(--safe-top), 38px); }
+body.is-mobile-os .desktop-preview-btn { display: none !important; }
 body.is-mobile-os .desk-surface { padding-bottom: calc(18px + var(--safe-bottom)); }
 body.is-mobile-os .reader-footer { padding-bottom: var(--safe-bottom); height: calc(46px + var(--safe-bottom)); }
+
+.desk-surface.drag-over {
+  box-shadow: 0 -18px 42px rgba(245, 206, 120, 0.45), inset 0 0 0 3px rgba(245, 206, 120, 0.75);
+}
+.drag-ghost-book {
+  position: fixed;
+  z-index: 200;
+  width: 92px;
+  height: 128px;
+  border-radius: 5px 9px 9px 5px;
+  pointer-events: none;
+  background-size: cover;
+  background-position: center;
+  box-shadow: -8px 22px 36px rgba(0,0,0,0.55), inset 6px 0 10px rgba(255,255,255,0.25);
+  transition: transform 0.08s linear;
+  display: flex;
+  align-items: flex-end;
+  padding: 8px;
+  color: #FFF;
+  font-family: var(--font-serif);
+  font-size: 11px;
+  font-weight: 700;
+  text-shadow: 0 1px 4px rgba(0,0,0,0.85);
+}
+.book-spine { touch-action: none; }
 .brand {
   display: flex;
   align-items: center;
@@ -945,6 +979,80 @@ body.theme-dark .tab-fmt { background: rgba(61,166,158,0.22); color: #7CD5CE; }
   overflow: hidden;
 }
 
+.shelf-search-bar {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.shelf-search-input {
+  border: 1px solid rgba(235, 206, 162, 0.35);
+  background: rgba(26, 18, 12, 0.58);
+  color: #FFF6E8;
+  font-family: var(--font-ui);
+  font-size: 12.5px;
+  padding: 6px 11px;
+  border-radius: 8px;
+  width: 170px;
+  outline: none;
+}
+.shelf-search-input::placeholder { color: #CBB394; }
+.shelf-sort-select {
+  border: 1px solid rgba(235, 206, 162, 0.35);
+  background: rgba(26, 18, 12, 0.58);
+  color: #FFF6E8;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  padding: 6px 8px;
+  border-radius: 8px;
+}
+.book-spread.scroll-mode {
+  max-width: 740px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+.manga-pages.webtoon {
+  grid-template-columns: 1fr !important;
+  gap: 4px;
+}
+.manga-pages.webtoon .manga-page-frame {
+  max-width: 680px;
+  border: none;
+  border-radius: 0;
+}
+.reader-progress-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  max-width: 340px;
+  margin: 0 12px;
+}
+.reader-progress-wrap input[type="range"] {
+  flex: 1;
+  height: 4px;
+}
+.drawer-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-bottom: 1px solid var(--reader-border);
+}
+.search-in-book-row {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.search-in-book-row input {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid var(--reader-border);
+  background: var(--reader-bg);
+  color: var(--reader-ink);
+  border-radius: 7px;
+  padding: 6px 9px;
+  font-size: 12.5px;
+}
 .reader-canvas-wrap {
   flex: 1;
   min-width: 0;
@@ -1169,7 +1277,7 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
   z-index: 30;
 }
 .side-drawer.open { display: flex; }
-.drawer-tabs { display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid var(--reader-border); }
+
 .drawer-tab {
   border: none;
   background: transparent;
@@ -1440,6 +1548,7 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
 }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@zip.js/zip.js@2.7.29/dist/zip-no-worker.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
 </head>
 <body class="theme-sepia">
 <div class="viewport-stage">
@@ -1474,7 +1583,14 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
           <h1>我的私人书房</h1>
           <div class="study-sub">点击书架书脊拿取到书桌，点击书桌上的书皮翻开；书本区与漫画区均可随时归纳进「小书架」</div>
         </div>
-        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+        <div class="shelf-search-bar">
+          <input class="shelf-search-input" type="search" id="shelf-search-input" placeholder="搜书名 / 作者 / 格式...">
+          <select class="shelf-sort-select" id="shelf-sort-select" title="书架排序">
+            <option value="default">默认排序</option>
+            <option value="recent">最近阅读</option>
+            <option value="title">按书名排序</option>
+            <option value="progress">按阅读进度</option>
+          </select>
           <div class="filter-pills" id="shelf-filter-pills">
             <button class="pill-btn active" data-filter="all" type="button">全部</button>
             <button class="pill-btn" data-filter="book" type="button">书本 · 小说</button>
@@ -1499,11 +1615,14 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
         <div class="toolbar-group">
           <button class="tool-btn" id="back-to-study-btn" type="button">← 回到书房</button>
           <button class="tool-btn" id="layout-toggle-btn" type="button">双页跨页</button>
+          <button class="tool-btn" id="scroll-mode-btn" type="button">翻页模式</button>
           <button class="tool-btn" id="manga-dir-btn" type="button" style="display:none;">日漫右翻</button>
+          <button class="tool-btn" id="tts-toggle-btn" type="button">🔊 听书</button>
         </div>
         <div class="toolbar-group">
-          <button class="tool-btn" id="typo-toggle-btn" type="button">字体与主题</button>
-          <button class="tool-btn" id="drawer-toggle-btn" type="button">目录 / 标注 / 生词</button>
+          <button class="tool-btn" id="bookmark-toggle-btn" type="button">☆ 书签</button>
+          <button class="tool-btn" id="typo-toggle-btn" type="button">排版与亮度</button>
+          <button class="tool-btn" id="drawer-toggle-btn" type="button">目录 · 书签 · 笔记</button>
         </div>
       </div>
 
@@ -1534,6 +1653,10 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
           <div class="typo-label"><span>行间距</span><span id="line-height-val">1.85</span></div>
           <input type="range" id="line-height-range" min="1.5" max="2.2" step="0.05" value="1.85">
         </div>
+        <div class="typo-row">
+          <div class="typo-label"><span>画面亮度</span><span id="brightness-val">100%</span></div>
+          <input type="range" id="brightness-range" min="55" max="100" step="5" value="100">
+        </div>
       </div>
 
       <div class="reader-body">
@@ -1549,16 +1672,21 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
 
         <aside class="side-drawer" id="side-drawer">
           <div class="drawer-tabs" id="drawer-tabs">
-            <button class="drawer-tab active" data-dtab="toc" type="button">目录分卷</button>
-            <button class="drawer-tab" data-dtab="notes" type="button">标注笔记</button>
-            <button class="drawer-tab" data-dtab="vocab" type="button">生词本</button>
+            <button class="drawer-tab active" data-dtab="toc" type="button">目录</button>
+            <button class="drawer-tab" data-dtab="bookmarks" type="button">书签</button>
+            <button class="drawer-tab" data-dtab="notes" type="button">笔记</button>
+            <button class="drawer-tab" data-dtab="search" type="button">搜词/生词</button>
           </div>
           <div class="drawer-content" id="drawer-content"></div>
         </aside>
       </div>
 
       <div class="reader-footer">
-        <span id="reader-status-left">点击页面左右两侧可翻页 · 划选文字可标注、查词或翻译</span>
+        <span id="reader-status-left">点击左右侧翻页 · 已读 0 分钟</span>
+        <div class="reader-progress-wrap">
+          <input type="range" id="reader-progress-slider" min="0" max="0" step="1" value="0" title="拖动快速跳转进度">
+          <span id="progress-pct-label" style="font-family:var(--font-mono); font-size:11.5px; min-width:34px;">0%</span>
+        </div>
         <div class="page-nav-btns">
           <button class="tool-btn" id="prev-page-btn" type="button">上一页</button>
           <span id="page-indicator">1 / 1</span>
@@ -1616,9 +1744,9 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
 <div class="modal-backdrop" id="import-modal">
   <div class="modal-box">
     <h3>导入本地书籍、漫画或加密压缩包</h3>
-    <p style="margin:0 0 10px; font-size:12.5px; color:var(--ink-soft);">支持直接导入 <strong>.zip / .cbz 加密压缩包</strong>（多卷同系列自动合为一本）；解锁一次后自动记住密码并免密打开同系列所有分卷。导入图片或压缩包内含图片时自动取首页作书皮。</p>
-    <label class="field-label" for="import-content-files">1. 选择文件（支持 .zip / .cbz / .txt / .md / .html / 图片）</label>
-    <input class="modal-input" type="file" id="import-content-files" accept=".zip,.cbz,.rar,.7z,.txt,.md,.html,.jpg,.jpeg,.png,.webp" multiple>
+    <p style="margin:0 0 10px; font-size:12.5px; color:var(--ink-soft);">全面支持 <strong>EPUB、PDF、MOBI/AZW3、FB2、DOCX、TXT/MD/HTML、CBZ/ZIP 加密压缩包及图片集</strong>；自动提取书内封面作书皮、自动识别 GBK/UTF-8 编码、同系列多卷自动聚合成一本。</p>
+    <label class="field-label" for="import-content-files">1. 选择本地文件（可多选，支持全部常见小说与漫画格式）</label>
+    <input class="modal-input" type="file" id="import-content-files" accept=".epub,.pdf,.mobi,.azw,.azw3,.prc,.fb2,.docx,.txt,.md,.html,.htm,.rtf,.log,.zip,.cbz,.cbr,.rar,.7z,.jpg,.jpeg,.png,.webp,.gif,.bmp,.avif,image/*,application/epub+zip,application/pdf" multiple>
     <label class="field-label" for="import-cover-file">2. 选择封面图作为书皮（可选，漫画默认取首页）</label>
     <input class="modal-input" type="file" id="import-cover-file" accept="image/*">
     <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:16px;">
@@ -1761,6 +1889,18 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
 
     <div style="display:flex; justify-content:flex-end; margin-top:14px;">
       <button class="btn-secondary" id="sync-close-btn" type="button">关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Book Confirmation Modal -->
+<div class="modal-backdrop" id="delete-book-modal">
+  <div class="modal-box">
+    <h3>删除书本</h3>
+    <p id="delete-book-desc" style="margin:0 0 16px; font-size:13.5px; color:var(--ink-soft);"></p>
+    <div style="display:flex; justify-content:flex-end; gap:8px;">
+      <button class="btn-secondary" id="delete-book-cancel-btn" type="button">取消</button>
+      <button class="btn-primary" id="delete-book-confirm-btn" type="button" style="background:#B43737;">确认删除</button>
     </div>
   </div>
 </div>
@@ -2079,7 +2219,19 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
     gdriveAccessToken: "",
     gdriveRefreshToken: "",
     gdriveTokenExpiresAt: 0,
-    updatedAt: 0
+    updatedAt: 0,
+    deletedBookIds: [],
+    pendingDeleteBookId: null,
+    bookmarks: [], // { id, bookId, volIdx, pageIdx, label, createdAt }
+    readingPositions: {}, // { [bookId]: { volIdx, pageIdx, lastReadAt } }
+    scrollMode: false,
+    mangaViewMode: "page", // 'page' | 'webtoon'
+    brightness: 100,
+    shelfQuery: "",
+    shelfSort: "default",
+    bookSearchQuery: "",
+    ttsSpeaking: false,
+    readSeconds: 0
   };
 
   function loadPersisted() {
@@ -2100,6 +2252,10 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
         if (typeof parsed.gdriveRefreshToken === "string") state.gdriveRefreshToken = parsed.gdriveRefreshToken;
         if (typeof parsed.gdriveTokenExpiresAt === "number") state.gdriveTokenExpiresAt = parsed.gdriveTokenExpiresAt;
         if (typeof parsed.updatedAt === "number") state.updatedAt = parsed.updatedAt;
+        if (Array.isArray(parsed.deletedBookIds)) state.deletedBookIds = parsed.deletedBookIds;
+        if (typeof parsed.deskBookId === "string" || parsed.deskBookId === null) state.deskBookId = parsed.deskBookId;
+        if (Array.isArray(parsed.bookmarks)) state.bookmarks = parsed.bookmarks;
+        if (parsed.readingPositions && typeof parsed.readingPositions === "object") state.readingPositions = parsed.readingPositions;
       }
     } catch (_) {}
   }
@@ -2118,9 +2274,100 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
         gdriveAccessToken: state.gdriveAccessToken,
         gdriveRefreshToken: state.gdriveRefreshToken,
         gdriveTokenExpiresAt: state.gdriveTokenExpiresAt,
-        updatedAt: Date.now()
+        updatedAt: Date.now(),
+        deletedBookIds: state.deletedBookIds,
+        deskBookId: state.deskBookId,
+        bookmarks: state.bookmarks,
+        readingPositions: state.readingPositions
       }));
     } catch (_) {}
+  }
+
+  // IndexedDB Persistence for Imported Books (survives app restarts)
+  const IDB_NAME = "StudyReaderLibraryDB";
+  const IDB_STORE = "books";
+  function openBooksDB() {
+    return new Promise((resolve, reject) => {
+      if (!window.indexedDB) return reject(new Error("no idb"));
+      const req = indexedDB.open(IDB_NAME, 1);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE, { keyPath: "id" });
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  async function blobUrlToDataUrl(url) {
+    if (!url || !url.startsWith("blob:")) return url;
+    try {
+      const res = await fetch(url);
+      const blob = await res.blob();
+      return await new Promise((resolve) => {
+        const fr = new FileReader();
+        fr.onload = () => resolve(String(fr.result || ""));
+        fr.onerror = () => resolve("");
+        fr.readAsDataURL(blob);
+      });
+    } catch (_) { return ""; }
+  }
+
+  async function serializeBookForIDB(book) {
+    const clone = {
+      id: book.id,
+      seriesKey: book.seriesKey,
+      title: book.title,
+      author: book.author,
+      category: book.category,
+      format: book.format,
+      color: book.color,
+      coverImg: await blobUrlToDataUrl(book.coverImg),
+      progress: book.progress || 0,
+      isImported: true,
+      volumes: []
+    };
+    for (const v of (book.volumes || [])) {
+      const vCopy = { volTitle: v.volTitle, locked: false };
+      if (v.pages) vCopy.pages = v.pages;
+      if (v.mangaPages) {
+        vCopy.mangaPages = [];
+        for (const mp of v.mangaPages) {
+          vCopy.mangaPages.push({ img: await blobUrlToDataUrl(mp.img), caption: mp.caption });
+        }
+      }
+      clone.volumes.push(vCopy);
+    }
+    return clone;
+  }
+
+  async function idbSaveBook(book) {
+    try {
+      const db = await openBooksDB();
+      const record = await serializeBookForIDB(book);
+      const tx = db.transaction(IDB_STORE, "readwrite");
+      tx.objectStore(IDB_STORE).put(record);
+    } catch (_) {}
+  }
+
+  async function idbDeleteBook(bookId) {
+    try {
+      const db = await openBooksDB();
+      const tx = db.transaction(IDB_STORE, "readwrite");
+      tx.objectStore(IDB_STORE).delete(bookId);
+    } catch (_) {}
+  }
+
+  async function idbLoadBooks() {
+    try {
+      const db = await openBooksDB();
+      return await new Promise((resolve) => {
+        const tx = db.transaction(IDB_STORE, "readonly");
+        const req = tx.objectStore(IDB_STORE).getAll();
+        req.onsuccess = () => resolve(Array.isArray(req.result) ? req.result : []);
+        req.onerror = () => resolve([]);
+      });
+    } catch (_) { return []; }
   }
 
   // DOM References
@@ -2159,7 +2406,10 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
   // Ensure Android/iOS status bar never overlaps top-chrome (Android 15/HyperOS edge-to-edge fix)
   (function applyMobileSafeArea() {
     const ua = navigator.userAgent || "";
-    const isMobileOS = /Android|iPhone|iPad|iPod/i.test(ua) || (navigator.maxTouchPoints > 1 && /Macintosh/i.test(ua));
+    const isCoarse = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+    const isMobileOS = /Android|iPhone|iPad|iPod|HarmonyOS|OpenHarmony/i.test(ua)
+      || (navigator.maxTouchPoints > 1 && (/Macintosh/i.test(ua) || /Linux/i.test(ua)))
+      || isCoarse;
     if (!isMobileOS) return;
     document.body.classList.add("is-mobile-os");
     const probe = document.createElement("div");
@@ -2167,17 +2417,13 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
     document.body.appendChild(probe);
     const measuredTop = probe.getBoundingClientRect().height || 0;
     probe.remove();
-    if (measuredTop < 24) {
-      document.documentElement.style.setProperty("--safe-top", "34px");
-    }
+    document.documentElement.style.setProperty("--safe-top", Math.max(measuredTop, 38) + "px");
     const probeBot = document.createElement("div");
     probeBot.style.cssText = "position:fixed;bottom:0;height:env(safe-area-inset-bottom,0px);pointer-events:none;visibility:hidden;";
     document.body.appendChild(probeBot);
     const measuredBot = probeBot.getBoundingClientRect().height || 0;
     probeBot.remove();
-    if (measuredBot < 10) {
-      document.documentElement.style.setProperty("--safe-bottom", "14px");
-    }
+    document.documentElement.style.setProperty("--safe-bottom", Math.max(measuredBot, 16) + "px");
   })();
 
   let toastTimer = null;
@@ -2240,8 +2486,26 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
     shelfCabinet.innerHTML = rows.map(row => {
       const shelvesInCat = state.miniShelves.filter(ms => ms.category === row.category);
       const groupedIds = new Set(shelvesInCat.flatMap(ms => ms.bookIds));
-      const allInCat = state.library.filter(b => b.category === row.category);
-      const looseBooks = allInCat.filter(b => !groupedIds.has(b.id));
+      const q = state.shelfQuery.trim().toLowerCase();
+      let allInCat = state.library.filter(b => b.category === row.category);
+      if (q) {
+        allInCat = allInCat.filter(b =>
+          b.title.toLowerCase().includes(q) ||
+          (b.author || "").toLowerCase().includes(q) ||
+          (b.format || "").toLowerCase().includes(q)
+        );
+      }
+      const sortFn = (a, b) => {
+        if (state.shelfSort === "title") return a.title.localeCompare(b.title, "zh-CN");
+        if (state.shelfSort === "progress") return (b.progress || 0) - (a.progress || 0);
+        if (state.shelfSort === "recent") {
+          const ta = state.readingPositions[a.id]?.lastReadAt || 0;
+          const tb = state.readingPositions[b.id]?.lastReadAt || 0;
+          return tb - ta;
+        }
+        return 0;
+      };
+      const looseBooks = allInCat.filter(b => !groupedIds.has(b.id)).sort(sortFn);
 
       return `
         <div class="shelf-row">
@@ -2290,7 +2554,75 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
     }).join("");
 
     shelfCabinet.querySelectorAll(".book-spine").forEach(el => {
-      el.addEventListener("click", () => pickBookFromShelf(el.getAttribute("data-book-id"), el));
+      el.addEventListener("pointerdown", (e) => {
+        if (e.button !== undefined && e.button !== 0) return;
+        const bookId = el.getAttribute("data-book-id");
+        const book = getBook(bookId);
+        if (!book) return;
+        const startX = e.clientX;
+        const startY = e.clientY;
+        let dragging = false;
+        let ghost = null;
+        let lastX = startX;
+
+        const onMove = (ev) => {
+          const dx = ev.clientX - startX;
+          const dy = ev.clientY - startY;
+          if (!dragging && Math.hypot(dx, dy) > 9) {
+            dragging = true;
+            ghost = document.createElement("div");
+            ghost.className = "drag-ghost-book";
+            ghost.setAttribute("style", `${bookBgStyle(book)} left:${ev.clientX - 46}px; top:${ev.clientY - 64}px;`);
+            ghost.textContent = book.title;
+            document.body.appendChild(ghost);
+            el.style.opacity = "0.28";
+          }
+          if (dragging && ghost) {
+            const vx = Math.max(-18, Math.min(18, (ev.clientX - lastX) * 1.4));
+            lastX = ev.clientX;
+            ghost.style.left = (ev.clientX - 46) + "px";
+            ghost.style.top = (ev.clientY - 64) + "px";
+            ghost.style.transform = `rotate(${vx}deg) scale(1.06)`;
+            const dRect = deskSurface.getBoundingClientRect();
+            const overDesk = ev.clientY >= dRect.top - 24;
+            deskSurface.classList.toggle("drag-over", overDesk);
+          }
+        };
+
+        const onUp = (ev) => {
+          window.removeEventListener("pointermove", onMove);
+          window.removeEventListener("pointerup", onUp);
+          window.removeEventListener("pointercancel", onUp);
+          deskSurface.classList.remove("drag-over");
+          el.style.opacity = "";
+          if (dragging && ghost) {
+            const dRect = deskSurface.getBoundingClientRect();
+            if (ev.clientY >= dRect.top - 24) {
+              ghost.style.transition = "all 0.24s cubic-bezier(0.22,1,0.36,1)";
+              ghost.style.left = (dRect.left + dRect.width * 0.32) + "px";
+              ghost.style.top = (dRect.top + 26) + "px";
+              ghost.style.transform = "rotate(0deg) scale(1.15)";
+              setTimeout(() => {
+                ghost.remove();
+                state.deskBookId = bookId;
+                state.deskVolumeIdx = 0;
+                savePersisted();
+                renderShelf();
+                renderDesk();
+                showToast(`已将《${book.title}》拖拽放到书桌`);
+              }, 230);
+            } else {
+              ghost.remove();
+            }
+          } else {
+            pickBookFromShelf(bookId, el);
+          }
+        };
+
+        window.addEventListener("pointermove", onMove);
+        window.addEventListener("pointerup", onUp);
+        window.addEventListener("pointercancel", onUp);
+      });
     });
     shelfCabinet.querySelectorAll("[data-new-ms]").forEach(btn => {
       btn.addEventListener("click", () => openMiniShelfEditor(null, btn.getAttribute("data-new-ms")));
@@ -2381,6 +2713,7 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
             <button class="btn-primary" id="desk-open-btn" type="button">${activeVol.locked ? "🔒 输入密码并阅读" : "翻开阅读"}</button>
             <button class="btn-secondary" id="desk-cover-btn" type="button">更换封面</button>
             <button class="btn-secondary" id="desk-putback-btn" type="button">放回书架</button>
+            <button class="btn-secondary" id="desk-delete-btn" type="button" style="color:#B43737;">删除书本</button>
           </div>
         </div>
       </div>
@@ -2397,9 +2730,15 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
     document.getElementById("desk-cover-btn").addEventListener("click", () => changeCoverInput.click());
     document.getElementById("desk-putback-btn").addEventListener("click", () => {
       state.deskBookId = null;
+      savePersisted();
       renderShelf();
       renderDesk();
       showToast("已放回书架原位");
+    });
+    document.getElementById("desk-delete-btn").addEventListener("click", () => {
+      state.pendingDeleteBookId = book.id;
+      document.getElementById("delete-book-desc").textContent = `确定要从书架永久删除《${book.title}》吗？删除后也会一并清理其本地缓存与小书架关联。`;
+      document.getElementById("delete-book-modal").classList.add("open");
     });
 
     const volBar = document.getElementById("desk-volume-bar");
@@ -2418,11 +2757,16 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
     const file = e.target.files && e.target.files[0];
     const book = getBook(state.deskBookId);
     if (!file || !book) return;
-    book.coverImg = URL.createObjectURL(file);
+    const fr = new FileReader();
+    fr.onload = () => {
+      book.coverImg = String(fr.result || "");
+      idbSaveBook(book);
+      renderShelf();
+      renderDesk();
+      showToast(`已将所选图片设为《${book.title}》的书皮`);
+    };
+    fr.readAsDataURL(file);
     e.target.value = "";
-    renderShelf();
-    renderDesk();
-    showToast(`已将所选图片设为《${book.title}》的书皮`);
   });
 
   // Mini-Shelf Editor & Viewer
@@ -2591,10 +2935,10 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
     if (el) el.textContent = String(state.passwordVault.length);
   }
 
-  // Decrypt a real .zip / .cbz volume using zip.js
+  // Decrypt a real .zip / .cbz volume using zip.js (supports images, GBK/UTF-8 text, and nested EPUB/PDF/MOBI/FB2/DOCX)
   async function extractZipVolume(file, password) {
     if (typeof zip === "undefined") {
-      throw new Error("ZIP 解压组件尚未加载完成，请稍后重试");
+      throw new Error("ZIP 解压组件尚未加载完成，请确认网络畅通后重启应用");
     }
     const reader = new zip.ZipReader(new zip.BlobReader(file));
     try {
@@ -2602,9 +2946,41 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
       const valid = entries.filter(e => !e.directory && !e.filename.startsWith("__MACOSX/") && !e.filename.split("/").pop().startsWith("."));
       valid.sort((a, b) => a.filename.localeCompare(b.filename, undefined, { numeric: true, sensitivity: "base" }));
 
-      const imgEntries = valid.filter(e => /\.(jpe?g|png|webp|gif)$/i.test(e.filename));
-      const txtEntries = valid.filter(e => /\.(txt|md|html?)$/i.test(e.filename));
+      const imgEntries = valid.filter(e => /\.(jpe?g|png|webp|gif|bmp|avif)$/i.test(e.filename));
+      const txtEntries = valid.filter(e => /\.(txt|md|html?|rtf|log)$/i.test(e.filename));
+      const ebookEntries = valid.filter(e => /\.(epub|pdf|mobi|azw3?|prc|fb2|docx)$/i.test(e.filename));
       const opts = password ? { password } : {};
+
+      if (ebookEntries.length > 0 && txtEntries.length === 0) {
+        const inner = ebookEntries[0];
+        const blob = await inner.getData(new zip.BlobWriter(), opts);
+        const innerName = inner.filename.split("/").pop();
+        const innerFile = new File([blob], innerName, { type: blob.type });
+        if (/\.epub$/i.test(innerName)) return await parseEpubFile(innerFile);
+        if (/\.pdf$/i.test(innerName)) return await parsePdfFile(innerFile);
+        if (/\.fb2$/i.test(innerName)) return await parseFb2File(innerFile);
+        if (/\.docx$/i.test(innerName)) return await parseDocxFile(innerFile);
+        if (/\.(mobi|azw3?|prc)$/i.test(innerName)) return await parseMobiFile(innerFile);
+      }
+
+      if (txtEntries.length > 0 && imgEntries.length <= 2) {
+        const pages = [];
+        let coverImg = "";
+        if (imgEntries.length > 0) {
+          const cBlob = await imgEntries[0].getData(new zip.BlobWriter(), opts);
+          coverImg = URL.createObjectURL(cBlob);
+        }
+        for (const entry of txtEntries) {
+          const u8 = await entry.getData(new zip.Uint8ArrayWriter(), opts);
+          const raw = decodeSmartBytes(u8);
+          const plain = /\.html?$/i.test(entry.filename)
+            ? raw.replace(/<style[\s\S]*?<\/style>/gi, "").replace(/<script[\s\S]*?<\/script>/gi, "").replace(/<\/p>|<br\s*\/?>|<\/div>/gi, "\n").replace(/<[^>]+>/g, "")
+            : raw;
+          const title = entry.filename.split("/").pop().replace(/\.[^.]+$/, "");
+          pages.push(...splitTextIntoPages(plain, title));
+        }
+        return { category: "book", pages, coverImg };
+      }
 
       if (imgEntries.length > 0) {
         const mangaPages = [];
@@ -2613,23 +2989,10 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
           mangaPages.push({ img: URL.createObjectURL(blob), caption: entry.filename.split("/").pop() });
         }
         return { category: "manga", mangaPages, coverImg: mangaPages[0].img };
-      } else if (txtEntries.length > 0) {
-        const pages = [];
-        for (const entry of txtEntries) {
-          const raw = await entry.getData(new zip.TextWriter(), opts);
-          const plain = /\.html?$/i.test(entry.filename) ? raw.replace(/<[^>]+>/g, "\n") : raw;
-          const paras = plain.split(/\n+/).map(s => s.trim()).filter(Boolean);
-          const title = entry.filename.split("/").pop().replace(/\.[^.]+$/, "");
-          for (let i = 0; i < Math.max(1, paras.length); i += 6) {
-            pages.push({
-              chapter: i === 0 ? title : `${title} (${Math.floor(i / 6) + 1})`,
-              paragraphs: paras.slice(i, i + 6).length ? paras.slice(i, i + 6) : ["（空文件）"]
-            });
-          }
-        }
-        return { category: "book", pages, coverImg: "" };
       }
-      throw new Error("压缩包内未找到可读的图片或文本文件");
+
+      const listHint = valid.slice(0, 3).map(e => e.filename.split("/").pop()).join(", ");
+      throw new Error("压缩包内未找到可读格式（内部文件：" + (listHint || "空") + "）");
     } finally {
       await reader.close();
     }
@@ -2646,6 +3009,300 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
     }
   }
 
+  // Multi-format Text Decoder (UTF-8 -> GB18030 fallback for Chinese TXT/MOBI)
+  function decodeSmartBytes(uint8) {
+    try {
+      return new TextDecoder("utf-8", { fatal: true }).decode(uint8);
+    } catch (_) {
+      try {
+        return new TextDecoder("gb18030").decode(uint8);
+      } catch (__) {
+        return new TextDecoder("utf-8").decode(uint8);
+      }
+    }
+  }
+
+  function splitTextIntoPages(plainText, fallbackTitle) {
+    const paras = plainText.split(/\r?\n+/).map(x => x.trim()).filter(Boolean);
+    const pages = [];
+    let curChapter = fallbackTitle;
+    let curParas = [];
+    const chapRe = /^(第[一二三四五六七八九十百千万0-9]+[章节回卷集]|Chapter\s+\d+|PROLOGUE|EPILOGUE)/i;
+    for (const p of paras) {
+      if (p.length < 42 && chapRe.test(p) && curParas.length > 0) {
+        pages.push({ chapter: curChapter, paragraphs: curParas });
+        curChapter = p;
+        curParas = [];
+      } else {
+        curParas.push(p);
+        if (curParas.length >= 8) {
+          pages.push({ chapter: curChapter, paragraphs: curParas });
+          curChapter = fallbackTitle + " · 续";
+          curParas = [];
+        }
+      }
+    }
+    if (curParas.length > 0) pages.push({ chapter: curChapter, paragraphs: curParas });
+    if (!pages.length) pages.push({ chapter: fallbackTitle, paragraphs: ["（文件暂无可显示的文本内容）"] });
+    return pages;
+  }
+
+  function resolveRelativePath(baseDir, relPath) {
+    const stack = (baseDir ? baseDir.split("/") : []).filter(Boolean);
+    for (const part of relPath.split("/")) {
+      if (!part || part === ".") continue;
+      if (part === "..") stack.pop();
+      else stack.push(part);
+    }
+    return stack.join("/");
+  }
+
+  // Parser 1: EPUB (.epub)
+  async function parseEpubFile(file) {
+    if (typeof zip === "undefined") throw new Error("ZIP 解析组件未就绪");
+    const reader = new zip.ZipReader(new zip.BlobReader(file));
+    try {
+      const entries = await reader.getEntries();
+      const map = new Map();
+      entries.forEach(e => { if (!e.directory) map.set(e.filename, e); });
+
+      let opfPath = "";
+      const containerEntry = map.get("META-INF/container.xml");
+      if (containerEntry) {
+        const cXml = await containerEntry.getData(new zip.TextWriter());
+        const doc = new DOMParser().parseFromString(cXml, "application/xml");
+        const rf = doc.querySelector("rootfile");
+        if (rf) opfPath = rf.getAttribute("full-path") || "";
+      }
+      if (!opfPath) {
+        const opfCandidate = entries.find(e => /\.opf$/i.test(e.filename));
+        if (opfCandidate) opfPath = opfCandidate.filename;
+      }
+
+      const baseDir = opfPath.includes("/") ? opfPath.slice(0, opfPath.lastIndexOf("/")) : "";
+      let title = extractSeriesKey(file.name);
+      let author = "EPUB 电子书";
+      let seriesKey = extractSeriesKey(file.name);
+      let coverImg = "";
+      const spineHrefs = [];
+
+      if (opfPath && map.has(opfPath)) {
+        const opfXml = await map.get(opfPath).getData(new zip.TextWriter());
+        const opfDoc = new DOMParser().parseFromString(opfXml, "application/xml");
+        const tEl = opfDoc.querySelector("title, dc\\:title");
+        if (tEl && tEl.textContent.trim()) title = tEl.textContent.trim();
+        const aEl = opfDoc.querySelector("creator, dc\\:creator");
+        if (aEl && aEl.textContent.trim()) author = aEl.textContent.trim();
+        const colEl = opfDoc.querySelector('meta[property="belongs-to-collection"]');
+        if (colEl && colEl.textContent.trim()) seriesKey = colEl.textContent.trim();
+
+        const manifest = new Map();
+        let coverId = "";
+        const coverMeta = opfDoc.querySelector('meta[name="cover"]');
+        if (coverMeta) coverId = coverMeta.getAttribute("content") || "";
+
+        opfDoc.querySelectorAll("manifest > item").forEach(it => {
+          const id = it.getAttribute("id") || "";
+          const href = decodeURIComponent(it.getAttribute("href") || "");
+          const props = it.getAttribute("properties") || "";
+          manifest.set(id, { href, mediaType: it.getAttribute("media-type") || "", props });
+          if (props.includes("cover-image") && !coverId) coverId = id;
+        });
+
+        if (coverId && manifest.has(coverId)) {
+          const cPath = resolveRelativePath(baseDir, manifest.get(coverId).href);
+          if (map.has(cPath)) {
+            const blob = await map.get(cPath).getData(new zip.BlobWriter());
+            coverImg = URL.createObjectURL(blob);
+          }
+        }
+        opfDoc.querySelectorAll("spine > itemref").forEach(ref => {
+          const idref = ref.getAttribute("idref");
+          if (idref && manifest.has(idref)) {
+            spineHrefs.push(resolveRelativePath(baseDir, manifest.get(idref).href));
+          }
+        });
+      }
+
+      if (!coverImg) {
+        const imgEntry = entries.find(e => !e.directory && /cover.*\.(jpe?g|png|webp)$/i.test(e.filename))
+          || entries.find(e => !e.directory && /\.(jpe?g|png|webp)$/i.test(e.filename));
+        if (imgEntry) coverImg = URL.createObjectURL(await imgEntry.getData(new zip.BlobWriter()));
+      }
+
+      const chapterFiles = spineHrefs.length ? spineHrefs : entries.filter(e => !e.directory && /\.(x?html?|xml)$/i.test(e.filename)).map(e => e.filename);
+      const pages = [];
+      for (const chPath of chapterFiles) {
+        const entry = map.get(chPath);
+        if (!entry) continue;
+        const htmlStr = await entry.getData(new zip.TextWriter());
+        const hDoc = new DOMParser().parseFromString(htmlStr, "text/html");
+        const hTitle = (hDoc.querySelector("h1, h2, h3, title")?.textContent || "").trim() || chPath.split("/").pop().replace(/\.[^.]+$/, "");
+        const pNodes = Array.from(hDoc.querySelectorAll("p, h1, h2, h3, li, blockquote")).map(n => n.textContent.trim()).filter(Boolean);
+        const paras = pNodes.length ? pNodes : (hDoc.body?.textContent || "").split(/\n+/).map(x => x.trim()).filter(Boolean);
+        for (let i = 0; i < paras.length; i += 8) {
+          pages.push({
+            chapter: i === 0 ? hTitle : `${hTitle} · 续`,
+            paragraphs: paras.slice(i, i + 8)
+          });
+        }
+      }
+      if (!pages.length) pages.push({ chapter: title, paragraphs: ["（未能从 EPUB 中提取到正文文本）"] });
+      return { title, author, seriesKey, coverImg, category: "book", format: "EPUB", pages };
+    } finally {
+      await reader.close();
+    }
+  }
+
+  // Parser 2: PDF (.pdf) via PDF.js (Text Reflow + Auto Scanned-Page Fallback + Page-1 Cover)
+  async function parsePdfFile(file) {
+    if (typeof pdfjsLib === "undefined") throw new Error("PDF 解析组件尚未加载，请检查网络后重试");
+    pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js";
+    const buf = await file.arrayBuffer();
+    const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(buf) }).promise;
+    const title = file.name.replace(/\.[^.]+$/, "");
+    let coverImg = "";
+    const pages = [];
+    const mangaPages = [];
+    let totalChars = 0;
+
+    const maxPreview = Math.min(pdf.numPages, 60);
+    for (let i = 1; i <= maxPreview; i++) {
+      const page = await pdf.getPage(i);
+      const tc = await page.getTextContent();
+      const lines = tc.items.map(it => it.str).join(" ").replace(/\s+/g, " ").trim();
+      totalChars += lines.length;
+      if (lines) {
+        const chunks = lines.match(/.{1,240}(\s|$|[。！？.!?])/g) || [lines];
+        pages.push({ chapter: `第 ${i} 页`, paragraphs: chunks.map(c => c.trim()).filter(Boolean) });
+      }
+      if (i === 1) {
+        const vp = page.getViewport({ scale: 0.9 });
+        const canvas = document.createElement("canvas");
+        canvas.width = vp.width;
+        canvas.height = vp.height;
+        await page.render({ canvasContext: canvas.getContext("2d"), viewport: vp }).promise;
+        coverImg = canvas.toDataURL("image/jpeg", 0.84);
+      }
+    }
+
+    // If PDF is scanned images (almost no extractable text), render pages into manga canvas track
+    if (totalChars < 40) {
+      const limit = Math.min(pdf.numPages, 30);
+      for (let i = 1; i <= limit; i++) {
+        const page = await pdf.getPage(i);
+        const vp = page.getViewport({ scale: 1.35 });
+        const canvas = document.createElement("canvas");
+        canvas.width = vp.width;
+        canvas.height = vp.height;
+        await page.render({ canvasContext: canvas.getContext("2d"), viewport: vp }).promise;
+        mangaPages.push({ img: canvas.toDataURL("image/jpeg", 0.86), caption: `第 ${i} 页` });
+      }
+      return { title, author: "PDF 扫描版", seriesKey: extractSeriesKey(file.name), coverImg, category: "manga", format: "PDF", mangaPages };
+    }
+    return { title, author: `PDF (${pdf.numPages} 页)`, seriesKey: extractSeriesKey(file.name), coverImg, category: "book", format: "PDF", pages };
+  }
+
+  // Parser 3: FB2 (.fb2)
+  async function parseFb2File(file) {
+    const buf = new Uint8Array(await file.arrayBuffer());
+    const xmlStr = decodeSmartBytes(buf);
+    const doc = new DOMParser().parseFromString(xmlStr, "application/xml");
+    const title = doc.querySelector("book-title")?.textContent.trim() || file.name.replace(/\.[^.]+$/, "");
+    const fn = doc.querySelector("author first-name")?.textContent.trim() || "";
+    const ln = doc.querySelector("author last-name")?.textContent.trim() || "";
+    const author = (fn + " " + ln).trim() || "FB2 电子书";
+    let coverImg = "";
+    const bin = doc.querySelector("binary");
+    if (bin && bin.textContent.trim()) {
+      const ct = bin.getAttribute("content-type") || "image/jpeg";
+      coverImg = `data:${ct};base64,${bin.textContent.trim()}`;
+    }
+    const pages = [];
+    doc.querySelectorAll("body > section").forEach((sec, idx) => {
+      const ch = sec.querySelector(":scope > title")?.textContent.trim() || `第 ${idx + 1} 章`;
+      const paras = Array.from(sec.querySelectorAll("p")).map(p => p.textContent.trim()).filter(Boolean);
+      for (let i = 0; i < paras.length; i += 8) {
+        pages.push({ chapter: i === 0 ? ch : `${ch} · 续`, paragraphs: paras.slice(i, i + 8) });
+      }
+    });
+    if (!pages.length) pages.push({ chapter: title, paragraphs: ["（未能提取 FB2 章节）"] });
+    return { title, author, seriesKey: extractSeriesKey(file.name), coverImg, category: "book", format: "FB2", pages };
+  }
+
+  // Parser 4: DOCX (.docx)
+  async function parseDocxFile(file) {
+    if (typeof zip === "undefined") throw new Error("ZIP 组件未就绪");
+    const reader = new zip.ZipReader(new zip.BlobReader(file));
+    try {
+      const entries = await reader.getEntries();
+      const docEntry = entries.find(e => e.filename === "word/document.xml");
+      if (!docEntry) throw new Error("无效的 DOCX 文档");
+      const xml = await docEntry.getData(new zip.TextWriter());
+      const doc = new DOMParser().parseFromString(xml, "application/xml");
+      const paras = Array.from(doc.getElementsByTagName("w:p")).map(p => p.textContent.trim()).filter(Boolean);
+      const title = file.name.replace(/\.[^.]+$/, "");
+      return { title, author: "Word 文档", seriesKey: extractSeriesKey(file.name), coverImg: "", category: "book", format: "DOCX", pages: splitTextIntoPages(paras.join("\n"), title) };
+    } finally {
+      await reader.close();
+    }
+  }
+
+  // Parser 5: MOBI / AZW / PRC (PalmDOC LZ77 Binary Decompressor)
+  async function parseMobiFile(file) {
+    const buf = new Uint8Array(await file.arrayBuffer());
+    const dv = new DataView(buf.buffer);
+    const numRecords = dv.getUint16(76, false);
+    const offsets = [];
+    for (let i = 0; i < numRecords; i++) offsets.push(dv.getUint32(78 + i * 8, false));
+    offsets.push(buf.length);
+    const rec0 = buf.slice(offsets[0], offsets[1]);
+    const rec0View = new DataView(rec0.buffer);
+    const compression = rec0View.getUint16(0, false);
+    const textRecordCount = rec0View.getUint16(8, false);
+    const title = file.name.replace(/\.[^.]+$/, "");
+
+    function decompressPalmDoc(src) {
+      const out = [];
+      let i = 0;
+      while (i < src.length) {
+        const c = src[i++];
+        if (c === 0) out.push(0);
+        else if (c <= 8) { for (let j = 0; j < c && i < src.length; j++) out.push(src[i++]); }
+        else if (c <= 0x7f) out.push(c);
+        else if (c <= 0xbf) {
+          if (i >= src.length) break;
+          const next = src[i++];
+          const dist = ((c << 8 | next) >> 3) & 0x7ff;
+          const len = (next & 7) + 3;
+          for (let j = 0; j < len; j++) out.push(out[out.length - dist] || 32);
+        } else {
+          out.push(32, c ^ 0x80);
+        }
+      }
+      return new Uint8Array(out);
+    }
+
+    const chunks = [];
+    const maxRec = Math.min(textRecordCount, offsets.length - 2);
+    for (let r = 1; r <= maxRec; r++) {
+      const rawRec = buf.slice(offsets[r], offsets[r + 1]);
+      if (compression === 1) chunks.push(rawRec);
+      else if (compression === 2) chunks.push(decompressPalmDoc(rawRec));
+    }
+    if (!chunks.length) {
+      throw new Error("该 MOBI/AZW3 使用了 HuffCDic 高级压缩或 DRM 加密，请先转为无 DRM 的 EPUB/TXT");
+    }
+    const totalLen = chunks.reduce((a, b) => a + b.length, 0);
+    const merged = new Uint8Array(totalLen);
+    let pos = 0;
+    for (const c of chunks) { merged.set(c, pos); pos += c.length; }
+    const html = decodeSmartBytes(merged);
+    const plain = html.replace(/<script[\s\S]*?<\/script>/gi, "").replace(/<style[\s\S]*?<\/style>/gi, "").replace(/<\/p>|<br\s*\/?>|<\/div>|<\/h[1-6]>/gi, "\n").replace(/<[^>]+>/g, "");
+    const ext = (file.name.split(".").pop() || "MOBI").toUpperCase();
+    return { title, author: `${ext} 电子书`, seriesKey: extractSeriesKey(file.name), coverImg: "", category: "book", format: ext, pages: splitTextIntoPages(plain, title) };
+  }
+
   document.getElementById("import-confirm-btn").addEventListener("click", async () => {
     const files = Array.from(document.getElementById("import-content-files").files || []);
     const coverFile = document.getElementById("import-cover-file").files && document.getElementById("import-cover-file").files[0];
@@ -2655,82 +3312,11 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
     }
 
     const explicitCoverUrl = coverFile ? URL.createObjectURL(coverFile) : "";
-    const zipFiles = files.filter(f => /\.(zip|cbz)$/i.test(f.name));
-    const rarFiles = files.filter(f => /\.(rar|7z)$/i.test(f.name));
-    const imgFiles = files.filter(f => f.type.startsWith("image/"));
-    const txtFiles = files.filter(f => !f.type.startsWith("image/") && !/\.(zip|cbz|rar|7z)$/i.test(f.name));
-
-    if (rarFiles.length > 0) {
-      showToast("浏览器预览暂支持直接解密 .zip/.cbz；.rar/.7z 请在完整版 Tauri 客户端中使用，可先在密码本记录密码");
-    }
-
-    // Handle .zip / .cbz archives (grouping same-series archives into 1 book!)
-    for (const file of zipFiles) {
-      const sKey = extractSeriesKey(file.name);
-      const ext = (file.name.split(".").pop() || "ZIP").toUpperCase();
-      let targetBook = state.library.find(b => (b.seriesKey || b.title) === sKey && (b.format === "ZIP" || b.format === "CBZ"));
-      const volName = file.name.replace(/\.[^.]+$/, "");
-
-      let encrypted = false;
-      try {
-        encrypted = await probeZipEncrypted(file);
-      } catch (_) {
-        encrypted = true;
-      }
-
-      if (!targetBook) {
-        targetBook = {
-          id: "local_zip_" + Date.now() + "_" + Math.floor(Math.random() * 999),
-          seriesKey: sKey,
-          title: sKey,
-          author: "本地压缩包",
-          category: "manga",
-          format: ext,
-          color: "#5B3B6E",
-          coverImg: explicitCoverUrl,
-          progress: 0,
-          volumes: []
-        };
-        state.library.unshift(targetBook);
-      }
-
-      const volObj = { volTitle: volName, locked: encrypted, archiveFile: file, mangaPages: [], pages: [] };
-      targetBook.volumes.push(volObj);
-
-      if (!encrypted) {
-        try {
-          const res = await extractZipVolume(file, "");
-          targetBook.category = res.category;
-          volObj.mangaPages = res.mangaPages || [];
-          volObj.pages = res.pages || [];
-          if (!targetBook.coverImg && res.coverImg) targetBook.coverImg = res.coverImg;
-          showToast(`已导入压缩包《${volName}》`);
-        } catch (err) {
-          showToast("解析压缩包失败：" + (err && err.message ? err.message : "格式异常"));
-        }
-      } else {
-        const saved = findSavedPassword(targetBook);
-        if (saved) {
-          try {
-            const res = await extractZipVolume(file, saved.password);
-            targetBook.category = res.category;
-            volObj.locked = false;
-            volObj.mangaPages = res.mangaPages || [];
-            volObj.pages = res.pages || [];
-            if (!targetBook.coverImg && res.coverImg) targetBook.coverImg = res.coverImg;
-            showToast(`已用密码本中「${saved.remark}」的密码自动解锁《${volName}》`);
-          } catch (_) {
-            showToast(`已导入加密压缩包《${volName}》，点击翻开时输入密码`);
-          }
-        } else {
-          showToast(`已导入加密压缩包《${volName}》，点击即可输入密码解锁`);
-        }
-      }
-      state.deskBookId = targetBook.id;
-      state.deskVolumeIdx = targetBook.volumes.length - 1;
-    }
+    const imgFiles = files.filter(f => f.type.startsWith("image/") || /\.(jpe?g|png|webp|gif|bmp|avif)$/i.test(f.name));
+    const otherFiles = files.filter(f => !imgFiles.includes(f));
 
     if (imgFiles.length > 0) {
+      imgFiles.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: "base" }));
       const urls = imgFiles.map(f => ({ img: URL.createObjectURL(f), caption: f.name }));
       const baseTitle = imgFiles[0].name.replace(/\.[^.]+$/, "").replace(/[\d_\-]+$/, "") || "本地导入漫画";
       state.library.unshift({
@@ -2745,48 +3331,161 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
         progress: 0,
         volumes: [{ volTitle: `共 ${urls.length} 页`, mangaPages: urls }]
       });
+      state.deskBookId = state.library[0].id;
+      state.deskVolumeIdx = 0;
       showToast(`已导入漫画《${baseTitle}》并以封面作为书皮`);
     }
 
-    txtFiles.forEach(file => {
-      const reader = new FileReader();
-      reader.onload = () => {
-        const raw = String(reader.result || "");
-        let extractedCover = explicitCoverUrl;
-        if (!extractedCover && /\.html?$/i.test(file.name)) {
-          const m = raw.match(/<img[^>]+src=["']([^"']+)["']/i);
-          if (m && m[1]) extractedCover = m[1];
+    for (const file of otherFiles) {
+      const nameLower = file.name.toLowerCase();
+      try {
+        if (/\.(zip|cbz)$/i.test(nameLower)) {
+          const sKey = extractSeriesKey(file.name);
+          const ext = (file.name.split(".").pop() || "ZIP").toUpperCase();
+          let targetBook = state.library.find(b => (b.seriesKey || b.title) === sKey && (b.format === "ZIP" || b.format === "CBZ"));
+          const volName = file.name.replace(/\.[^.]+$/, "");
+          let encrypted = false;
+          try { encrypted = await probeZipEncrypted(file); } catch (_) { encrypted = true; }
+          let isNewBook = false;
+          if (!targetBook) {
+            isNewBook = true;
+            targetBook = {
+              id: "local_zip_" + Date.now() + "_" + Math.floor(Math.random() * 999),
+              seriesKey: sKey, title: sKey, author: "本地压缩包",
+              category: "book", format: ext, color: "#5B3B6E",
+              coverImg: explicitCoverUrl, progress: 0, volumes: []
+            };
+          }
+          const volObj = { volTitle: volName, locked: encrypted, archiveFile: file, mangaPages: [], pages: [] };
+          if (!encrypted) {
+            const res = await extractZipVolume(file, "");
+            targetBook.category = res.category || "book";
+            if (res.author) targetBook.author = res.author;
+            volObj.mangaPages = res.mangaPages || [];
+            volObj.pages = res.pages || [];
+            if (!targetBook.coverImg && res.coverImg) targetBook.coverImg = res.coverImg;
+            targetBook.volumes.push(volObj);
+            if (isNewBook) state.library.unshift(targetBook);
+            showToast(`已导入压缩包《${volName}》`);
+          } else {
+            targetBook.volumes.push(volObj);
+            if (isNewBook) state.library.unshift(targetBook);
+            const saved = findSavedPassword(targetBook);
+            if (saved) {
+              try {
+                const res = await extractZipVolume(file, saved.password);
+                targetBook.category = res.category || "book";
+                volObj.locked = false;
+                volObj.mangaPages = res.mangaPages || [];
+                volObj.pages = res.pages || [];
+                if (!targetBook.coverImg && res.coverImg) targetBook.coverImg = res.coverImg;
+                showToast(`已用密码本中「${saved.remark}」自动解锁《${volName}》`);
+              } catch (_) { showToast(`已导入加密包《${volName}》，点击即可输入密码`); }
+            } else { showToast(`已导入加密包《${volName}》，点击即可输入密码`); }
+          }
+          state.deskBookId = targetBook.id;
+          state.deskVolumeIdx = targetBook.volumes.length - 1;
+        } else if (/\.epub$/i.test(nameLower)) {
+          showToast(`正在解析 EPUB《${file.name}》...`);
+          const ep = await parseEpubFile(file);
+          let targetBook = state.library.find(b => b.seriesKey === ep.seriesKey && b.format === "EPUB");
+          if (!targetBook) {
+            targetBook = {
+              id: "local_epub_" + Date.now() + "_" + Math.floor(Math.random() * 999),
+              seriesKey: ep.seriesKey, title: ep.title, author: ep.author,
+              category: "book", format: "EPUB", color: "#1F5E5B",
+              coverImg: explicitCoverUrl || ep.coverImg, progress: 0, volumes: []
+            };
+            state.library.unshift(targetBook);
+          }
+          targetBook.volumes.push({ volTitle: ep.title, pages: ep.pages });
+          state.deskBookId = targetBook.id;
+          state.deskVolumeIdx = targetBook.volumes.length - 1;
+          showToast(`已导入 EPUB《${ep.title}》`);
+        } else if (/\.pdf$/i.test(nameLower)) {
+          showToast(`正在解析 PDF《${file.name}》...`);
+          const pd = await parsePdfFile(file);
+          const bookObj = {
+            id: "local_pdf_" + Date.now() + "_" + Math.floor(Math.random() * 999),
+            seriesKey: pd.seriesKey, title: pd.title, author: pd.author,
+            category: pd.category, format: "PDF", color: "#4E554F",
+            coverImg: explicitCoverUrl || pd.coverImg, progress: 0,
+            volumes: [{ volTitle: pd.author, pages: pd.pages, mangaPages: pd.mangaPages }]
+          };
+          state.library.unshift(bookObj);
+          state.deskBookId = bookObj.id;
+          state.deskVolumeIdx = 0;
+          showToast(`已导入 PDF《${pd.title}》`);
+        } else if (/\.fb2$/i.test(nameLower)) {
+          const fb = await parseFb2File(file);
+          const bookObj = {
+            id: "local_fb2_" + Date.now(), seriesKey: fb.seriesKey, title: fb.title, author: fb.author,
+            category: "book", format: "FB2", color: "#3A506B", coverImg: explicitCoverUrl || fb.coverImg, progress: 0,
+            volumes: [{ volTitle: "FB2 正文", pages: fb.pages }]
+          };
+          state.library.unshift(bookObj);
+          state.deskBookId = bookObj.id;
+          state.deskVolumeIdx = 0;
+          showToast(`已导入 FB2《${fb.title}》`);
+        } else if (/\.docx$/i.test(nameLower)) {
+          const dx = await parseDocxFile(file);
+          const bookObj = {
+            id: "local_docx_" + Date.now(), seriesKey: dx.seriesKey, title: dx.title, author: dx.author,
+            category: "book", format: "DOCX", color: "#2D4F6C", coverImg: explicitCoverUrl, progress: 0,
+            volumes: [{ volTitle: "Word 文档 · 已归一化", pages: dx.pages }]
+          };
+          state.library.unshift(bookObj);
+          state.deskBookId = bookObj.id;
+          state.deskVolumeIdx = 0;
+          showToast(`已导入 Word 文档《${dx.title}》`);
+        } else if (/\.(mobi|azw3?|prc)$/i.test(nameLower)) {
+          const mb = await parseMobiFile(file);
+          const bookObj = {
+            id: "local_mobi_" + Date.now(), seriesKey: mb.seriesKey, title: mb.title, author: mb.author,
+            category: "book", format: mb.format, color: "#7C4228", coverImg: explicitCoverUrl, progress: 0,
+            volumes: [{ volTitle: `${mb.format} · 已归一化`, pages: mb.pages }]
+          };
+          state.library.unshift(bookObj);
+          state.deskBookId = bookObj.id;
+          state.deskVolumeIdx = 0;
+          showToast(`已导入《${mb.title}》`);
+        } else if (/\.(rar|cbr|7z)$/i.test(nameLower)) {
+          showToast("RAR/CBR/7Z 暂需在电脑端先另存为 ZIP/CBZ 格式后再导入");
+        } else {
+          // Generic Text / MD / HTML / RTF / LOG with UTF-8 + GB18030 auto-detection
+          const bytes = new Uint8Array(await file.arrayBuffer());
+          const raw = decodeSmartBytes(bytes);
+          let extractedCover = explicitCoverUrl;
+          if (!extractedCover && /\.html?$/i.test(nameLower)) {
+            const m = raw.match(/<img[^>]+src=["']([^"']+)["']/i);
+            if (m && m[1]) extractedCover = m[1];
+          }
+          const plain = /\.html?$/i.test(nameLower) ? raw.replace(/<style[\s\S]*?<\/style>/gi, "").replace(/<script[\s\S]*?<\/script>/gi, "").replace(/<\/p>|<br\s*\/?>|<\/div>/gi, "\n").replace(/<[^>]+>/g, "") : raw;
+          const t = file.name.replace(/\.[^.]+$/, "");
+          const ext = (file.name.split(".").pop() || "TXT").toUpperCase();
+          const bookObj = {
+            id: "local_book_" + Date.now() + "_" + Math.floor(Math.random() * 999),
+            seriesKey: extractSeriesKey(file.name), title: t, author: "本地文件",
+            category: "book", format: ext, color: "#2B5B6C", coverImg: extractedCover, progress: 0,
+            volumes: [{ volTitle: "本地导入 · 已归一化排版", pages: splitTextIntoPages(plain, t) }]
+          };
+          state.library.unshift(bookObj);
+          state.deskBookId = bookObj.id;
+          state.deskVolumeIdx = 0;
+          showToast(`已导入《${t}》至书本区`);
         }
-        const plain = /\.html?$/i.test(file.name) ? raw.replace(/<[^>]+>/g, "\n") : raw;
-        const paras = plain.split(/\n+/).map(s => s.trim()).filter(Boolean);
-        const pages = [];
-        for (let i = 0; i < paras.length; i += 6) {
-          pages.push({
-            chapter: i === 0 ? file.name.replace(/\.[^.]+$/, "") : `第 ${Math.floor(i / 6) + 1} 节`,
-            paragraphs: paras.slice(i, i + 6)
-          });
-        }
-        if (!pages.length) pages.push({ chapter: file.name, paragraphs: ["（空文件）"] });
-        const ext = (file.name.split(".").pop() || "TXT").toUpperCase();
-        const t = file.name.replace(/\.[^.]+$/, "");
-        state.library.unshift({
-          id: "local_book_" + Date.now() + "_" + Math.floor(Math.random() * 999),
-          seriesKey: extractSeriesKey(file.name),
-          title: t,
-          author: "本地文件",
-          category: "book",
-          format: ext,
-          color: "#2B5B6C",
-          coverImg: extractedCover,
-          progress: 0,
-          volumes: [{ volTitle: "本地导入 · 已归一化排版", pages }]
-        });
-        renderShelf();
-        showToast(extractedCover ? `已导入《${file.name}》并应用封面作书皮` : `已导入《${file.name}》至书本区`);
-      };
-      reader.readAsText(file);
-    });
+      } catch (err) {
+        showToast(`导入 ${file.name} 失败：` + (err && err.message ? err.message : "格式不受支持或文件损坏"));
+      }
+    }
 
+    // Persist all imported/modified books to IndexedDB so they survive app restarts
+    for (const b of state.library) {
+      if (String(b.id).startsWith("local_")) {
+        await idbSaveBook(b);
+      }
+    }
+    savePersisted();
     importModal.classList.remove("open");
     renderShelf();
     renderDesk();
@@ -2868,12 +3567,14 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
       return;
     }
 
+    const savedPos = state.readingPositions[bookId];
+    const startPage = (savedPos && savedPos.volIdx === volIdx) ? (savedPos.pageIdx || 0) : 0;
     const existing = state.tabs.find(t => t.bookId === bookId && t.volIdx === volIdx);
     if (existing) {
       state.activeTabId = existing.tabId;
     } else {
       const tabId = "tab_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
-      state.tabs.push({ tabId, bookId, volIdx, pageIdx: 0 });
+      state.tabs.push({ tabId, bookId, volIdx, pageIdx: startPage });
       state.activeTabId = tabId;
     }
     openTabCountEl.textContent = String(state.tabs.length);
@@ -3037,45 +3738,60 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
     document.getElementById("tab-add-study-btn").addEventListener("click", () => setView("study"));
 
     const isManga = book.category === "manga";
+    const scrollBtn = document.getElementById("scroll-mode-btn");
+    const bmBtn = document.getElementById("bookmark-toggle-btn");
+    const slider = document.getElementById("reader-progress-slider");
+    const pctLabel = document.getElementById("progress-pct-label");
+
     mangaDirBtn.style.display = isManga ? "inline-block" : "none";
     mangaDirBtn.textContent = state.mangaRtl ? "日漫右翻 (RTL)" : "美漫左翻 (LTR)";
     layoutToggleBtn.textContent = state.dualPage ? "双页跨页" : "单页居中";
     layoutToggleBtn.classList.toggle("active", state.dualPage);
+    scrollBtn.textContent = isManga
+      ? (state.mangaViewMode === "webtoon" ? "条漫模式" : "翻页模式")
+      : (state.scrollMode ? "滚屏模式" : "翻页模式");
+    scrollBtn.classList.toggle("active", isManga ? state.mangaViewMode === "webtoon" : state.scrollMode);
 
     const isNarrow = state.viewport === "mobile" || window.innerWidth < 720;
-    const effectiveDual = state.dualPage && !isNarrow;
+    const effectiveDual = state.dualPage && !isNarrow && !state.scrollMode && !(isManga && state.mangaViewMode === "webtoon");
 
+    const isBookmarked = state.bookmarks.some(bm => bm.bookId === book.id && bm.volIdx === tab.volIdx && bm.pageIdx === tab.pageIdx);
+    bmBtn.textContent = isBookmarked ? "★ 已加书签" : "☆ 书签";
+    bmBtn.classList.toggle("active", isBookmarked);
+
+    let total = 1;
     if (isManga) {
       const pages = vol.mangaPages || [];
-      const total = pages.length;
-      const step = effectiveDual ? 2 : 1;
-      tab.pageIdx = Math.max(0, Math.min(tab.pageIdx, Math.max(0, total - 1)));
-      const slice = pages.slice(tab.pageIdx, tab.pageIdx + step);
+      total = pages.length;
+      if (total === 0) {
+        readerCanvasWrap.innerHTML = `<div class="book-spread single-mode"><div class="page-col"><p>未能从该压缩包中读取到图片或文本。</p></div></div>`;
+        pageIndicator.textContent = "0 / 0";
+        return;
+      }
+      tab.pageIdx = Math.max(0, Math.min(tab.pageIdx, total - 1));
+      const slice = state.mangaViewMode === "webtoon" ? pages : pages.slice(tab.pageIdx, tab.pageIdx + (effectiveDual ? 2 : 1));
+      const baseIdx = state.mangaViewMode === "webtoon" ? 0 : tab.pageIdx;
 
       readerCanvasWrap.innerHTML = `
         <div class="manga-spread" id="manga-spread">
           <div class="page-running-head" style="margin-bottom:4px;">
             <span>${escapeHtml(book.title)} · ${escapeHtml(vol.volTitle)}</span>
-            <span>${book.format} · 点击左右侧翻页</span>
+            <span>${book.format} · ${state.mangaViewMode === "webtoon" ? "连续条漫" : "点击左右侧翻页"}</span>
           </div>
-          <div class="manga-pages ${effectiveDual ? "" : "single"} ${state.mangaRtl ? "rtl" : ""}">
+          <div class="manga-pages ${state.mangaViewMode === "webtoon" ? "webtoon" : (effectiveDual ? "" : "single")} ${state.mangaRtl && state.mangaViewMode !== "webtoon" ? "rtl" : ""}">
             ${slice.map((p, i) => `
               <div class="manga-page-frame">
                 <img src="${p.img}" alt="${escapeHtml(p.caption)}">
-                <span class="manga-page-num">P.${tab.pageIdx + i + 1}</span>
+                <span class="manga-page-num">P.${baseIdx + i + 1}</span>
               </div>
             `).join("")}
           </div>
         </div>
       `;
-      pageIndicator.textContent = `${tab.pageIdx + 1} / ${total}`;
-      readerStatusLeft.textContent = state.mangaRtl ? "日漫右翻模式 · 点击左侧下一页，点击右侧上一页" : "左翻模式 · 点击左侧上一页，点击右侧下一页";
     } else {
       const pages = vol.pages || [];
-      const total = pages.length;
-      tab.pageIdx = Math.max(0, Math.min(tab.pageIdx, Math.max(0, total - 1)));
-      const p1 = pages[tab.pageIdx];
-      const p2 = effectiveDual ? pages[tab.pageIdx + 1] : null;
+      total = Math.max(1, pages.length);
+      tab.pageIdx = Math.max(0, Math.min(tab.pageIdx, total - 1));
 
       const renderCol = (pageObj, pIdx) => {
         if (!pageObj) return `<div class="page-col" style="opacity:0.42; display:flex; align-items:center; justify-content:center; font-size:14px;">本卷已至末页 · 可在书桌或目录切换下一卷</div>`;
@@ -3089,19 +3805,45 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
         `;
       };
 
-      readerCanvasWrap.innerHTML = `
-        <article class="book-spread ${effectiveDual ? "dual-mode" : "single-mode"}" id="book-spread">
-          <div class="page-running-head">
-            <span>${escapeHtml(book.title)} · ${escapeHtml(vol.volTitle)}</span>
-            <span>${book.format} → 统一排版 · 点击左右侧翻页</span>
-          </div>
-          ${renderCol(p1, tab.pageIdx)}
-          ${effectiveDual ? renderCol(p2, tab.pageIdx + 1) : ""}
-        </article>
-      `;
-      pageIndicator.textContent = `${tab.pageIdx + 1} / ${total}`;
-      readerStatusLeft.textContent = `${book.format} 格式已归一化 · 点击左右两侧可翻页，划选文字可标注与翻译`;
+      if (state.scrollMode) {
+        const windowSlice = pages.slice(tab.pageIdx, Math.min(pages.length, tab.pageIdx + 8));
+        readerCanvasWrap.innerHTML = `
+          <article class="book-spread scroll-mode" id="book-spread">
+            <div class="page-running-head">
+              <span>${escapeHtml(book.title)} · ${escapeHtml(vol.volTitle)}</span>
+              <span>${book.format} · 上下连续滚屏模式</span>
+            </div>
+            ${windowSlice.map((pObj, offset) => renderCol(pObj, tab.pageIdx + offset)).join("")}
+          </article>
+        `;
+      } else {
+        const p1 = pages[tab.pageIdx];
+        const p2 = effectiveDual ? pages[tab.pageIdx + 1] : null;
+        readerCanvasWrap.innerHTML = `
+          <article class="book-spread ${effectiveDual ? "dual-mode" : "single-mode"}" id="book-spread">
+            <div class="page-running-head">
+              <span>${escapeHtml(book.title)} · ${escapeHtml(vol.volTitle)}</span>
+              <span>${book.format} → 统一排版 · 点击左右侧翻页</span>
+            </div>
+            ${renderCol(p1, tab.pageIdx)}
+            ${effectiveDual ? renderCol(p2, tab.pageIdx + 1) : ""}
+          </article>
+        `;
+      }
     }
+
+    // Save reading progress & last position
+    const pct = total > 1 ? Math.round(((tab.pageIdx + 1) / total) * 100) : 100;
+    book.progress = pct;
+    state.readingPositions[book.id] = { volIdx: tab.volIdx, pageIdx: tab.pageIdx, lastReadAt: Date.now() };
+    savePersisted();
+
+    slider.max = String(Math.max(0, total - 1));
+    slider.value = String(tab.pageIdx);
+    pctLabel.textContent = pct + "%";
+    pageIndicator.textContent = `${tab.pageIdx + 1} / ${total}`;
+    const mins = Math.floor(state.readSeconds / 60);
+    readerStatusLeft.textContent = `${book.format} · 点击左右侧翻页 · 本次已读 ${mins} 分钟`;
 
     if (state.drawerOpen) renderDrawer();
   }
@@ -3137,7 +3879,7 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
     }
   });
 
-  // Side Drawer
+  // Side Drawer (目录 / 书签 / 笔记 / 搜词&生词)
   function renderDrawer() {
     const tab = getActiveTab();
     const book = tab ? getBook(tab.bookId) : null;
@@ -3154,7 +3896,7 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
                 <button class="link-btn" data-jump-v="${vIdx}" data-jump-p="${pIdx}" type="button">• ${escapeHtml(p.chapter)}</button>
               </div>
             `).join("") : `
-              <button class="link-btn" data-jump-v="${vIdx}" data-jump-p="0" type="button">进入本卷漫画（${v.mangaPages.length} 页）</button>
+              <button class="link-btn" data-jump-v="${vIdx}" data-jump-p="0" type="button">进入本卷漫画（${(v.mangaPages || []).length} 页）</button>
             `}
           </div>
         `).join("")}
@@ -3166,9 +3908,35 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
           renderReader();
         });
       });
+    } else if (state.drawerTab === "bookmarks") {
+      const list = state.bookmarks.filter(bm => bm.bookId === book.id);
+      drawerContent.innerHTML = !list.length
+        ? `<div style="color:var(--reader-mute); padding:16px 4px;">暂无书签。点击上方工具栏「☆ 书签」即可标记当前页。</div>`
+        : `<div style="font-weight:700; margin-bottom:10px;">本书书签（${list.length}）</div>` + list.map(bm => `
+          <div class="drawer-item">
+            <div style="font-weight:700; margin-bottom:4px;">${escapeHtml(bm.label)}</div>
+            <div class="drawer-item-actions">
+              <button class="link-btn" data-go-bm="${bm.id}" type="button">跳转到卷${bm.volIdx + 1} 第 ${bm.pageIdx + 1} 页</button>
+              <button class="link-btn" data-del-bm="${bm.id}" style="color:#C24141;" type="button">移除</button>
+            </div>
+          </div>
+        `).join("");
+      drawerContent.querySelectorAll("[data-go-bm]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const bm = state.bookmarks.find(x => x.id === btn.getAttribute("data-go-bm"));
+          if (bm) { tab.volIdx = bm.volIdx; tab.pageIdx = bm.pageIdx; renderReader(); }
+        });
+      });
+      drawerContent.querySelectorAll("[data-del-bm]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.bookmarks = state.bookmarks.filter(x => x.id !== btn.getAttribute("data-del-bm"));
+          savePersisted();
+          renderReader();
+        });
+      });
     } else if (state.drawerTab === "notes") {
       const list = state.annotations.filter(a => a.bookId === book.id);
-      if (list.length === 0) {
+      if (!list.length) {
         drawerContent.innerHTML = `<div style="color:var(--reader-mute); padding:16px 4px;">暂无标注。在正文中划选任意文字即可添加高亮与批注。</div>`;
         return;
       }
@@ -3208,13 +3976,36 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
         });
       });
     } else {
-      if (state.vocab.length === 0) {
-        drawerContent.innerHTML = `<div style="color:var(--reader-mute); padding:16px 4px;">生词本为空。划选文字并点击「查词义」或「翻译」即可加入生词本。</div>`;
-        return;
+      // Full-text Search + Vocab Notebook
+      const q = state.bookSearchQuery.trim();
+      const hits = [];
+      if (q) {
+        const ql = q.toLowerCase();
+        book.volumes.forEach((v, vIdx) => {
+          (v.pages || []).forEach((p, pIdx) => {
+            (p.paragraphs || []).forEach(para => {
+              if (para.toLowerCase().includes(ql)) {
+                hits.push({ vIdx, pIdx, chapter: p.chapter, snippet: para.slice(0, 72) });
+              }
+            });
+          });
+        });
       }
       drawerContent.innerHTML = `
-        <div style="font-weight:700; margin-bottom:10px;">生词本（${state.vocab.length}）</div>
-        ${state.vocab.map((v, idx) => `
+        <div style="font-weight:700; margin-bottom:7px;">书内全文搜索</div>
+        <div class="search-in-book-row">
+          <input type="search" id="book-search-input" value="${escapeHtml(state.bookSearchQuery)}" placeholder="输入关键词搜索全书...">
+          <button class="tool-btn" id="book-search-go" type="button">搜索</button>
+        </div>
+        ${q ? (hits.length ? hits.slice(0, 20).map(h => `
+          <div class="drawer-item" style="padding:8px 10px;">
+            <div style="font-size:12px; font-weight:700;">${escapeHtml(h.chapter)} · 第 ${h.pIdx + 1} 页</div>
+            <div style="font-size:12px; color:var(--reader-mute); margin:4px 0;">${escapeHtml(h.snippet)}...</div>
+            <button class="link-btn" data-hit-v="${h.vIdx}" data-hit-p="${h.pIdx}" type="button">跳转阅读</button>
+          </div>
+        `).join("") : `<div style="font-size:12.5px; color:var(--reader-mute); margin-bottom:14px;">未找到「${escapeHtml(q)}」</div>`) : ""}
+        <div style="font-weight:700; margin:14px 0 8px; border-top:1px solid var(--reader-border); padding-top:12px;">生词本（${state.vocab.length}）</div>
+        ${state.vocab.length ? state.vocab.map((v, idx) => `
           <div class="drawer-item">
             <div style="font-weight:700;">${escapeHtml(v.word)} <span style="font-family:var(--font-mono); font-size:11.5px; color:var(--teal);">${escapeHtml(v.phonetic)}</span></div>
             <div class="drawer-item-note" style="margin-top:4px;">${escapeHtml(v.def)}</div>
@@ -3223,8 +4014,19 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
               <button class="link-btn" data-del-vocab="${idx}" style="color:#C24141;" type="button">移除</button>
             </div>
           </div>
-        `).join("")}
+        `).join("") : `<div style="color:var(--reader-mute);">划选文字查词或翻译即可加入生词本。</div>`}
       `;
+      const sInput = document.getElementById("book-search-input");
+      const doSearch = () => { state.bookSearchQuery = sInput.value; renderDrawer(); };
+      document.getElementById("book-search-go").addEventListener("click", doSearch);
+      sInput.addEventListener("keydown", (e) => { if (e.key === "Enter") doSearch(); });
+      drawerContent.querySelectorAll("[data-hit-v]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          tab.volIdx = Number(btn.getAttribute("data-hit-v"));
+          tab.pageIdx = Number(btn.getAttribute("data-hit-p"));
+          renderReader();
+        });
+      });
       drawerContent.querySelectorAll("[data-del-vocab]").forEach(btn => {
         btn.addEventListener("click", () => {
           state.vocab.splice(Number(btn.getAttribute("data-del-vocab")), 1);
@@ -3432,6 +4234,100 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
     document.getElementById("font-size-val").textContent = state.fontSize + "px";
     document.documentElement.style.setProperty("--reader-size", state.fontSize + "px");
   });
+  document.getElementById("shelf-search-input").addEventListener("input", (e) => {
+    state.shelfQuery = e.target.value;
+    renderShelf();
+  });
+  document.getElementById("shelf-sort-select").addEventListener("change", (e) => {
+    state.shelfSort = e.target.value;
+    renderShelf();
+  });
+
+  document.getElementById("scroll-mode-btn").addEventListener("click", () => {
+    const tab = getActiveTab();
+    const book = tab ? getBook(tab.bookId) : null;
+    if (book && book.category === "manga") {
+      state.mangaViewMode = state.mangaViewMode === "webtoon" ? "page" : "webtoon";
+      showToast(state.mangaViewMode === "webtoon" ? "已切换为垂直连续条漫模式" : "已切换为翻页模式");
+    } else {
+      state.scrollMode = !state.scrollMode;
+      showToast(state.scrollMode ? "已切换为上下连续滚屏模式" : "已切换为仿真翻页模式");
+    }
+    renderReader();
+  });
+
+  document.getElementById("bookmark-toggle-btn").addEventListener("click", () => {
+    const tab = getActiveTab();
+    const book = tab ? getBook(tab.bookId) : null;
+    if (!tab || !book) return;
+    const idx = state.bookmarks.findIndex(bm => bm.bookId === book.id && bm.volIdx === tab.volIdx && bm.pageIdx === tab.pageIdx);
+    if (idx >= 0) {
+      state.bookmarks.splice(idx, 1);
+      showToast("已取消本页书签");
+    } else {
+      const vol = book.volumes[tab.volIdx] || book.volumes[0];
+      const ch = (vol.pages && vol.pages[tab.pageIdx]?.chapter) || `${vol.volTitle} P.${tab.pageIdx + 1}`;
+      state.bookmarks.unshift({
+        id: "bm_" + Date.now(),
+        bookId: book.id,
+        volIdx: tab.volIdx,
+        pageIdx: tab.pageIdx,
+        label: ch,
+        createdAt: new Date().toLocaleDateString()
+      });
+      showToast("已添加书签：" + ch);
+    }
+    savePersisted();
+    renderReader();
+  });
+
+  // TTS Read-Aloud
+  const ttsBtn = document.getElementById("tts-toggle-btn");
+  function stopTts() {
+    if (window.speechSynthesis) window.speechSynthesis.cancel();
+    state.ttsSpeaking = false;
+    ttsBtn.classList.remove("active");
+    ttsBtn.textContent = "🔊 听书";
+  }
+  ttsBtn.addEventListener("click", () => {
+    if (!window.speechSynthesis) { showToast("当前内核暂不支持语音朗读"); return; }
+    if (state.ttsSpeaking) { stopTts(); showToast("已停止听书朗读"); return; }
+    const tab = getActiveTab();
+    const book = tab ? getBook(tab.bookId) : null;
+    const vol = book && book.volumes[tab.volIdx];
+    const pageObj = vol && vol.pages && vol.pages[tab.pageIdx];
+    if (!pageObj) { showToast("当前页无可朗读的文字内容"); return; }
+    const text = pageObj.chapter + "。" + pageObj.paragraphs.join(" ");
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = pageObj.isEn ? "en-US" : "zh-CN";
+    utter.rate = 1.0;
+    utter.onend = () => stopTts();
+    utter.onerror = () => stopTts();
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(utter);
+    state.ttsSpeaking = true;
+    ttsBtn.classList.add("active");
+    ttsBtn.textContent = "⏹ 停止朗读";
+    showToast("开始朗读本页内容");
+  });
+
+  document.getElementById("brightness-range").addEventListener("input", (e) => {
+    state.brightness = Number(e.target.value);
+    document.getElementById("brightness-val").textContent = state.brightness + "%";
+    readerCanvasWrap.style.filter = state.brightness < 100 ? `brightness(${state.brightness / 100})` : "";
+  });
+
+  document.getElementById("reader-progress-slider").addEventListener("input", (e) => {
+    const tab = getActiveTab();
+    if (!tab) return;
+    tab.pageIdx = Number(e.target.value);
+    renderReader();
+  });
+
+  setInterval(() => {
+    if (state.view === "reader") state.readSeconds += 1;
+  }, 1000);
+
   document.getElementById("line-height-range").addEventListener("input", (e) => {
     state.lineHeight = Number(e.target.value);
     document.getElementById("line-height-val").textContent = state.lineHeight.toFixed(2);
@@ -3714,20 +4610,54 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
     e.target.value = "";
   });
 
-  loadPersisted();
-  // Auto-unlock any demo series whose password is already saved in the vault
-  state.library.forEach(b => {
-    const saved = findSavedPassword(b);
-    if (saved && b.demoPassword && saved.password === b.demoPassword) {
-      b.volumes.forEach(v => { v.locked = false; });
-    }
+  const deleteBookModal = document.getElementById("delete-book-modal");
+  document.getElementById("delete-book-cancel-btn").addEventListener("click", () => deleteBookModal.classList.remove("open"));
+  document.getElementById("delete-book-confirm-btn").addEventListener("click", async () => {
+    const delId = state.pendingDeleteBookId;
+    if (!delId) return;
+    const target = getBook(delId);
+    state.library = state.library.filter(b => b.id !== delId);
+    if (!state.deletedBookIds.includes(delId)) state.deletedBookIds.push(delId);
+    state.miniShelves.forEach(ms => { ms.bookIds = ms.bookIds.filter(id => id !== delId); });
+    state.tabs = state.tabs.filter(t => t.bookId !== delId);
+    if (state.deskBookId === delId) state.deskBookId = null;
+    await idbDeleteBook(delId);
+    savePersisted();
+    deleteBookModal.classList.remove("open");
+    renderShelf();
+    renderDesk();
+    openTabCountEl.textContent = String(state.tabs.length);
+    showToast(target ? `已删除《${target.title}》` : "已删除书本");
   });
-  updateVaultCount();
-  renderShelf();
-  renderDesk();
-  if (state.syncConnected && state.syncAuto && getTauriInvoke()) {
-    setTimeout(() => runLiveGoogleDriveSync(true), 1500);
-  }
+
+  (async function bootstrapApp() {
+    loadPersisted();
+    const savedBooks = await idbLoadBooks();
+    const deletedSet = new Set(state.deletedBookIds || []);
+    state.library = state.library.filter(b => !deletedSet.has(b.id));
+    for (const sb of savedBooks) {
+      if (!deletedSet.has(sb.id)) {
+        const idx = state.library.findIndex(x => x.id === sb.id);
+        if (idx >= 0) state.library[idx] = sb;
+        else state.library.unshift(sb);
+      }
+    }
+    state.library.forEach(b => {
+      const saved = findSavedPassword(b);
+      if (saved && b.demoPassword && saved.password === b.demoPassword) {
+        b.volumes.forEach(v => { v.locked = false; });
+      }
+    });
+    if (state.deskBookId && !getBook(state.deskBookId)) {
+      state.deskBookId = state.library.length ? state.library[0].id : null;
+    }
+    updateVaultCount();
+    renderShelf();
+    renderDesk();
+    if (state.syncConnected && state.syncAuto && getTauriInvoke()) {
+      setTimeout(() => runLiveGoogleDriveSync(true), 1500);
+    }
+  })();
 })();
 </script>
 </body>
