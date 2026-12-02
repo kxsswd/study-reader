@@ -2,13 +2,15 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>木案 StudyReader — 写实拟物书房本地阅读器</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 :root {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
   --ink: #1F1A15;
   --ink-soft: #54473B;
   --teal: #1E5A56;
@@ -84,27 +86,31 @@ html, body {
 .viewport-stage {
   width: 100%;
   height: 100vh;
+  height: 100dvh;
   display: flex;
   flex-direction: column;
   align-items: center;
   background: #171310;
 }
 
-/* Top Chrome */
+/* Top Chrome with Android/iOS Status Bar Safe-Area Clearance */
 .top-chrome {
   width: 100%;
-  height: 50px;
+  min-height: 50px;
   background: linear-gradient(180deg, #241C16 0%, #1A1410 100%);
   color: #F5ECE0;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 16px;
+  padding: calc(var(--safe-top) + 8px) 16px 8px;
   gap: 10px;
   border-bottom: 1px solid rgba(200,155,84,0.22);
   flex-shrink: 0;
   z-index: 60;
 }
+body.is-mobile-os .desktop-preview-btn { display: none; }
+body.is-mobile-os .desk-surface { padding-bottom: calc(18px + var(--safe-bottom)); }
+body.is-mobile-os .reader-footer { padding-bottom: var(--safe-bottom); height: calc(46px + var(--safe-bottom)); }
 .brand {
   display: flex;
   align-items: center;
@@ -1450,9 +1456,9 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
     </div>
 
     <div class="chrome-group">
-      <button class="chrome-btn active hide-sm" data-viewport="auto" type="button">桌面端</button>
-      <button class="chrome-btn hide-sm" data-viewport="tablet" type="button">平板</button>
-      <button class="chrome-btn hide-sm" data-viewport="mobile" type="button">手机</button>
+      <button class="chrome-btn active hide-sm desktop-preview-btn" data-viewport="auto" type="button">桌面端</button>
+      <button class="chrome-btn hide-sm desktop-preview-btn" data-viewport="tablet" type="button">平板</button>
+      <button class="chrome-btn hide-sm desktop-preview-btn" data-viewport="mobile" type="button">手机</button>
       <button class="chrome-btn" id="open-sync-btn" type="button">☁️ 云同步</button>
       <button class="chrome-btn" id="open-vault-btn" type="button">密码本 (<span id="vault-count">0</span>)</button>
       <button class="chrome-btn accent" id="open-import-modal-btn" type="button">+ 导入文件</button>
@@ -2149,6 +2155,30 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
   const toastEl = document.getElementById("toast");
 
   studyView.style.backgroundImage = `url("${ROOM_BG}")`;
+
+  // Ensure Android/iOS status bar never overlaps top-chrome (Android 15/HyperOS edge-to-edge fix)
+  (function applyMobileSafeArea() {
+    const ua = navigator.userAgent || "";
+    const isMobileOS = /Android|iPhone|iPad|iPod/i.test(ua) || (navigator.maxTouchPoints > 1 && /Macintosh/i.test(ua));
+    if (!isMobileOS) return;
+    document.body.classList.add("is-mobile-os");
+    const probe = document.createElement("div");
+    probe.style.cssText = "position:fixed;top:0;height:env(safe-area-inset-top,0px);pointer-events:none;visibility:hidden;";
+    document.body.appendChild(probe);
+    const measuredTop = probe.getBoundingClientRect().height || 0;
+    probe.remove();
+    if (measuredTop < 24) {
+      document.documentElement.style.setProperty("--safe-top", "34px");
+    }
+    const probeBot = document.createElement("div");
+    probeBot.style.cssText = "position:fixed;bottom:0;height:env(safe-area-inset-bottom,0px);pointer-events:none;visibility:hidden;";
+    document.body.appendChild(probeBot);
+    const measuredBot = probeBot.getBoundingClientRect().height || 0;
+    probeBot.remove();
+    if (measuredBot < 10) {
+      document.documentElement.style.setProperty("--safe-bottom", "14px");
+    }
+  })();
 
   let toastTimer = null;
   function showToast(msg) {

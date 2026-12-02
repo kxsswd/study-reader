@@ -1,14 +1,15 @@
 {
   "name": "study-reader",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
-  "description": "木案 StudyReader v1.1 — 拟物书房跨端本地阅读器 (Google Drive 同步)",
+  "description": "木案 StudyReader v1.2 — 拟物书房跨端本地阅读器",
   "scripts": {
     "tauri": "tauri",
     "dev": "tauri dev",
     "build:desktop": "tauri build",
     "android:init": "tauri android init --ci",
-    "build:android": "tauri android build --apk"
+    "build:android": "tauri android build --apk",
+    "ios:init": "tauri ios init --ci"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2.2.0"
