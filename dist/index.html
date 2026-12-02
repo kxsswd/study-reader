@@ -145,6 +145,71 @@ body.is-mobile-os .reader-footer { padding-bottom: var(--safe-bottom); height: c
   text-shadow: 0 1px 4px rgba(0,0,0,0.85);
 }
 .book-spine { touch-action: none; }
+.book-spine.selected-del {
+  outline: 3px solid #E25555;
+  outline-offset: 2px;
+  transform: translateY(-6px);
+}
+.spine-del-check {
+  position: absolute;
+  top: -8px;
+  left: -7px;
+  z-index: 8;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #E25555;
+  color: #FFF;
+  font-size: 12px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.45);
+}
+.spine-ctx-menu {
+  position: fixed;
+  z-index: 210;
+  background: #FFFDF8;
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  padding: 5px;
+  min-width: 146px;
+  box-shadow: 0 16px 36px rgba(0,0,0,0.34);
+  display: none;
+  flex-direction: column;
+}
+.spine-ctx-menu.open { display: flex; }
+.ctx-btn {
+  border: none;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  text-align: left;
+  padding: 8px 11px;
+  border-radius: 7px;
+  cursor: pointer;
+}
+.ctx-btn:hover { background: #F3ECE0; }
+.ctx-btn.danger { color: #B43737; font-weight: 600; }
+.drop-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 220;
+  background: rgba(20, 48, 46, 0.84);
+  border: 4px dashed #F5CE78;
+  color: #FFF8EE;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-serif);
+  font-size: 24px;
+  font-weight: 700;
+  pointer-events: none;
+}
+.drop-overlay.open { display: flex; }
 .brand {
   display: flex;
   align-items: center;
@@ -1596,6 +1661,8 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
             <button class="pill-btn" data-filter="book" type="button">书本 · 小说</button>
             <button class="pill-btn" data-filter="manga" type="button">漫画区</button>
           </div>
+          <button class="chrome-btn" id="organize-toggle-btn" type="button" style="background:rgba(26,18,12,0.62); border-color:rgba(235,206,162,0.35); color:#FFF6E8;">整理删除</button>
+          <button class="chrome-btn" id="batch-delete-btn" type="button" style="display:none; background:#B43737; border-color:#D95C5C; color:#FFF;">删除所选 (0)</button>
           <button class="chrome-btn accent" id="study-import-btn" type="button" style="padding:7px 13px;">+ 导入本地书 / 漫画</button>
         </div>
       </div>
@@ -1905,6 +1972,12 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
   </div>
 </div>
 
+<div class="spine-ctx-menu" id="spine-ctx-menu">
+  <button class="ctx-btn" id="ctx-pick-btn" type="button">拿到书桌</button>
+  <button class="ctx-btn" id="ctx-open-btn" type="button">直接翻开阅读</button>
+  <button class="ctx-btn danger" id="ctx-del-btn" type="button">删除书本</button>
+</div>
+<div class="drop-overlay" id="drop-overlay">松手即可快速导入本地书籍或漫画</div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -2231,7 +2304,10 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
     shelfSort: "default",
     bookSearchQuery: "",
     ttsSpeaking: false,
-    readSeconds: 0
+    readSeconds: 0,
+    organizeMode: false,
+    selectedDeleteIds: [],
+    ctxBookId: null
   };
 
   function loadPersisted() {
@@ -2259,118 +2335,197 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
       }
     } catch (_) {}
   }
-  function savePersisted() {
-    try {
-      localStorage.setItem("study_reader_state_v2", JSON.stringify({
-        annotations: state.annotations,
-        vocab: state.vocab,
-        miniShelves: state.miniShelves,
-        passwordVault: state.passwordVault,
-        syncConnected: state.syncConnected,
-        syncLastAt: state.syncLastAt,
-        syncAuto: state.syncAuto,
-        gdriveClientId: state.gdriveClientId,
-        gdriveClientSecret: state.gdriveClientSecret,
-        gdriveAccessToken: state.gdriveAccessToken,
-        gdriveRefreshToken: state.gdriveRefreshToken,
-        gdriveTokenExpiresAt: state.gdriveTokenExpiresAt,
-        updatedAt: Date.now(),
-        deletedBookIds: state.deletedBookIds,
-        deskBookId: state.deskBookId,
-        bookmarks: state.bookmarks,
-        readingPositions: state.readingPositions
-      }));
-    } catch (_) {}
+  let persistTimer = null;
+  function savePersisted(immediate) {
+    const flush = () => {
+      try {
+        localStorage.setItem("study_reader_state_v2", JSON.stringify({
+          annotations: state.annotations,
+          vocab: state.vocab,
+          miniShelves: state.miniShelves,
+          passwordVault: state.passwordVault,
+          syncConnected: state.syncConnected,
+          syncLastAt: state.syncLastAt,
+          syncAuto: state.syncAuto,
+          gdriveClientId: state.gdriveClientId,
+          gdriveClientSecret: state.gdriveClientSecret,
+          gdriveAccessToken: state.gdriveAccessToken,
+          gdriveRefreshToken: state.gdriveRefreshToken,
+          gdriveTokenExpiresAt: state.gdriveTokenExpiresAt,
+          updatedAt: Date.now(),
+          deletedBookIds: state.deletedBookIds,
+          deskBookId: state.deskBookId,
+          bookmarks: state.bookmarks,
+          readingPositions: state.readingPositions
+        }));
+      } catch (_) {}
+    };
+    if (immediate) {
+      clearTimeout(persistTimer);
+      flush();
+    } else {
+      clearTimeout(persistTimer);
+      persistTimer = setTimeout(flush, 380);
+    }
   }
 
-  // IndexedDB Persistence for Imported Books (survives app restarts)
-  const IDB_NAME = "StudyReaderLibraryDB";
-  const IDB_STORE = "books";
+  // Cold/Hot IndexedDB Storage (books_meta for <90ms shelf boot, books_content for lazy Blob/chapter load)
+  const IDB_NAME = "StudyReaderLibraryDB_v2";
+  const STORE_META = "books_meta";
+  const STORE_CONTENT = "books_content";
+
   function openBooksDB() {
     return new Promise((resolve, reject) => {
       if (!window.indexedDB) return reject(new Error("no idb"));
       const req = indexedDB.open(IDB_NAME, 1);
       req.onupgradeneeded = () => {
         const db = req.result;
-        if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE, { keyPath: "id" });
+        if (!db.objectStoreNames.contains(STORE_META)) db.createObjectStore(STORE_META, { keyPath: "id" });
+        if (!db.objectStoreNames.contains(STORE_CONTENT)) db.createObjectStore(STORE_CONTENT, { keyPath: "id" });
       };
       req.onsuccess = () => resolve(req.result);
       req.onerror = () => reject(req.error);
     });
   }
 
-  async function blobUrlToDataUrl(url) {
-    if (!url || !url.startsWith("blob:")) return url;
-    try {
-      const res = await fetch(url);
-      const blob = await res.blob();
-      return await new Promise((resolve) => {
-        const fr = new FileReader();
-        fr.onload = () => resolve(String(fr.result || ""));
-        fr.onerror = () => resolve("");
-        fr.readAsDataURL(blob);
-      });
-    } catch (_) { return ""; }
+  // Compress cover image to lightweight 240x360 JPEG thumbnail (~18KB) for silky shelf rendering
+  async function compressCoverThumb(srcUrl) {
+    if (!srcUrl) return "";
+    if (srcUrl.startsWith("data:") && srcUrl.length < 36000) return srcUrl;
+    return await new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const maxW = 240;
+          const scale = Math.min(1, maxW / Math.max(1, img.width));
+          const w = Math.max(1, Math.round(img.width * scale));
+          const h = Math.max(1, Math.round(img.height * scale));
+          const c = document.createElement("canvas");
+          c.width = w; c.height = h;
+          c.getContext("2d").drawImage(img, 0, 0, w, h);
+          resolve(c.toDataURL("image/jpeg", 0.78));
+        } catch (_) { resolve(srcUrl); }
+      };
+      img.onerror = () => resolve("");
+      img.src = srcUrl;
+    });
   }
 
-  async function serializeBookForIDB(book) {
-    const clone = {
-      id: book.id,
-      seriesKey: book.seriesKey,
-      title: book.title,
-      author: book.author,
-      category: book.category,
-      format: book.format,
-      color: book.color,
-      coverImg: await blobUrlToDataUrl(book.coverImg),
-      progress: book.progress || 0,
-      isImported: true,
-      volumes: []
-    };
-    for (const v of (book.volumes || [])) {
-      const vCopy = { volTitle: v.volTitle, locked: false };
-      if (v.pages) vCopy.pages = v.pages;
-      if (v.mangaPages) {
-        vCopy.mangaPages = [];
-        for (const mp of v.mangaPages) {
-          vCopy.mangaPages.push({ img: await blobUrlToDataUrl(mp.img), caption: mp.caption });
-        }
-      }
-      clone.volumes.push(vCopy);
-    }
-    return clone;
+  async function urlToBlob(url) {
+    if (!url) return null;
+    try {
+      const res = await fetch(url);
+      return await res.blob();
+    } catch (_) { return null; }
   }
 
   async function idbSaveBook(book) {
     try {
+      const thumb = await compressCoverThumb(book.coverImg);
+      if (thumb) book.coverImg = thumb;
+      const meta = {
+        id: book.id,
+        seriesKey: book.seriesKey,
+        title: book.title,
+        author: book.author,
+        category: book.category,
+        format: book.format,
+        color: book.color,
+        coverImg: thumb || "",
+        progress: book.progress || 0,
+        isImported: true,
+        contentLoaded: true,
+        volMetas: (book.volumes || []).map(v => ({ volTitle: v.volTitle, locked: Boolean(v.locked) }))
+      };
+
+      const volumesData = [];
+      for (const v of (book.volumes || [])) {
+        const vEntry = { volTitle: v.volTitle, locked: Boolean(v.locked) };
+        if (v.pages) vEntry.pages = v.pages;
+        if (v.mangaPages) {
+          vEntry.mangaBlobs = [];
+          for (const mp of v.mangaPages) {
+            const b = mp.blob || await urlToBlob(mp.img);
+            if (b) vEntry.mangaBlobs.push({ blob: b, caption: mp.caption });
+          }
+        }
+        volumesData.push(vEntry);
+      }
+
       const db = await openBooksDB();
-      const record = await serializeBookForIDB(book);
-      const tx = db.transaction(IDB_STORE, "readwrite");
-      tx.objectStore(IDB_STORE).put(record);
+      const tx = db.transaction([STORE_META, STORE_CONTENT], "readwrite");
+      tx.objectStore(STORE_META).put(meta);
+      tx.objectStore(STORE_CONTENT).put({ id: book.id, volumes: volumesData });
     } catch (_) {}
   }
 
-  async function idbDeleteBook(bookId) {
-    try {
-      const db = await openBooksDB();
-      const tx = db.transaction(IDB_STORE, "readwrite");
-      tx.objectStore(IDB_STORE).delete(bookId);
-    } catch (_) {}
+  function idbDeleteBooksAsync(bookIds) {
+    // Non-blocking background delete so UI updates in <16ms!
+    openBooksDB().then(db => {
+      const tx = db.transaction([STORE_META, STORE_CONTENT], "readwrite");
+      const mStore = tx.objectStore(STORE_META);
+      const cStore = tx.objectStore(STORE_CONTENT);
+      bookIds.forEach(id => { mStore.delete(id); cStore.delete(id); });
+    }).catch(() => {});
   }
 
-  async function idbLoadBooks() {
+  async function idbLoadBookMetas() {
     try {
       const db = await openBooksDB();
       return await new Promise((resolve) => {
-        const tx = db.transaction(IDB_STORE, "readonly");
-        const req = tx.objectStore(IDB_STORE).getAll();
-        req.onsuccess = () => resolve(Array.isArray(req.result) ? req.result : []);
+        const tx = db.transaction(STORE_META, "readonly");
+        const req = tx.objectStore(STORE_META).getAll();
+        req.onsuccess = () => {
+          const list = Array.isArray(req.result) ? req.result : [];
+          resolve(list.map(m => ({
+            ...m,
+            contentLoaded: false,
+            volumes: (m.volMetas || [{ volTitle: "正文", locked: false }]).map(vm => ({ ...vm, pages: [], mangaPages: [] }))
+          })));
+        };
         req.onerror = () => resolve([]);
       });
     } catch (_) { return []; }
   }
 
-  // DOM References
+  async function ensureBookContentLoaded(book) {
+    if (!book || !book.isImported || book.contentLoaded) return;
+    try {
+      const db = await openBooksDB();
+      const rec = await new Promise((resolve) => {
+        const tx = db.transaction(STORE_CONTENT, "readonly");
+        const req = tx.objectStore(STORE_CONTENT).get(book.id);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => resolve(null);
+      });
+      if (rec && Array.isArray(rec.volumes)) {
+        book.volumes = rec.volumes.map(v => ({
+          volTitle: v.volTitle,
+          locked: Boolean(v.locked),
+          pages: v.pages || [],
+          mangaPages: (v.mangaBlobs || []).map(mb => ({
+            img: URL.createObjectURL(mb.blob),
+            blob: mb.blob,
+            caption: mb.caption
+          }))
+        }));
+      }
+      book.contentLoaded = true;
+    } catch (_) {}
+  }
+
+  function revokeBookObjectUrls(book) {
+    if (!book || !book.volumes) return;
+    book.volumes.forEach(v => {
+      (v.mangaPages || []).forEach(mp => {
+        if (mp.img && mp.img.startsWith("blob:")) {
+          try { URL.revokeObjectURL(mp.img); } catch (_) {}
+        }
+      });
+    });
+  }
+
+  // DOM References  // DOM References
   const appFrame = document.getElementById("app-frame");
   const studyView = document.getElementById("study-view");
   const readerView = document.getElementById("reader-view");
@@ -2535,11 +2690,12 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
               const isSeries = b.volumes.length > 1;
               const onDesk = state.deskBookId === b.id;
               return `
-                <div class="book-spine ${row.isManga ? "manga-spine" : ""} ${onDesk ? "on-desk" : ""}"
+                <div class="book-spine ${row.isManga ? "manga-spine" : ""} ${onDesk ? "on-desk" : ""} ${state.selectedDeleteIds.includes(b.id) ? "selected-del" : ""}"
                      data-book-id="${b.id}"
                      style="${bookBgStyle(b)}"
                      title="${escapeHtml(b.title)} · ${b.format}${isSeries ? ` (${b.volumes.length}卷合集)` : ""}">
-                  ${b.volumes.some(v => v.locked) ? `<span class="spine-lock-badge" title="加密压缩包">🔒</span>` : ""}
+                  ${state.organizeMode ? `<span class="spine-del-check">${state.selectedDeleteIds.includes(b.id) ? "✓" : ""}</span>` : ""}
+                  ${!state.organizeMode && b.volumes.some(v => v.locked) ? `<span class="spine-lock-badge" title="加密压缩包">🔒</span>` : ""}
                   ${isSeries ? `<span class="spine-series-badge">${b.volumes.length} 卷</span>` : ""}
                   <span class="spine-fmt">${b.format}</span>
                   <span class="spine-title">${escapeHtml(b.title)}</span>
@@ -2553,22 +2709,55 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
       `;
     }).join("");
 
+    const ctxMenu = document.getElementById("spine-ctx-menu");
     shelfCabinet.querySelectorAll(".book-spine").forEach(el => {
+      el.addEventListener("contextmenu", (e) => {
+        e.preventDefault();
+        const bid = el.getAttribute("data-book-id");
+        state.ctxBookId = bid;
+        ctxMenu.style.left = Math.min(window.innerWidth - 160, e.clientX) + "px";
+        ctxMenu.style.top = Math.min(window.innerHeight - 140, e.clientY) + "px";
+        ctxMenu.classList.add("open");
+      });
+
       el.addEventListener("pointerdown", (e) => {
         if (e.button !== undefined && e.button !== 0) return;
+        ctxMenu.classList.remove("open");
         const bookId = el.getAttribute("data-book-id");
         const book = getBook(bookId);
         if (!book) return;
+
+        if (state.organizeMode) {
+          const i = state.selectedDeleteIds.indexOf(bookId);
+          if (i >= 0) state.selectedDeleteIds.splice(i, 1);
+          else state.selectedDeleteIds.push(bookId);
+          updateBatchDeleteBtn();
+          renderShelf();
+          return;
+        }
+
         const startX = e.clientX;
         const startY = e.clientY;
         let dragging = false;
+        let longPressed = false;
         let ghost = null;
         let lastX = startX;
+
+        const lpTimer = setTimeout(() => {
+          if (!dragging) {
+            longPressed = true;
+            state.ctxBookId = bookId;
+            ctxMenu.style.left = Math.min(window.innerWidth - 160, startX) + "px";
+            ctxMenu.style.top = Math.min(window.innerHeight - 140, startY) + "px";
+            ctxMenu.classList.add("open");
+          }
+        }, 480);
 
         const onMove = (ev) => {
           const dx = ev.clientX - startX;
           const dy = ev.clientY - startY;
-          if (!dragging && Math.hypot(dx, dy) > 9) {
+          if (!dragging && !longPressed && Math.hypot(dx, dy) > 9) {
+            clearTimeout(lpTimer);
             dragging = true;
             ghost = document.createElement("div");
             ghost.className = "drag-ghost-book";
@@ -2584,17 +2773,18 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
             ghost.style.top = (ev.clientY - 64) + "px";
             ghost.style.transform = `rotate(${vx}deg) scale(1.06)`;
             const dRect = deskSurface.getBoundingClientRect();
-            const overDesk = ev.clientY >= dRect.top - 24;
-            deskSurface.classList.toggle("drag-over", overDesk);
+            deskSurface.classList.toggle("drag-over", ev.clientY >= dRect.top - 24);
           }
         };
 
         const onUp = (ev) => {
+          clearTimeout(lpTimer);
           window.removeEventListener("pointermove", onMove);
           window.removeEventListener("pointerup", onUp);
           window.removeEventListener("pointercancel", onUp);
           deskSurface.classList.remove("drag-over");
           el.style.opacity = "";
+          if (longPressed) return;
           if (dragging && ghost) {
             const dRect = deskSurface.getBoundingClientRect();
             if (ev.clientY >= dRect.top - 24) {
@@ -3479,16 +3669,19 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
       }
     }
 
-    // Persist all imported/modified books to IndexedDB so they survive app restarts
-    for (const b of state.library) {
-      if (String(b.id).startsWith("local_")) {
-        await idbSaveBook(b);
-      }
-    }
-    savePersisted();
+    // Persist only newly imported/updated books asynchronously without blocking modal close!
     importModal.classList.remove("open");
     renderShelf();
     renderDesk();
+    savePersisted(true);
+    for (const b of state.library) {
+      if (String(b.id).startsWith("local_") && !b._idbSaved) {
+        b.isImported = true;
+        b.contentLoaded = true;
+        b._idbSaved = true;
+        idbSaveBook(b).then(() => renderShelf());
+      }
+    }
   });
 
   // Unlock flow & Open Book in Reader
@@ -3539,6 +3732,7 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
   async function openBookInReader(bookId, volIdx) {
     const book = getBook(bookId);
     if (!book) return;
+    await ensureBookContentLoaded(book);
     const vol = book.volumes[volIdx] || book.volumes[0];
 
     if (vol && vol.locked) {
@@ -4612,27 +4806,128 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
 
   const deleteBookModal = document.getElementById("delete-book-modal");
   document.getElementById("delete-book-cancel-btn").addEventListener("click", () => deleteBookModal.classList.remove("open"));
-  document.getElementById("delete-book-confirm-btn").addEventListener("click", async () => {
-    const delId = state.pendingDeleteBookId;
-    if (!delId) return;
-    const target = getBook(delId);
-    state.library = state.library.filter(b => b.id !== delId);
-    if (!state.deletedBookIds.includes(delId)) state.deletedBookIds.push(delId);
-    state.miniShelves.forEach(ms => { ms.bookIds = ms.bookIds.filter(id => id !== delId); });
-    state.tabs = state.tabs.filter(t => t.bookId !== delId);
-    if (state.deskBookId === delId) state.deskBookId = null;
-    await idbDeleteBook(delId);
-    savePersisted();
+  function performOptimisticDelete(idsToDelete) {
+    if (!idsToDelete.length) return;
+    const idSet = new Set(idsToDelete);
+    state.library.forEach(b => { if (idSet.has(b.id)) revokeBookObjectUrls(b); });
+    state.library = state.library.filter(b => !idSet.has(b.id));
+    idsToDelete.forEach(id => { if (!state.deletedBookIds.includes(id)) state.deletedBookIds.push(id); });
+    state.miniShelves.forEach(ms => { ms.bookIds = ms.bookIds.filter(id => !idSet.has(id)); });
+    state.tabs = state.tabs.filter(t => !idSet.has(t.bookId));
+    if (state.deskBookId && idSet.has(state.deskBookId)) state.deskBookId = null;
+    // Optimistic UI: update immediately (<16ms), then clean IndexedDB asynchronously!
     deleteBookModal.classList.remove("open");
+    state.organizeMode = false;
+    state.selectedDeleteIds = [];
+    updateBatchDeleteBtn();
     renderShelf();
     renderDesk();
     openTabCountEl.textContent = String(state.tabs.length);
+    savePersisted(true);
+    idbDeleteBooksAsync(idsToDelete);
+  }
+
+  function updateBatchDeleteBtn() {
+    const orgBtn = document.getElementById("organize-toggle-btn");
+    const delBtn = document.getElementById("batch-delete-btn");
+    orgBtn.textContent = state.organizeMode ? "完成整理" : "整理删除";
+    orgBtn.classList.toggle("active", state.organizeMode);
+    delBtn.style.display = state.organizeMode ? "inline-block" : "none";
+    delBtn.textContent = `删除所选 (${state.selectedDeleteIds.length})`;
+  }
+
+  document.getElementById("organize-toggle-btn").addEventListener("click", () => {
+    state.organizeMode = !state.organizeMode;
+    state.selectedDeleteIds = [];
+    updateBatchDeleteBtn();
+    renderShelf();
+  });
+
+  document.getElementById("batch-delete-btn").addEventListener("click", () => {
+    if (!state.selectedDeleteIds.length) { showToast("请先点击勾选要删除的书本"); return; }
+    const count = state.selectedDeleteIds.length;
+    performOptimisticDelete([...state.selectedDeleteIds]);
+    showToast(`已秒删 ${count} 本书`);
+  });
+
+  document.getElementById("delete-book-confirm-btn").addEventListener("click", () => {
+    const delId = state.pendingDeleteBookId;
+    if (!delId) return;
+    const target = getBook(delId);
+    performOptimisticDelete([delId]);
     showToast(target ? `已删除《${target.title}》` : "已删除书本");
+  });
+
+  // Wire Spine Context Menu
+  const ctxMenuEl = document.getElementById("spine-ctx-menu");
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest("#spine-ctx-menu")) ctxMenuEl.classList.remove("open");
+  });
+  document.getElementById("ctx-pick-btn").addEventListener("click", () => {
+    ctxMenuEl.classList.remove("open");
+    if (state.ctxBookId) pickBookFromShelf(state.ctxBookId, null);
+  });
+  document.getElementById("ctx-open-btn").addEventListener("click", () => {
+    ctxMenuEl.classList.remove("open");
+    if (state.ctxBookId) openBookInReader(state.ctxBookId, 0);
+  });
+  document.getElementById("ctx-del-btn").addEventListener("click", () => {
+    ctxMenuEl.classList.remove("open");
+    if (!state.ctxBookId) return;
+    const b = getBook(state.ctxBookId);
+    state.pendingDeleteBookId = state.ctxBookId;
+    document.getElementById("delete-book-desc").textContent = `确定要删除《${b ? b.title : ""}》吗？`;
+    deleteBookModal.classList.add("open");
+  });
+
+  // Touch Swipe Left/Right to Turn Pages in Reader
+  let swipeX0 = 0, swipeY0 = 0;
+  readerCanvasWrap.addEventListener("touchstart", (e) => {
+    if (e.touches && e.touches.length === 1) {
+      swipeX0 = e.touches[0].clientX;
+      swipeY0 = e.touches[0].clientY;
+    }
+  }, { passive: true });
+  readerCanvasWrap.addEventListener("touchend", (e) => {
+    if (state.view !== "reader" || state.scrollMode) return;
+    const sel = window.getSelection();
+    if (sel && sel.toString().trim().length > 0) return;
+    if (e.changedTouches && e.changedTouches.length === 1) {
+      const dx = e.changedTouches[0].clientX - swipeX0;
+      const dy = e.changedTouches[0].clientY - swipeY0;
+      if (Math.abs(dx) > 54 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+        handleSideTurn(dx < 0 ? "right" : "left");
+      }
+    }
+  }, { passive: true });
+
+  // Desktop File Drag-and-Drop onto Study Window
+  const dropOverlay = document.getElementById("drop-overlay");
+  window.addEventListener("dragover", (e) => {
+    if (e.dataTransfer && e.dataTransfer.types && Array.from(e.dataTransfer.types).includes("Files")) {
+      e.preventDefault();
+      dropOverlay.classList.add("open");
+    }
+  });
+  window.addEventListener("dragleave", (e) => {
+    if (e.clientX <= 0 || e.clientY <= 0 || e.clientX >= window.innerWidth || e.clientY >= window.innerHeight) {
+      dropOverlay.classList.remove("open");
+    }
+  });
+  window.addEventListener("drop", (e) => {
+    if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+      e.preventDefault();
+      dropOverlay.classList.remove("open");
+      const dt = new DataTransfer();
+      Array.from(e.dataTransfer.files).forEach(f => dt.items.add(f));
+      document.getElementById("import-content-files").files = dt.files;
+      document.getElementById("import-confirm-btn").click();
+    }
   });
 
   (async function bootstrapApp() {
     loadPersisted();
-    const savedBooks = await idbLoadBooks();
+    const savedBooks = await idbLoadBookMetas();
     const deletedSet = new Set(state.deletedBookIds || []);
     state.library = state.library.filter(b => !deletedSet.has(b.id));
     for (const sb of savedBooks) {
