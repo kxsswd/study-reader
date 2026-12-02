@@ -1,0 +1,21 @@
+[package]
+name = "study-reader"
+version = "1.0.0"
+description = "木案 StudyReader — 拟物书房跨端本地阅读器"
+edition = "2021"
+
+[lib]
+name = "study_reader_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+tauri-plugin-fs = "2"
+tauri-plugin-sql = { version = "2", features = ["sqlite"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+zip = "2"

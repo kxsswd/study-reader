@@ -1,0 +1,18 @@
+{
+  "name": "study-reader",
+  "version": "1.0.0",
+  "private": true,
+  "description": "木案 StudyReader — 拟物书房跨端本地阅读器 (Tauri 2.0)",
+  "scripts": {
+    "tauri": "tauri",
+    "dev": "tauri dev",
+    "build:desktop": "tauri build",
+    "android:init": "tauri android init",
+    "build:android": "tauri android build --apk",
+    "ios:init": "tauri ios init",
+    "build:ios": "tauri ios build"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.2.0"
+  }
+}
