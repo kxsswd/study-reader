@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       release_tag:
-        description: '发布版本号（例如 v1.0.0，留空则只生成 Artifacts 不发 Release）'
+        description: '发布版本号（例如 v1.1.0，留空则只生成 Artifacts）'
         required: false
-        default: 'v1.0.0'
+        default: 'v1.1.0'
   push:
     tags:
       - 'v*'
@@ -22,10 +22,10 @@ jobs:
         platform: [windows-latest, macos-latest, ubuntu-22.04]
     runs-on: ${{ matrix.platform }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
         with:
-          node-version: 20
+          node-version: 24
       - uses: dtolnay/rust-toolchain@stable
       - name: Install Linux deps
         if: matrix.platform == 'ubuntu-22.04'
@@ -47,7 +47,7 @@ jobs:
           '
           npx tauri icon app-icon.png
       - run: npm run build:desktop
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: StudyReader-${{ matrix.platform }}
           path: |
@@ -60,10 +60,10 @@ jobs:
   build-android:
     runs-on: ubuntu-22.04
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
         with:
-          node-version: 20
+          node-version: 24
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
@@ -100,27 +100,69 @@ jobs:
           "$BUILD_TOOLS/zipalign" -v -p 4 "$RAW_APK" signed-apk/aligned.apk
           "$BUILD_TOOLS/apksigner" sign --ks studyreader.jks --ks-key-alias studyreader --ks-pass pass:studyreader123 --key-pass pass:studyreader123 --out signed-apk/StudyReader-Android-signed.apk signed-apk/aligned.apk
           "$BUILD_TOOLS/apksigner" verify signed-apk/StudyReader-Android-signed.apk
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: StudyReader-Android-APK
           path: signed-apk/StudyReader-Android-signed.apk
 
+  build-ios:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-ios
+      - run: npm install
+      - name: Generate App Icons
+        run: |
+          node -e '
+          const fs=require("fs"),zlib=require("zlib"),W=512,H=512,raw=Buffer.alloc((W*4+1)*H);
+          for(let y=0;y<H;y++){const row=y*(W*4+1);raw[row]=0;for(let x=0;x<W;x++){const i=row+1+x*4,inB=x>120&&x<392&&y>86&&y<426,sp=x>120&&x<156&&y>86&&y<426,bd=inB&&((y>140&&y<156)||(y>356&&y<372));let r=30,g=90,b=86;if(bd){r=200;g=155;b=84;}else if(sp){r=18;g=58;b=55;}else if(inB){r=42;g=116;b=110;}raw[i]=r;raw[i+1]=g;raw[i+2]=b;raw[i+3]=255;}}
+          const t=new Uint32Array(256).map((_,n)=>{let c=n;for(let k=0;k<8;k++)c=(c&1)?(0xedb88320^(c>>>1)):(c>>>1);return c>>>0;});
+          const crc=b=>{let c=0xffffffff;for(const x of b)c=t[(c^x)&0xff]^(c>>>8);return(c^0xffffffff)>>>0;};
+          const ch=(tp,d)=>{const a=Buffer.from(tp),l=Buffer.alloc(4);l.writeUInt32BE(d.length,0);const r=Buffer.alloc(4);r.writeUInt32BE(crc(Buffer.concat([a,d])),0);return Buffer.concat([l,a,d,r]);};
+          const h=Buffer.alloc(13);h.writeUInt32BE(W,0);h.writeUInt32BE(H,4);h[8]=8;h[9]=6;
+          fs.writeFileSync("app-icon.png",Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),ch("IHDR",h),ch("IDAT",zlib.deflateSync(raw)),ch("IEND",Buffer.alloc(0))]));
+          '
+          npx tauri icon app-icon.png
+      - run: npx tauri ios init --ci
+      - name: Build Unsigned iOS IPA
+        run: |
+          PROJ=$(find src-tauri/gen/apple -maxdepth 2 -name "*.xcodeproj" | head -n 1)
+          SCHEME=$(xcodebuild -list -project "$PROJ" | awk '/Schemes:/{flag=1;next} flag && NF{print $1; exit}')
+          echo "Building iOS project: $PROJ, scheme: $SCHEME"
+          xcodebuild archive \
+            -project "$PROJ" \
+            -scheme "$SCHEME" \
+            -archivePath src-tauri/gen/apple/build/StudyReader.xcarchive \
+            -configuration Release \
+            -destination "generic/platform=iOS" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO
+          mkdir -p ios-out/Payload
+          cp -R src-tauri/gen/apple/build/StudyReader.xcarchive/Products/Applications/*.app ios-out/Payload/
+          cd ios-out && zip -r StudyReader-iOS-unsigned.ipa Payload
+      - uses: actions/upload-artifact@v6
+        with:
+          name: StudyReader-iOS-IPA
+          path: ios-out/StudyReader-iOS-unsigned.ipa
+
   publish-release:
-    needs: [build-desktop, build-android]
-    if: ${{ !cancelled() && (needs.build-desktop.result == 'success' || needs.build-android.result == 'success') && (startsWith(github.ref, 'refs/tags/v') || github.event.inputs.release_tag != '') }}
+    needs: [build-desktop, build-android, build-ios]
+    if: ${{ !cancelled() && (needs.build-desktop.result == 'success' || needs.build-android.result == 'success' || needs.build-ios.result == 'success') && (startsWith(github.ref, 'refs/tags/v') || github.event.inputs.release_tag != '') }}
     runs-on: ubuntu-22.04
     steps:
-      - name: Download All Built Installers
-        uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           path: release-assets
       - name: Flatten Release Files
         run: |
           mkdir -p flat-assets
-          find release-assets -type f \( -name "*.exe" -o -name "*.msi" -o -name "*.dmg" -o -name "*.AppImage" -o -name "*.deb" -o -name "*.apk" \) -exec cp {} flat-assets/ \;
-          ls -lh flat-assets/
-      - name: Create GitHub Release
-        uses: softprops/action-gh-release@v2
+          find release-assets -type f \( -name "*.exe" -o -name "*.msi" -o -name "*.dmg" -o -name "*.AppImage" -o -name "*.deb" -o -name "*.apk" -o -name "*.ipa" \) -exec cp {} flat-assets/ \;
+      - uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || github.event.inputs.release_tag }}
           name: 木案 StudyReader ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || github.event.inputs.release_tag }}
