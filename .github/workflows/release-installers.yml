@@ -131,9 +131,14 @@ jobs:
       - run: npx tauri ios init --ci
       - name: Build Unsigned iOS IPA
         run: |
+          npx tauri ios build --ci --open &
+          TAURI_PID=$!
+          for i in $(seq 1 30); do
+            [ -f src-tauri/gen/apple/.tauri/cli-options-server.json ] && break
+            sleep 1
+          done
           PROJ=$(find src-tauri/gen/apple -maxdepth 2 -name "*.xcodeproj" | head -n 1)
           SCHEME=$(xcodebuild -list -project "$PROJ" | awk '/Schemes:/{flag=1;next} flag && NF{print $1; exit}')
-          echo "Building iOS project: $PROJ, scheme: $SCHEME"
           xcodebuild archive \
             -project "$PROJ" \
             -scheme "$SCHEME" \
@@ -142,6 +147,7 @@ jobs:
             -destination "generic/platform=iOS" \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGNING_ALLOWED=NO
+          kill $TAURI_PID 2>/dev/null || true
           mkdir -p ios-out/Payload
           cp -R src-tauri/gen/apple/build/StudyReader.xcarchive/Products/Applications/*.app ios-out/Payload/
           cd ios-out && zip -r StudyReader-iOS-unsigned.ipa Payload
