@@ -1,4 +1,4 @@
-# 木案 StudyReader v1.1 — Google 云端硬盘直连同步版
+# 木案 StudyReader v1.0.1 — Google 云端硬盘直连同步版
 
 ## 新增能力
 - **真实 Google OAuth 2.0 (PKCE) + Google Drive API v3 双向同步**（由 Rust 原生执行，无跨域限制）。
