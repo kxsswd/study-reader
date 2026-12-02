@@ -57,7 +57,7 @@ jobs:
             src-tauri/target/release/bundle/appimage/*.AppImage
             src-tauri/target/release/bundle/deb/*.deb
 
-  build-android:
+    build-android:
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
@@ -91,10 +91,20 @@ jobs:
           npx tauri icon app-icon.png
       - run: npx tauri android init --ci
       - run: npx tauri android build --apk
+      - name: Sign Android APK (V2/V3)
+        run: |
+          BUILD_TOOLS=$(ls -d "$ANDROID_HOME/build-tools/"* | sort -V | tail -n 1)
+          RAW_APK=$(find src-tauri/gen/android/app/build/outputs/apk -name "*.apk" | head -n 1)
+          keytool -genkey -v -keystore studyreader.jks -alias studyreader -keyalg RSA -keysize 2048 -validity 10000 -storepass studyreader123 -keypass studyreader123 -dname "CN=StudyReader, OU=Dev, O=StudyReader, L=CN, S=CN, C=CN"
+          mkdir -p signed-apk
+          "$BUILD_TOOLS/zipalign" -v -p 4 "$RAW_APK" signed-apk/aligned.apk
+          "$BUILD_TOOLS/apksigner" sign --ks studyreader.jks --ks-key-alias studyreader --ks-pass pass:studyreader123 --key-pass pass:studyreader123 --out signed-apk/StudyReader-Android-signed.apk signed-apk/aligned.apk
+          "$BUILD_TOOLS/apksigner" verify signed-apk/StudyReader-Android-signed.apk
       - uses: actions/upload-artifact@v4
         with:
           name: StudyReader-Android-APK
-          path: src-tauri/gen/android/app/build/outputs/apk/**/*.apk
+          path: signed-apk/StudyReader-Android-signed.apk
+
 
   publish-release:
     needs: [build-desktop, build-android]
