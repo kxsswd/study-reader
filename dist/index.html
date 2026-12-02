@@ -210,6 +210,42 @@ body.is-mobile-os .reader-footer { padding-bottom: var(--safe-bottom); height: c
   pointer-events: none;
 }
 .drop-overlay.open { display: flex; }
+.import-progress-box {
+  display: none;
+  margin-top: 14px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #FAF6EE;
+}
+.import-progress-box.active { display: block; }
+.import-progress-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 7px;
+}
+.import-progress-pct {
+  font-family: var(--font-mono);
+  color: var(--teal-dark);
+}
+.import-progress-track {
+  width: 100%;
+  height: 8px;
+  background: rgba(30, 90, 86, 0.14);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.import-progress-fill {
+  width: 0%;
+  height: 100%;
+  background: linear-gradient(90deg, #1E5A56 0%, #389B94 100%);
+  border-radius: 999px;
+  transition: width 0.12s ease-out;
+}
 .brand {
   display: flex;
   align-items: center;
@@ -1816,6 +1852,15 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
     <input class="modal-input" type="file" id="import-content-files" accept=".epub,.pdf,.mobi,.azw,.azw3,.prc,.fb2,.docx,.txt,.md,.html,.htm,.rtf,.log,.zip,.cbz,.cbr,.rar,.7z,.jpg,.jpeg,.png,.webp,.gif,.bmp,.avif,image/*,application/epub+zip,application/pdf" multiple>
     <label class="field-label" for="import-cover-file">2. 选择封面图作为书皮（可选，漫画默认取首页）</label>
     <input class="modal-input" type="file" id="import-cover-file" accept="image/*">
+    <div class="import-progress-box" id="import-progress-box">
+      <div class="import-progress-head">
+        <span id="import-progress-label">准备解析...</span>
+        <span class="import-progress-pct" id="import-progress-pct">0%</span>
+      </div>
+      <div class="import-progress-track">
+        <div class="import-progress-fill" id="import-progress-fill"></div>
+      </div>
+    </div>
     <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:16px;">
       <button class="btn-secondary" id="import-cancel-btn" type="button">取消</button>
       <button class="btn-primary" id="import-confirm-btn" type="button">确认导入书架</button>
@@ -3074,9 +3119,46 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
   });
 
   // Import Modal Logic (with Cover Image as Book Jacket)
+  const impProgressBox = document.getElementById("import-progress-box");
+  const impProgressLabel = document.getElementById("import-progress-label");
+  const impProgressPct = document.getElementById("import-progress-pct");
+  const impProgressFill = document.getElementById("import-progress-fill");
+  const impConfirmBtn = document.getElementById("import-confirm-btn");
+
+  let importBatchIdx = 0;
+  let importBatchTotal = 1;
+
+  function setImportProgress(localPct, label, isGlobal) {
+    const rawPct = isGlobal
+      ? localPct
+      : ((importBatchIdx + Math.max(0, Math.min(100, localPct)) / 100) / Math.max(1, importBatchTotal)) * 100;
+    const pVal = Math.max(0, Math.min(100, Math.round(rawPct)));
+    impProgressBox.classList.add("active");
+    impProgressFill.style.background = "";
+    impProgressFill.style.width = pVal + "%";
+    impProgressPct.textContent = pVal + "%";
+    if (label) {
+      const prefix = (!isGlobal && importBatchTotal > 1) ? `[${importBatchIdx + 1}/${importBatchTotal}] ` : "";
+      impProgressLabel.textContent = prefix + label;
+    }
+  }
+
+  function resetImportProgress() {
+    importBatchIdx = 0;
+    importBatchTotal = 1;
+    impProgressBox.classList.remove("active");
+    impProgressFill.style.background = "";
+    impProgressFill.style.width = "0%";
+    impProgressPct.textContent = "0%";
+    impProgressLabel.textContent = "准备解析...";
+    impConfirmBtn.disabled = false;
+    impConfirmBtn.textContent = "确认导入书架";
+  }
+
   function openImportDialog() {
     document.getElementById("import-content-files").value = "";
     document.getElementById("import-cover-file").value = "";
+    resetImportProgress();
     importModal.classList.add("open");
   }
   document.getElementById("open-import-modal-btn").addEventListener("click", openImportDialog);
@@ -3160,7 +3242,10 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
           const cBlob = await imgEntries[0].getData(new zip.BlobWriter(), opts);
           coverImg = URL.createObjectURL(cBlob);
         }
-        for (const entry of txtEntries) {
+        for (let zi = 0; zi < txtEntries.length; zi++) {
+          const entry = txtEntries[zi];
+          setImportProgress(12 + ((zi + 1) / txtEntries.length) * 76, `正在解压文本 (${zi + 1}/${txtEntries.length})`);
+          await new Promise(r => setTimeout(r, 0));
           const u8 = await entry.getData(new zip.Uint8ArrayWriter(), opts);
           const raw = decodeSmartBytes(u8);
           const plain = /\.html?$/i.test(entry.filename)
@@ -3174,7 +3259,12 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
 
       if (imgEntries.length > 0) {
         const mangaPages = [];
-        for (const entry of imgEntries) {
+        for (let ii = 0; ii < imgEntries.length; ii++) {
+          const entry = imgEntries[ii];
+          if (ii % 4 === 0) {
+            setImportProgress(12 + ((ii + 1) / imgEntries.length) * 76, `正在解压漫画页 (${ii + 1}/${imgEntries.length})`);
+            await new Promise(r => setTimeout(r, 0));
+          }
           const blob = await entry.getData(new zip.BlobWriter(), opts);
           mangaPages.push({ img: URL.createObjectURL(blob), caption: entry.filename.split("/").pop() });
         }
@@ -3322,9 +3412,15 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
 
       const chapterFiles = spineHrefs.length ? spineHrefs : entries.filter(e => !e.directory && /\.(x?html?|xml)$/i.test(e.filename)).map(e => e.filename);
       const pages = [];
-      for (const chPath of chapterFiles) {
+      const totalCh = Math.max(1, chapterFiles.length);
+      for (let idx = 0; idx < chapterFiles.length; idx++) {
+        const chPath = chapterFiles[idx];
         const entry = map.get(chPath);
         if (!entry) continue;
+        if (idx % 12 === 0) {
+          setImportProgress(8 + (idx / totalCh) * 84, `正在解析 EPUB 章节 (${idx + 1}/${totalCh})`);
+          await new Promise(r => setTimeout(r, 0));
+        }
         const htmlStr = await entry.getData(new zip.TextWriter());
         const hDoc = new DOMParser().parseFromString(htmlStr, "text/html");
         const hTitle = (hDoc.querySelector("h1, h2, h3, title")?.textContent || "").trim() || chPath.split("/").pop().replace(/\.[^.]+$/, "");
@@ -3358,6 +3454,7 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
 
     const maxPreview = Math.min(pdf.numPages, 60);
     for (let i = 1; i <= maxPreview; i++) {
+      setImportProgress(8 + (i / maxPreview) * 80, `正在解析 PDF 第 ${i}/${maxPreview} 页`);
       const page = await pdf.getPage(i);
       const tc = await page.getTextContent();
       const lines = tc.items.map(it => it.str).join(" ").replace(/\s+/g, " ").trim();
@@ -3501,9 +3598,15 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
       return;
     }
 
+    impConfirmBtn.disabled = true;
+    impConfirmBtn.textContent = "导入中...";
     const explicitCoverUrl = coverFile ? URL.createObjectURL(coverFile) : "";
     const imgFiles = files.filter(f => f.type.startsWith("image/") || /\.(jpe?g|png|webp|gif|bmp|avif)$/i.test(f.name));
     const otherFiles = files.filter(f => !imgFiles.includes(f));
+    importBatchIdx = 0;
+    importBatchTotal = Math.max(1, otherFiles.length + (imgFiles.length > 0 ? 1 : 0));
+    setImportProgress(2, `准备导入 ${files.length} 个文件...`, true);
+    await new Promise(r => setTimeout(r, 10));
 
     if (imgFiles.length > 0) {
       imgFiles.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: "base" }));
@@ -3523,11 +3626,13 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
       });
       state.deskBookId = state.library[0].id;
       state.deskVolumeIdx = 0;
-      showToast(`已导入漫画《${baseTitle}》并以封面作为书皮`);
+      setImportProgress(100, `已导入漫画《${baseTitle}》`);
+      importBatchIdx++;
     }
 
     for (const file of otherFiles) {
       const nameLower = file.name.toLowerCase();
+      setImportProgress(5, `正在解析《${file.name}》...`);
       try {
         if (/\.(zip|cbz)$/i.test(nameLower)) {
           const sKey = extractSeriesKey(file.name);
@@ -3576,7 +3681,6 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
           state.deskBookId = targetBook.id;
           state.deskVolumeIdx = targetBook.volumes.length - 1;
         } else if (/\.epub$/i.test(nameLower)) {
-          showToast(`正在解析 EPUB《${file.name}》...`);
           const ep = await parseEpubFile(file);
           let targetBook = state.library.find(b => b.seriesKey === ep.seriesKey && b.format === "EPUB");
           if (!targetBook) {
@@ -3593,7 +3697,6 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
           state.deskVolumeIdx = targetBook.volumes.length - 1;
           showToast(`已导入 EPUB《${ep.title}》`);
         } else if (/\.pdf$/i.test(nameLower)) {
-          showToast(`正在解析 PDF《${file.name}》...`);
           const pd = await parsePdfFile(file);
           const bookObj = {
             id: "local_pdf_" + Date.now() + "_" + Math.floor(Math.random() * 999),
@@ -3667,8 +3770,12 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
       } catch (err) {
         showToast(`导入 ${file.name} 失败：` + (err && err.message ? err.message : "格式不受支持或文件损坏"));
       }
+      importBatchIdx++;
     }
 
+    setImportProgress(100, "全部解析完成，正在上架到书架...", true);
+    await new Promise(r => setTimeout(r, 120));
+    resetImportProgress();
     // Persist only newly imported/updated books asynchronously without blocking modal close!
     importModal.classList.remove("open");
     renderShelf();
