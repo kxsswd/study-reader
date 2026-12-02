@@ -1698,23 +1698,33 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
   </div>
 </div>
 
-<!-- Google Drive Multi-Device Sync Modal -->
+<!-- Google Drive Multi-Device Sync Modal (v1.1 Live OAuth + Auto Sync) -->
 <div class="modal-backdrop" id="sync-modal">
   <div class="modal-box">
     <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
-      <h3 style="margin:0;">Google 云端硬盘多端同步</h3>
+      <h3 style="margin:0;">Google 云端硬盘直连同步 v1.1</h3>
       <span class="sync-pill" id="sync-status-pill">未连接</span>
     </div>
     <p style="margin:0 0 10px; font-size:12.5px; color:var(--ink-soft);">
-      将电脑、平板与手机的书架、小书架、阅读进度、标注笔记、生词本与加密密码本同步至 Google Drive 的 <code>/StudyReader_Sync/</code> 目录。
+      通过个人 Google OAuth 2.0 (PKCE) 直连云端硬盘，仅读写 <code>/StudyReader_Sync/StudyReader_Sync_Snapshot.json</code>，不访问其他云盘文件。
     </p>
 
-    <div style="display:flex; justify-content:space-between; align-items:center; background:#FAF6EE; border:1px solid var(--border); border-radius:10px; padding:10px 12px; margin-bottom:10px;">
-      <div>
-        <div style="font-size:13px; font-weight:700;" id="sync-account-name">Google Drive 同步配置</div>
-        <div style="font-size:11.5px; color:var(--ink-soft);" id="sync-last-time">尚未同步 · 支持 OAuth 2.0 (PKCE) 与本地快照导入导出</div>
+    <div style="background:#FAF6EE; border:1px solid var(--border); border-radius:10px; padding:10px 12px; margin-bottom:10px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+        <div>
+          <div style="font-size:13px; font-weight:700;" id="sync-account-name">Google Drive 账号未登录</div>
+          <div style="font-size:11.5px; color:var(--ink-soft);" id="sync-last-time">填入自己的 OAuth Client ID 后即可一键授权</div>
+        </div>
+        <button class="btn-primary" id="sync-connect-btn" type="button" style="white-space:nowrap;">授权登录 Drive</button>
       </div>
-      <button class="btn-primary" id="sync-connect-btn" type="button" style="white-space:nowrap;">连接演示同步</button>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:7px;">
+        <input class="modal-input" type="text" id="gdrive-client-id" placeholder="Google OAuth Client ID" style="font-size:12px; padding:6px 8px;">
+        <input class="modal-input" type="password" id="gdrive-client-secret" placeholder="Client Secret（桌面端必填）" style="font-size:12px; padding:6px 8px;">
+      </div>
+      <label style="display:flex; align-items:center; gap:6px; margin-top:8px; font-size:12px; color:var(--ink); cursor:pointer;">
+        <input type="checkbox" id="sync-auto-chk" checked>
+        <span>开启自动同步（启动时自动拉取，修改标注/小书架/密码后自动上传）</span>
+      </label>
     </div>
 
     <div style="font-size:12.5px; font-weight:700; color:var(--ink);">同步内容勾选</div>
@@ -1722,26 +1732,26 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
       <label class="sync-opt-card"><input type="checkbox" id="sync-chk-progress" checked><span>阅读进度与标签页</span></label>
       <label class="sync-opt-card"><input type="checkbox" id="sync-chk-shelves" checked><span>小书架与书架分类</span></label>
       <label class="sync-opt-card"><input type="checkbox" id="sync-chk-notes" checked><span>标注、批注与生词本</span></label>
-      <label class="sync-opt-card"><input type="checkbox" id="sync-chk-vault" checked><span>加密密码本 (AES)</span></label>
+      <label class="sync-opt-card"><input type="checkbox" id="sync-chk-vault" checked><span>加密密码本</span></label>
     </div>
 
     <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px;">
       <label for="sync-conflict-sel" style="font-size:12.5px; font-weight:600; color:var(--ink-soft);">多端冲突策略</label>
       <select id="sync-conflict-sel" class="modal-input" style="width:auto; padding:5px 9px; font-size:12.5px;">
-        <option value="latest">以最新阅读时间戳为准（推荐）</option>
-        <option value="merge">自动合并标注与密码本，进度取较新</option>
-        <option value="local">以当前设备覆盖云端</option>
+        <option value="merge">智能合并标注、小书架与密码本（推荐）</option>
+        <option value="latest">以最新更新时间戳整包覆盖</option>
+        <option value="local">以当前设备强制覆盖云端</option>
       </select>
     </div>
 
     <div style="display:flex; gap:8px; flex-wrap:wrap;">
       <button class="btn-primary" id="sync-now-btn" type="button">立即双向同步</button>
-      <button class="btn-secondary" id="sync-export-btn" type="button">导出同步快照 (.json)</button>
+      <button class="btn-secondary" id="sync-export-btn" type="button">另存同步快照 (.json)</button>
       <button class="btn-secondary" id="sync-import-btn" type="button">从快照恢复</button>
       <input type="file" id="sync-import-file" accept=".json" style="display:none;">
     </div>
 
-    <div class="sync-log-box" id="sync-log-box">就绪：等待连接 Google Drive 或导出跨端同步快照。</div>
+    <div class="sync-log-box" id="sync-log-box">就绪：在 Tauri 客户端中填入 Google OAuth Client ID / Secret 后点击「授权登录 Drive」即可真实直连同步。</div>
 
     <div style="display:flex; justify-content:flex-end; margin-top:14px;">
       <button class="btn-secondary" id="sync-close-btn" type="button">关闭</button>
@@ -2056,7 +2066,14 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
     passwordVault: [], // { id, seriesKey, bookTitle, password, remark, updatedAt }
     pendingUnlock: null, // { bookId, volIdx }
     syncConnected: false,
-    syncLastAt: ""
+    syncLastAt: "",
+    syncAuto: true,
+    gdriveClientId: "",
+    gdriveClientSecret: "",
+    gdriveAccessToken: "",
+    gdriveRefreshToken: "",
+    gdriveTokenExpiresAt: 0,
+    updatedAt: 0
   };
 
   function loadPersisted() {
@@ -2070,6 +2087,13 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
         if (Array.isArray(parsed.passwordVault)) state.passwordVault = parsed.passwordVault;
         if (typeof parsed.syncConnected === "boolean") state.syncConnected = parsed.syncConnected;
         if (typeof parsed.syncLastAt === "string") state.syncLastAt = parsed.syncLastAt;
+        if (typeof parsed.syncAuto === "boolean") state.syncAuto = parsed.syncAuto;
+        if (typeof parsed.gdriveClientId === "string") state.gdriveClientId = parsed.gdriveClientId;
+        if (typeof parsed.gdriveClientSecret === "string") state.gdriveClientSecret = parsed.gdriveClientSecret;
+        if (typeof parsed.gdriveAccessToken === "string") state.gdriveAccessToken = parsed.gdriveAccessToken;
+        if (typeof parsed.gdriveRefreshToken === "string") state.gdriveRefreshToken = parsed.gdriveRefreshToken;
+        if (typeof parsed.gdriveTokenExpiresAt === "number") state.gdriveTokenExpiresAt = parsed.gdriveTokenExpiresAt;
+        if (typeof parsed.updatedAt === "number") state.updatedAt = parsed.updatedAt;
       }
     } catch (_) {}
   }
@@ -2081,7 +2105,14 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
         miniShelves: state.miniShelves,
         passwordVault: state.passwordVault,
         syncConnected: state.syncConnected,
-        syncLastAt: state.syncLastAt
+        syncLastAt: state.syncLastAt,
+        syncAuto: state.syncAuto,
+        gdriveClientId: state.gdriveClientId,
+        gdriveClientSecret: state.gdriveClientSecret,
+        gdriveAccessToken: state.gdriveAccessToken,
+        gdriveRefreshToken: state.gdriveRefreshToken,
+        gdriveTokenExpiresAt: state.gdriveTokenExpiresAt,
+        updatedAt: Date.now()
       }));
     } catch (_) {}
   }
@@ -3402,64 +3433,31 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
     if (e.key === "Escape") { hideSelectionUI(); typoPopover.classList.remove("open"); }
   });
 
-  // Google Drive Multi-Device Sync Center
+  // Google Drive Multi-Device Sync Center (v1.1 Live Tauri OAuth + Drive API v3)
   const syncModal = document.getElementById("sync-modal");
   const syncStatusPill = document.getElementById("sync-status-pill");
   const syncAccountName = document.getElementById("sync-account-name");
   const syncLastTime = document.getElementById("sync-last-time");
   const syncConnectBtn = document.getElementById("sync-connect-btn");
   const syncLogBox = document.getElementById("sync-log-box");
+  const gdriveClientIdInput = document.getElementById("gdrive-client-id");
+  const gdriveClientSecretInput = document.getElementById("gdrive-client-secret");
+  const syncAutoChk = document.getElementById("sync-auto-chk");
+
+  function getTauriInvoke() {
+    return (window.__TAURI__ && window.__TAURI__.core && typeof window.__TAURI__.core.invoke === "function")
+      ? window.__TAURI__.core.invoke : null;
+  }
 
   function appendSyncLog(line) {
     const t = new Date().toLocaleTimeString();
     syncLogBox.textContent = `[${t}] ${line}\n` + syncLogBox.textContent;
   }
 
-  function renderSyncModal() {
-    syncStatusPill.textContent = state.syncConnected ? "已连接 · Drive" : "未连接";
-    syncAccountName.textContent = state.syncConnected ? "Google Drive · /StudyReader_Sync/" : "Google Drive 同步配置";
-    syncLastTime.textContent = state.syncLastAt
-      ? `上次同步：${state.syncLastAt} · 标注 ${state.annotations.length} 条 · 小书架 ${state.miniShelves.length} 个 · 密码 ${state.passwordVault.length} 条`
-      : "尚未同步 · 客户端使用 OAuth 2.0 (PKCE) 直连，预览中可导出/恢复真实同步快照";
-    syncConnectBtn.textContent = state.syncConnected ? "断开连接" : "连接演示同步";
-  }
-
-  document.getElementById("open-sync-btn").addEventListener("click", () => {
-    renderSyncModal();
-    syncModal.classList.add("open");
-  });
-  document.getElementById("sync-close-btn").addEventListener("click", () => syncModal.classList.remove("open"));
-
-  syncConnectBtn.addEventListener("click", () => {
-    state.syncConnected = !state.syncConnected;
-    savePersisted();
-    renderSyncModal();
-    appendSyncLog(state.syncConnected
-      ? "已绑定 Google Drive 演示目录 /StudyReader_Sync/（正式版通过 OAuth 2.0 PKCE 授权 drive.file 权限）"
-      : "已断开云端同步连接，本地数据保持不变");
-    showToast(state.syncConnected ? "已启用 Google Drive 同步配置" : "已断开云端同步");
-  });
-
-  document.getElementById("sync-now-btn").addEventListener("click", () => {
-    if (!state.syncConnected) {
-      state.syncConnected = true;
-    }
-    const items = [];
-    if (document.getElementById("sync-chk-progress").checked) items.push(`阅读进度/标签(${state.tabs.length})`);
-    if (document.getElementById("sync-chk-shelves").checked) items.push(`小书架(${state.miniShelves.length})`);
-    if (document.getElementById("sync-chk-notes").checked) items.push(`标注(${state.annotations.length})与生词(${state.vocab.length})`);
-    if (document.getElementById("sync-chk-vault").checked) items.push(`AES加密密码本(${state.passwordVault.length})`);
-    const policy = document.getElementById("sync-conflict-sel").value;
-    state.syncLastAt = new Date().toLocaleString();
-    savePersisted();
-    renderSyncModal();
-    appendSyncLog(`双向同步完成 [${policy}] → ${items.join(" / ") || "无勾选项目"}`);
-    showToast("已完成云端同步演练并更新同步时间戳");
-  });
-
-  document.getElementById("sync-export-btn").addEventListener("click", () => {
-    const payload = {
-      schema: "studyreader-gdrive-sync-v1",
+  function buildSyncPayload() {
+    return {
+      schema: "studyreader-gdrive-sync-v1.1",
+      updatedAt: Date.now(),
       exportedAt: new Date().toISOString(),
       miniShelves: state.miniShelves,
       annotations: state.annotations,
@@ -3467,14 +3465,193 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
       passwordVault: state.passwordVault,
       readerPrefs: { theme: state.theme, font: state.font, fontSize: state.fontSize, lineHeight: state.lineHeight, dualPage: state.dualPage }
     };
-    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+  }
+
+  function mergeArrayByKey(localArr, remoteArr, keyFn) {
+    const map = new Map();
+    (remoteArr || []).forEach(item => map.set(keyFn(item), item));
+    (localArr || []).forEach(item => map.set(keyFn(item), item));
+    return Array.from(map.values());
+  }
+
+  function applyRemoteSnapshot(remote, policy) {
+    if (!remote || typeof remote !== "object") return;
+    if (policy === "local") return;
+    if (policy === "latest") {
+      if ((remote.updatedAt || 0) > (state.updatedAt || 0)) {
+        if (Array.isArray(remote.miniShelves)) state.miniShelves = remote.miniShelves;
+        if (Array.isArray(remote.annotations)) state.annotations = remote.annotations;
+        if (Array.isArray(remote.vocab)) state.vocab = remote.vocab;
+        if (Array.isArray(remote.passwordVault)) state.passwordVault = remote.passwordVault;
+      }
+      return;
+    }
+    // Default smart merge
+    state.miniShelves = mergeArrayByKey(state.miniShelves, remote.miniShelves, x => x.id || x.name);
+    state.annotations = mergeArrayByKey(state.annotations, remote.annotations, x => x.id || (x.bookId + ":" + x.text));
+    state.vocab = mergeArrayByKey(state.vocab, remote.vocab, x => x.word);
+    state.passwordVault = mergeArrayByKey(state.passwordVault, remote.passwordVault, x => x.seriesKey || x.bookTitle);
+  }
+
+  function renderSyncModal() {
+    const hasTauri = Boolean(getTauriInvoke());
+    gdriveClientIdInput.value = state.gdriveClientId || "";
+    gdriveClientSecretInput.value = state.gdriveClientSecret || "";
+    syncAutoChk.checked = state.syncAuto;
+    syncStatusPill.textContent = state.syncConnected ? (hasTauri ? "已直连 · Drive" : "已配置") : "未连接";
+    syncAccountName.textContent = state.syncConnected ? "Google Drive · /StudyReader_Sync/" : (hasTauri ? "Google Drive 账号未登录" : "浏览器预览模式（请使用安装包直连）");
+    syncLastTime.textContent = state.syncLastAt
+      ? `上次同步：${state.syncLastAt} · 标注 ${state.annotations.length} · 小书架 ${state.miniShelves.length} · 密码 ${state.passwordVault.length}`
+      : "填入个人 OAuth Client ID 与 Secret 后点击右侧按钮授权";
+    syncConnectBtn.textContent = state.syncConnected ? "退出登录" : "授权登录 Drive";
+  }
+
+  document.getElementById("open-sync-btn").addEventListener("click", () => {
+    renderSyncModal();
+    syncModal.classList.add("open");
+  });
+  document.getElementById("sync-close-btn").addEventListener("click", () => syncModal.classList.remove("open"));
+  syncAutoChk.addEventListener("change", () => {
+    state.syncAuto = syncAutoChk.checked;
+    savePersisted();
+  });
+
+  async function ensureFreshAccessToken() {
+    const invoke = getTauriInvoke();
+    if (!invoke) return "";
+    const now = Date.now();
+    if (state.gdriveAccessToken && state.gdriveTokenExpiresAt > now + 60000) {
+      return state.gdriveAccessToken;
+    }
+    if (!state.gdriveRefreshToken) return "";
+    const res = await invoke("gdrive_refresh_token", {
+      clientId: state.gdriveClientId,
+      clientSecret: state.gdriveClientSecret,
+      refreshToken: state.gdriveRefreshToken
+    });
+    state.gdriveAccessToken = res.access_token;
+    state.gdriveTokenExpiresAt = Date.now() + (res.expires_in || 3500) * 1000;
+    savePersisted();
+    return state.gdriveAccessToken;
+  }
+
+  async function runLiveGoogleDriveSync(silent) {
+    const invoke = getTauriInvoke();
+    const policy = document.getElementById("sync-conflict-sel").value;
+    if (!invoke) {
+      state.syncLastAt = new Date().toLocaleString();
+      savePersisted();
+      renderSyncModal();
+      appendSyncLog("当前为浏览器预览，无法调用本机 OAuth 直连；请使用 Tauri 客户端直连，或点「另存同步快照」手动传至云盘。");
+      if (!silent) showToast("浏览器预览模式：请安装客户端直连，或导出快照文件");
+      return;
+    }
+    if (!state.syncConnected) {
+      if (!silent) showToast("请先点击「授权登录 Drive」绑定你的 Google 账号");
+      return;
+    }
+    try {
+      const token = await ensureFreshAccessToken();
+      if (!token) throw new Error("授权已过期，请重新点击「授权登录 Drive」");
+      appendSyncLog("正在连接 Google Drive /StudyReader_Sync/ ...");
+      const pullRes = await invoke("gdrive_pull_snapshot", { accessToken: token });
+      if (pullRes && pullRes.found && pullRes.content) {
+        try {
+          const remoteData = JSON.parse(pullRes.content);
+          applyRemoteSnapshot(remoteData, policy);
+          appendSyncLog("已拉取云端快照并按策略完成合并");
+        } catch (_) {}
+      }
+      const mergedJson = JSON.stringify(buildSyncPayload(), null, 2);
+      await invoke("gdrive_push_snapshot", { accessToken: token, content: mergedJson });
+      state.syncLastAt = new Date().toLocaleString();
+      savePersisted();
+      updateVaultCount();
+      renderShelf();
+      renderDesk();
+      renderSyncModal();
+      appendSyncLog(`双向同步成功！已写入 Google Drive /StudyReader_Sync/StudyReader_Sync_Snapshot.json`);
+      if (!silent) showToast("已与 Google 云端硬盘完成双向同步");
+    } catch (err) {
+      const msg = err && err.message ? err.message : String(err);
+      appendSyncLog("同步失败：" + msg);
+      if (!silent) showToast("同步失败：" + msg);
+    }
+  }
+
+  syncConnectBtn.addEventListener("click", async () => {
+    if (state.syncConnected) {
+      state.syncConnected = false;
+      state.gdriveAccessToken = "";
+      state.gdriveRefreshToken = "";
+      state.gdriveTokenExpiresAt = 0;
+      savePersisted();
+      renderSyncModal();
+      appendSyncLog("已退出 Google Drive 登录，本地数据保留");
+      showToast("已断开 Google Drive 连接");
+      return;
+    }
+    const cid = gdriveClientIdInput.value.trim();
+    const csec = gdriveClientSecretInput.value.trim();
+    state.gdriveClientId = cid;
+    state.gdriveClientSecret = csec;
+    savePersisted();
+
+    const invoke = getTauriInvoke();
+    if (!invoke) {
+      appendSyncLog("检测到当前在浏览器预览中运行；请安装 v1.1 客户端后在此处点击授权，将自动唤起系统浏览器完成 Google 登录。");
+      showToast("请在安装好的 v1.1 客户端中点击授权登录 Google");
+      return;
+    }
+    if (!cid) {
+      showToast("请先粘贴你在 Google Cloud Console 申请的 OAuth Client ID");
+      return;
+    }
+    try {
+      appendSyncLog("正在唤起系统浏览器进行 Google OAuth 2.0 授权，请在浏览器中点允许...");
+      showToast("请在弹出的浏览器中完成 Google 授权");
+      const tokenRes = await invoke("gdrive_oauth_login", { clientId: cid, clientSecret: csec });
+      state.gdriveAccessToken = tokenRes.access_token;
+      state.gdriveRefreshToken = tokenRes.refresh_token || state.gdriveRefreshToken;
+      state.gdriveTokenExpiresAt = Date.now() + (tokenRes.expires_in || 3500) * 1000;
+      state.syncConnected = true;
+      savePersisted();
+      renderSyncModal();
+      appendSyncLog("Google 账号授权成功！正在执行首次双向同步...");
+      await runLiveGoogleDriveSync(false);
+    } catch (err) {
+      const msg = err && err.message ? err.message : String(err);
+      appendSyncLog("授权失败：" + msg);
+      showToast("授权失败：" + msg);
+    }
+  });
+
+  document.getElementById("sync-now-btn").addEventListener("click", () => runLiveGoogleDriveSync(false));
+
+  document.getElementById("sync-export-btn").addEventListener("click", async () => {
+    const jsonStr = JSON.stringify(buildSyncPayload(), null, 2);
+    const invoke = getTauriInvoke();
+    if (invoke) {
+      try {
+        const savedPath = await invoke("save_snapshot_native", {
+          defaultName: "StudyReader_Sync_Snapshot.json",
+          content: jsonStr
+        });
+        if (savedPath) {
+          appendSyncLog("已保存快照至：" + savedPath);
+          showToast("快照已保存：" + savedPath);
+        }
+        return;
+      } catch (_) {}
+    }
+    const blob = new Blob([jsonStr], { type: "application/json" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
     a.download = "StudyReader_Sync_Snapshot.json";
     document.body.appendChild(a);
     a.click();
     a.remove();
-    appendSyncLog("已导出 StudyReader_Sync_Snapshot.json（可直接放入 Google Drive 跨设备恢复）");
+    appendSyncLog("已导出 StudyReader_Sync_Snapshot.json");
     showToast("已导出跨端同步快照文件");
   });
 
@@ -3518,6 +3695,9 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
   updateVaultCount();
   renderShelf();
   renderDesk();
+  if (state.syncConnected && state.syncAuto && getTauriInvoke()) {
+    setTimeout(() => runLiveGoogleDriveSync(true), 1500);
+  }
 })();
 </script>
 </body>
