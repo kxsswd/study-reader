@@ -1,0 +1,9 @@
+{
+  "name": "木案 StudyReader",
+  "short_name": "StudyReader",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#1A1410",
+  "theme_color": "#1E5A56",
+  "description": "拟物书房跨端本地小说与漫画阅读器 v1.2（全5端 + Google Drive 直连同步）"
+}
