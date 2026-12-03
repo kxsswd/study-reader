@@ -960,6 +960,12 @@ body.is-mobile-os .reader-footer { padding-bottom: var(--safe-bottom); height: c
 
 /* ==================== VIEW 2: UNIFIED READER ==================== */
 /* Immersive Reader Mode: hide top chrome, tabs, toolbar, footer; keep only clean text + time & page strip */
+body.reader-immersive,
+body.reader-immersive .viewport-stage,
+body.reader-immersive .app-frame,
+.reader-view.immersive {
+  background: var(--reader-page) !important;
+}
 body.reader-immersive .top-chrome { display: none !important; }
 .reader-view.immersive .tabs-bar,
 .reader-view.immersive .reader-toolbar,
@@ -968,12 +974,14 @@ body.reader-immersive .top-chrome { display: none !important; }
   display: none !important;
 }
 .reader-view.immersive .reader-canvas-wrap {
-  padding: calc(max(var(--safe-top), 10px) + 4px) 12px calc(max(var(--safe-bottom), 8px) + 28px);
+  padding: calc(max(var(--safe-top), 12px) + 4px) 10px calc(max(var(--safe-bottom), 10px) + 36px);
 }
 .reader-view.immersive .book-spread {
-  min-height: calc(100dvh - max(var(--safe-top), 10px) - max(var(--safe-bottom), 8px) - 36px);
-  padding: 18px 20px 22px;
-  border-radius: 6px;
+  min-height: calc(100dvh - max(var(--safe-top), 12px) - max(var(--safe-bottom), 10px) - 42px);
+  padding: 10px 14px 16px;
+  border: none;
+  box-shadow: none;
+  border-radius: 0;
 }
 .immersive-status-bar {
   position: fixed;
@@ -1275,16 +1283,7 @@ body.theme-dark .tab-fmt { background: rgba(61,166,158,0.22); color: #7CD5CE; }
 .book-spread.single-mode { max-width: 700px; }
 
 .page-running-head {
-  grid-column: 1 / -1;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 12px;
-  color: var(--reader-mute);
-  padding-bottom: 12px;
-  margin-bottom: 14px;
-  border-bottom: 1px solid var(--reader-border);
-  user-select: none;
+  display: none !important;
 }
 
 .page-col {
@@ -3750,7 +3749,7 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
     const spreadW = Math.min(wrapW - (isNarrow ? 20 : 40), isDual ? 960 : 720);
     const colW = isDual ? Math.max(220, (spreadW - 124) / 2) : Math.max(250, spreadW - (isNarrow ? 32 : 88));
     // Accurate vertical budget so text fills the page box cleanly without leaving big empty gaps or overflowing!
-    const chromeOverhead = isNarrow ? 78 : 96;
+    const chromeOverhead = isNarrow ? 102 : 114;
     const availH = Math.max(240, rawH - chromeOverhead);
     const linePx = state.fontSize * state.lineHeight;
     const maxLines = Math.max(8, Math.floor(availH / linePx));
@@ -4671,11 +4670,7 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
 
       readerCanvasWrap.innerHTML = `
         <div class="manga-spread" id="manga-spread">
-          <div class="page-running-head" style="margin-bottom:4px;">
-            <span>${escapeHtml(book.title)} · ${escapeHtml(vol.volTitle)}</span>
-            <span>${book.format} · ${state.mangaViewMode === "webtoon" ? "连续条漫" : "点击左右侧翻页"}</span>
-          </div>
-          <div class="manga-pages ${state.mangaViewMode === "webtoon" ? "webtoon" : (effectiveDual ? "" : "single")} ${state.mangaRtl && state.mangaViewMode !== "webtoon" ? "rtl" : ""}">
+<div class="manga-pages ${state.mangaViewMode === "webtoon" ? "webtoon" : (effectiveDual ? "" : "single")} ${state.mangaRtl && state.mangaViewMode !== "webtoon" ? "rtl" : ""}">
             ${slice.map((p, i) => `
               <div class="manga-page-frame">
                 <img src="${p.img}" alt="${escapeHtml(p.caption)}">
@@ -4716,11 +4711,7 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
         const windowSlice = pages.slice(tab.pageIdx, Math.min(pages.length, tab.pageIdx + 8));
         readerCanvasWrap.innerHTML = `
           <article class="book-spread scroll-mode" id="book-spread">
-            <div class="page-running-head">
-              <span>${escapeHtml(book.title)} · ${escapeHtml(vol.volTitle)}</span>
-              <span>${book.format} · 上下连续滚屏模式</span>
-            </div>
-            ${windowSlice.map((pObj, offset) => renderCol(pObj, tab.pageIdx + offset)).join("")}
+${windowSlice.map((pObj, offset) => renderCol(pObj, tab.pageIdx + offset)).join("")}
           </article>
         `;
       } else {
@@ -4728,11 +4719,7 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
         const p2 = effectiveDual ? pages[tab.pageIdx + 1] : null;
         readerCanvasWrap.innerHTML = `
           <article class="book-spread ${effectiveDual ? "dual-mode" : "single-mode"}" id="book-spread">
-            <div class="page-running-head">
-              <span>${escapeHtml(book.title)} · ${escapeHtml(vol.volTitle)}</span>
-              <span>${book.format} → 统一排版 · 点击左右侧翻页</span>
-            </div>
-            ${renderCol(p1, tab.pageIdx)}
+${renderCol(p1, tab.pageIdx)}
             ${effectiveDual ? renderCol(p2, tab.pageIdx + 1) : ""}
           </article>
         `;
