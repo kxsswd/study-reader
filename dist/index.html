@@ -1291,19 +1291,266 @@ body.theme-dark .tab-fmt { background: rgba(61,166,158,0.22); color: #7CD5CE; }
   font-size: var(--reader-size);
   line-height: var(--reader-lh);
   color: var(--reader-ink);
+  word-break: break-word;
+  overflow-wrap: break-word;
+  line-break: strict;
+  hanging-punctuation: allow-end;
+  font-kerning: normal;
+}
+.book-spread.single-mode .page-col {
+  max-width: 680px;
+  margin: 0 auto;
 }
 .page-col h2 {
   font-family: var(--reader-font);
-  font-size: calc(var(--reader-size) * 1.32);
-  margin: 0 0 16px;
-  line-height: 1.35;
+  font-size: calc(var(--reader-size) * 1.3);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  margin: 0 0 1.05em;
+  line-height: 1.38;
 }
 .page-col p {
-  margin: 0 0 1em;
+  margin: 0 0 0.68em;
   text-align: justify;
+  text-justify: inter-ideograph;
   text-indent: 2em;
 }
-.page-col p.en-para { text-indent: 0; }
+.page-col p:last-child { margin-bottom: 0; }
+.page-col p.en-para, .page-col p.no-indent { text-indent: 0; }
+.page-col p.center-divider { text-indent: 0; text-align: center; opacity: 0.68; letter-spacing: 0.16em; }
+
+/* v1.3.2: Open Physical Book on Oak Desk with Proportional Miniature Text */
+.desk-open-book {
+  position: relative;
+  width: 316px;
+  height: 214px;
+  border-radius: 7px;
+  padding: 5px 7px 7px;
+  box-shadow: 0 18px 34px rgba(15, 8, 3, 0.52), 0 4px 10px rgba(0,0,0,0.34), inset 0 1px 0 rgba(255,255,255,0.22);
+  cursor: pointer;
+  user-select: none;
+  touch-action: none;
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.32s ease;
+  flex-shrink: 0;
+}
+.desk-open-book:hover {
+  transform: translateY(-4px) scale(1.02);
+  box-shadow: 0 24px 42px rgba(15, 8, 3, 0.58), 0 6px 14px rgba(0,0,0,0.38);
+}
+.desk-open-book.opening {
+  transform: scale(1.14) translateY(-10px);
+  opacity: 0.15;
+}
+.desk-open-spread {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: #FBF6EA;
+  border-radius: 3px;
+  overflow: hidden;
+  box-shadow:
+    inset 0 0 0 1px rgba(92, 68, 42, 0.22),
+    -3px 0 0 #E5DAC4,
+    3px 0 0 #E5DAC4,
+    -5px 1px 0 #CFC1A6,
+    5px 1px 0 #CFC1A6;
+}
+.desk-open-spread::before {
+  content: "";
+  position: absolute;
+  top: 0; bottom: 0; left: 50%;
+  width: 24px;
+  transform: translateX(-50%);
+  background: linear-gradient(90deg, rgba(64,44,24,0) 0%, rgba(64,44,24,0.16) 44%, rgba(40,26,12,0.28) 50%, rgba(64,44,24,0.14) 56%, rgba(64,44,24,0) 100%);
+  pointer-events: none;
+  z-index: 4;
+}
+.desk-open-ribbon {
+  position: absolute;
+  top: -2px;
+  left: 50%;
+  transform: translateX(-1px) rotate(4deg);
+  width: 7px;
+  height: 54px;
+  background: linear-gradient(180deg, #165B54, #0F4741);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 84%, 0 100%);
+  box-shadow: 1px 3px 5px rgba(0,0,0,0.28);
+  z-index: 5;
+  pointer-events: none;
+}
+.desk-open-page {
+  position: relative;
+  overflow: hidden;
+  background: #FBF6EA;
+}
+.desk-open-page.left-page {
+  background: linear-gradient(90deg, #F7F0E0 0%, #FBF6EA 14%, #FBF6EA 88%, #EFE5D1 100%);
+}
+.desk-open-page.right-page {
+  background: linear-gradient(90deg, #EFE5D1 0%, #FBF6EA 12%, #FBF6EA 86%, #F7F0E0 100%);
+}
+.desk-mini-page {
+  position: absolute;
+  top: 0; left: 0;
+  width: 360px;
+  height: 490px;
+  padding: 28px 26px 24px;
+  transform-origin: top left;
+  transform: scale(0.415);
+  color: #2B241D;
+  font-family: "Noto Serif SC", "Songti SC", Georgia, serif;
+  font-size: 15.5px;
+  line-height: 1.72;
+  overflow: hidden;
+  pointer-events: none;
+}
+.desk-mini-page h4 {
+  font-size: 20px;
+  font-weight: 700;
+  margin: 0 0 14px;
+  line-height: 1.35;
+  color: #1A1510;
+}
+.desk-mini-page p {
+  margin: 0 0 10px;
+  text-indent: 2em;
+  text-align: justify;
+  line-break: strict;
+}
+.desk-mini-page p.no-indent { text-indent: 0; }
+.desk-mini-footer {
+  position: absolute;
+  left: 26px; right: 26px; bottom: 12px;
+  font-size: 11px;
+  color: #8A7A66;
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+}
+.desk-mini-manga {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.desk-open-hint {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  padding: 2px 7px;
+  border-radius: 99px;
+  background: rgba(20, 15, 10, 0.68);
+  color: #F7EBD5;
+  font-size: 10px;
+  letter-spacing: 0.02em;
+  z-index: 6;
+  pointer-events: none;
+  backdrop-filter: blur(4px);
+}
+@media (max-width: 720px) {
+  .desk-open-book { width: 274px; height: 186px; }
+  .desk-mini-page { transform: scale(0.36); }
+}
+
+/* v1.3.2: Drag-to-Merge Highlight & Floating Badge */
+.book-spine.merge-target, .mini-shelf-box.merge-target {
+  box-shadow: 0 0 0 3px #2DD4BF, 0 0 22px rgba(45, 212, 191, 0.65) !important;
+  transform: translateY(-6px) scale(1.06) !important;
+  transition: transform 0.18s ease, box-shadow 0.18s ease !important;
+  z-index: 12;
+}
+.drag-merge-pill {
+  position: fixed;
+  z-index: 9999;
+  pointer-events: none;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #0F6E65;
+  color: #FFFFFF;
+  font-size: 11.5px;
+  font-weight: 700;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.34);
+  white-space: nowrap;
+  transform: translate(-50%, -100%);
+}
+
+/* v1.3.2: Realistic 3D Page-Turn Curl Overlay */
+.page-turn-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 32;
+  perspective: 1900px;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+}
+.turn-leaf {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+  overflow: hidden;
+  box-shadow: -14px 0 32px rgba(24, 16, 8, 0.24), 14px 0 32px rgba(24, 16, 8, 0.22);
+}
+.turn-leaf.dir-next { transform-origin: left center; }
+.turn-leaf.dir-prev { transform-origin: right center; }
+.turn-leaf-sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+  opacity: 0;
+  transition: opacity 0.28s ease;
+}
+.turn-leaf.dir-next .turn-leaf-sheen {
+  background: linear-gradient(90deg, rgba(0,0,0,0.04) 0%, rgba(255,255,255,0.22) 68%, rgba(0,0,0,0.22) 96%, rgba(0,0,0,0.38) 100%);
+}
+.turn-leaf.dir-prev .turn-leaf-sheen {
+  background: linear-gradient(270deg, rgba(0,0,0,0.04) 0%, rgba(255,255,255,0.22) 68%, rgba(0,0,0,0.22) 96%, rgba(0,0,0,0.38) 100%);
+}
+.turn-leaf.turning-next {
+  transition: transform 0.34s cubic-bezier(0.22, 0.85, 0.32, 1), opacity 0.34s ease;
+  transform: rotateY(-102deg) translateX(-12%) skewY(-1.8deg);
+  opacity: 0.08;
+}
+.turn-leaf.turning-next .turn-leaf-sheen { opacity: 1; }
+.turn-leaf.turning-prev {
+  transition: transform 0.34s cubic-bezier(0.22, 0.85, 0.32, 1), opacity 0.34s ease;
+  transform: rotateY(102deg) translateX(12%) skewY(1.8deg);
+  opacity: 0.08;
+}
+.turn-leaf.turning-prev .turn-leaf-sheen { opacity: 1; }
+
+/* v1.3.2: In-App Update Dot & Progress */
+.update-dot {
+  display: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #F59E0B;
+  margin-left: 5px;
+  vertical-align: middle;
+  box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.28);
+}
+.update-dot.has-update { display: inline-block; }
+.update-notes-box {
+  max-height: 150px;
+  overflow-y: auto;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #F4F6F8;
+  border: 1px solid #DDE3E8;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: #2D363B;
+  white-space: pre-wrap;
+}
 
 mark.hl-yellow { background: rgba(247, 206, 70, 0.45); color: inherit; border-radius: 3px; padding: 0 2px; cursor: pointer; }
 mark.hl-teal { background: rgba(56, 178, 172, 0.34); color: inherit; border-radius: 3px; padding: 0 2px; cursor: pointer; }
@@ -1756,6 +2003,7 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
       <button class="chrome-btn hide-sm desktop-preview-btn" data-viewport="mobile" type="button">手机</button>
       <button class="chrome-btn" id="open-sync-btn" type="button">☁️ 云同步</button>
       <button class="chrome-btn" id="open-vault-btn" type="button">密码本 (<span id="vault-count">0</span>)</button>
+      <button class="chrome-btn" id="open-update-btn" type="button" title="检查版本与软件内更新">v1.3.2<span class="update-dot" id="update-dot"></span></button>
       <button class="chrome-btn accent" id="open-import-modal-btn" type="button">+ 导入文件</button>
     </div>
   </header>
@@ -1767,7 +2015,7 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
       <div class="study-header">
         <div class="study-title-wrap">
           <h1>我的私人书房</h1>
-          <div class="study-sub">点击书架书脊拿取到书桌，点击书桌上的书皮翻开；书本区与漫画区均可随时归纳进「小书架」</div>
+          <div class="study-sub">拖动书本到书桌自动摊开上次阅读页，向上拖回书架归位；将两本书叠放停顿即可合成「小书架」</div>
         </div>
         <div class="shelf-search-bar">
           <input class="shelf-search-input" type="search" id="shelf-search-input" placeholder="搜书名 / 作者 / 格式...">
@@ -1845,6 +2093,13 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
           <div class="typo-label"><span>画面亮度</span><span id="brightness-val">100%</span></div>
           <input type="range" id="brightness-range" min="55" max="100" step="5" value="100">
         </div>
+        <div class="typo-row">
+          <div class="typo-label"><span>翻页效果</span></div>
+          <div class="chip-grid" id="page-turn-chips">
+            <button class="opt-chip active" data-turn-mode="curl" type="button">仿真翻页</button>
+            <button class="opt-chip" data-turn-mode="none" type="button">无动画直切</button>
+          </div>
+        </div>
       </div>
 
       <div class="reader-body">
@@ -1857,6 +2112,7 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
         </div>
 
         <div class="reader-canvas-wrap" id="reader-canvas-wrap"></div>
+        <div class="page-turn-overlay" id="page-turn-overlay"></div>
 
         <aside class="side-drawer" id="side-drawer">
           <div class="drawer-tabs" id="drawer-tabs">
@@ -1918,6 +2174,40 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
   <div style="display:flex; justify-content:space-between; align-items:center;">
     <span style="font-size:11.5px; color:#6B7278;" id="dict-source-tag">离线词典 · 语境引擎</span>
     <button class="btn-primary" id="dict-save-vocab-btn" type="button" style="padding:6px 12px; font-size:12px;">加入生词本</button>
+  </div>
+</div>
+
+<!-- v1.3.2 In-App Version & Update Modal -->
+<div class="modal-backdrop" id="update-modal">
+  <div class="modal-box" style="max-width:440px;">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <h3 style="margin:0;">关于与版本更新</h3>
+      <span id="update-platform-badge" style="font-size:11.5px; padding:2px 8px; border-radius:99px; background:#EAF4F3; color:#0A524B; font-weight:700;">检测中...</span>
+    </div>
+    <div style="display:flex; justify-content:space-between; font-size:13px; color:#2D363B; padding:8px 0; border-bottom:1px solid #E5E9EC;">
+      <span>当前已安装版本</span>
+      <strong id="update-current-ver" style="font-family:var(--font-mono);">v1.3.2</strong>
+    </div>
+    <div style="display:flex; justify-content:space-between; font-size:13px; color:#2D363B; padding:8px 0; border-bottom:1px solid #E5E9EC;">
+      <span>云端最新版本</span>
+      <strong id="update-latest-ver" style="font-family:var(--font-mono); color:#0A524B;">未检查</strong>
+    </div>
+    <div id="update-status-msg" style="font-size:12.5px; color:#4A555C;">点击下方「检查更新」获取 GitHub 最新版本信息（覆盖安装保留全部书库与阅读进度）。</div>
+    <div id="update-notes-box" class="update-notes-box" style="display:none;"></div>
+    <div id="update-progress-wrap" style="display:none; flex-direction:column; gap:5px;">
+      <div style="display:flex; justify-content:space-between; font-size:12px; color:#0A524B;">
+        <span id="update-progress-text">正在下载安装包...</span>
+        <span id="update-progress-pct" style="font-family:var(--font-mono);">0%</span>
+      </div>
+      <div style="width:100%; height:7px; border-radius:99px; background:#E2E8EC; overflow:hidden;">
+        <div id="update-progress-bar" style="width:0%; height:100%; background:#0F6E65; transition:width 0.15s ease;"></div>
+      </div>
+    </div>
+    <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:4px; flex-wrap:wrap;">
+      <button class="btn-secondary" id="update-close-btn" type="button">关闭</button>
+      <button class="btn-secondary" id="update-check-btn" type="button">检查更新</button>
+      <button class="btn-primary" id="update-action-btn" type="button" style="display:none;">立即更新</button>
+    </div>
   </div>
 </div>
 
@@ -2409,6 +2699,7 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
     tabs: [],
     activeTabId: null,
     dualPage: true,
+    pageTurnMode: "curl",
     mangaRtl: true,
     theme: "theme-sepia",
     font: "serif",
@@ -2472,6 +2763,7 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
         if (typeof parsed.deskBookId === "string" || parsed.deskBookId === null) state.deskBookId = parsed.deskBookId;
         if (Array.isArray(parsed.bookmarks)) state.bookmarks = parsed.bookmarks;
         if (parsed.readingPositions && typeof parsed.readingPositions === "object") state.readingPositions = parsed.readingPositions;
+        if (typeof parsed.pageTurnMode === "string") state.pageTurnMode = parsed.pageTurnMode;
       }
     } catch (_) {}
   }
@@ -2496,7 +2788,8 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
           deletedBookIds: state.deletedBookIds,
           deskBookId: state.deskBookId,
           bookmarks: state.bookmarks,
-          readingPositions: state.readingPositions
+          readingPositions: state.readingPositions,
+          pageTurnMode: state.pageTurnMode
         }));
       } catch (_) {}
     };
@@ -2943,6 +3236,29 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
           }
         }, 480);
 
+        let mergeHoverEl = null;
+        let mergeReadyEl = null;
+        let mergeTimer = null;
+        let mergePill = null;
+
+        const clearMergeUI = () => {
+          if (mergeTimer) { clearTimeout(mergeTimer); mergeTimer = null; }
+          if (mergeHoverEl) { mergeHoverEl.classList.remove("merge-target"); mergeHoverEl = null; }
+          if (mergeReadyEl) { mergeReadyEl.classList.remove("merge-target"); mergeReadyEl = null; }
+          if (mergePill) { mergePill.remove(); mergePill = null; }
+        };
+
+        const showMergePill = (x, y, text) => {
+          if (!mergePill) {
+            mergePill = document.createElement("div");
+            mergePill.className = "drag-merge-pill";
+            document.body.appendChild(mergePill);
+          }
+          mergePill.textContent = text;
+          mergePill.style.left = x + "px";
+          mergePill.style.top = (y - 72) + "px";
+        };
+
         const onMove = (ev) => {
           const dx = ev.clientX - startX;
           const dy = ev.clientY - startY;
@@ -2963,7 +3279,47 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
             ghost.style.top = (ev.clientY - 64) + "px";
             ghost.style.transform = `rotate(${vx}deg) scale(1.06)`;
             const dRect = deskSurface.getBoundingClientRect();
-            deskSurface.classList.toggle("drag-over", ev.clientY >= dRect.top - 24);
+            const overDesk = ev.clientY >= dRect.top - 24;
+            deskSurface.classList.toggle("drag-over", overDesk);
+
+            if (overDesk) {
+              clearMergeUI();
+              return;
+            }
+            // Hit-test underlying shelf book or mini-shelf for merge
+            ghost.style.display = "none";
+            const under = document.elementFromPoint(ev.clientX, ev.clientY);
+            ghost.style.display = "";
+            const hitBookEl = under && under.closest("[data-book-id]");
+            const hitMsEl = under && under.closest("[data-open-ms]");
+            let candidate = null;
+            let candidateType = "";
+            if (hitBookEl && hitBookEl.getAttribute("data-book-id") !== bookId) {
+              const tb = getBook(hitBookEl.getAttribute("data-book-id"));
+              if (tb && tb.category === book.category) { candidate = hitBookEl; candidateType = "book"; }
+            } else if (hitMsEl) {
+              const ms = state.miniShelves.find(m => m.id === hitMsEl.getAttribute("data-open-ms"));
+              if (ms && ms.category === book.category) { candidate = hitMsEl; candidateType = "ms"; }
+            }
+
+            if (candidate !== mergeHoverEl) {
+              clearMergeUI();
+              mergeHoverEl = candidate;
+              if (candidate) {
+                const delay = candidateType === "ms" ? 90 : 260;
+                mergeTimer = setTimeout(() => {
+                  mergeReadyEl = candidate;
+                  candidate.classList.add("merge-target");
+                  const label = candidateType === "ms"
+                    ? `松手放入「${(state.miniShelves.find(m => m.id === candidate.getAttribute("data-open-ms")) || {}).name || "小书架"}」`
+                    : "松手合成新「小书架」";
+                  showMergePill(ev.clientX, ev.clientY, label);
+                }, delay);
+              }
+            } else if (mergeReadyEl && mergePill) {
+              mergePill.style.left = ev.clientX + "px";
+              mergePill.style.top = (ev.clientY - 72) + "px";
+            }
           }
         };
 
@@ -2974,25 +3330,71 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
           window.removeEventListener("pointercancel", onUp);
           deskSurface.classList.remove("drag-over");
           el.style.opacity = "";
+          const activeMergeEl = mergeReadyEl;
+          clearMergeUI();
           if (longPressed) return;
           if (dragging && ghost) {
             const dRect = deskSurface.getBoundingClientRect();
             if (ev.clientY >= dRect.top - 24) {
-              ghost.style.transition = "all 0.24s cubic-bezier(0.22,1,0.36,1)";
-              ghost.style.left = (dRect.left + dRect.width * 0.32) + "px";
-              ghost.style.top = (dRect.top + 26) + "px";
-              ghost.style.transform = "rotate(0deg) scale(1.15)";
+              ghost.style.transition = "all 0.28s cubic-bezier(0.22,1,0.36,1)";
+              ghost.style.left = (dRect.left + dRect.width * 0.28) + "px";
+              ghost.style.top = (dRect.top + 22) + "px";
+              ghost.style.transform = "rotate(0deg) scale(1.22)";
+              ghost.style.opacity = "0.2";
               setTimeout(() => {
                 ghost.remove();
+                const savedPos = state.readingPositions && state.readingPositions[bookId];
                 state.deskBookId = bookId;
-                state.deskVolumeIdx = 0;
+                state.deskVolumeIdx = (savedPos && savedPos.volIdx < book.volumes.length) ? savedPos.volIdx : 0;
                 savePersisted();
                 renderShelf();
                 renderDesk();
-                showToast(`已将《${book.title}》拖拽放到书桌`);
-              }, 230);
+                showToast(`已将《${book.title}》放到书桌并摊开上次阅读页`);
+              }, 260);
+            } else if (activeMergeEl) {
+              const targetRect = activeMergeEl.getBoundingClientRect();
+              ghost.style.transition = "all 0.22s cubic-bezier(0.22,1,0.36,1)";
+              ghost.style.left = (targetRect.left + targetRect.width / 2 - 46) + "px";
+              ghost.style.top = (targetRect.top + targetRect.height / 2 - 64) + "px";
+              ghost.style.transform = "scale(0.65)";
+              ghost.style.opacity = "0";
+              setTimeout(() => {
+                ghost.remove();
+                if (activeMergeEl.hasAttribute("data-open-ms")) {
+                  const msId = activeMergeEl.getAttribute("data-open-ms");
+                  const ms = state.miniShelves.find(m => m.id === msId);
+                  if (ms) {
+                    if (!ms.bookIds.includes(bookId)) ms.bookIds.push(bookId);
+                    savePersisted();
+                    renderShelf();
+                    showToast(`已将《${book.title}》收入「${ms.name}」`);
+                  }
+                } else if (activeMergeEl.hasAttribute("data-book-id")) {
+                  const targetBookId = activeMergeEl.getAttribute("data-book-id");
+                  const targetBook = getBook(targetBookId);
+                  if (targetBook) {
+                    const catCount = state.miniShelves.filter(m => m.category === book.category).length + 1;
+                    const newMs = {
+                      id: "ms_" + Date.now(),
+                      name: `${book.category === "manga" ? "漫画" : "书本"}小书架 ${catCount}`,
+                      category: book.category,
+                      bookIds: [targetBookId, bookId]
+                    };
+                    state.miniShelves.push(newMs);
+                    savePersisted();
+                    renderShelf();
+                    showToast(`已将《${book.title}》与《${targetBook.title}》合成为「${newMs.name}」`);
+                  }
+                }
+              }, 210);
             } else {
-              ghost.remove();
+              const origRect = el.getBoundingClientRect();
+              ghost.style.transition = "all 0.24s cubic-bezier(0.22,1,0.36,1)";
+              ghost.style.left = origRect.left + "px";
+              ghost.style.top = origRect.top + "px";
+              ghost.style.transform = "rotate(0deg) scale(0.88)";
+              ghost.style.opacity = "0.15";
+              setTimeout(() => ghost.remove(), 230);
             }
           } else {
             pickBookFromShelf(bookId, el);
@@ -3046,41 +3448,151 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
     }, 390);
   }
 
-  // Render Desk
+  // v1.3.2: Animate book returning from desk back up to its shelf slot (or mini-shelf)
+  function animatePutBackToShelf(book, targetMsId) {
+    const deskBookEl = document.getElementById("desk-book-trigger");
+    const startRect = deskBookEl ? deskBookEl.getBoundingClientRect() : deskSurface.getBoundingClientRect();
+    let targetEl = targetMsId
+      ? shelfCabinet.querySelector(`[data-open-ms="${targetMsId}"]`)
+      : shelfCabinet.querySelector(`[data-book-id="${book.id}"]`);
+    const endRect = targetEl
+      ? targetEl.getBoundingClientRect()
+      : { left: window.innerWidth * 0.45, top: 180, width: 64, height: 130 };
+
+    const flyer = document.createElement("div");
+    flyer.className = "flying-book";
+    flyer.setAttribute("style", `${bookBgStyle(book)} left:${startRect.left + startRect.width * 0.25}px; top:${startRect.top}px; width:130px; height:172px;`);
+    document.body.appendChild(flyer);
+
+    requestAnimationFrame(() => {
+      flyer.style.left = endRect.left + "px";
+      flyer.style.top = endRect.top + "px";
+      flyer.style.width = Math.max(54, Math.min(88, endRect.width)) + "px";
+      flyer.style.height = Math.max(96, Math.min(144, endRect.height)) + "px";
+      flyer.style.transform = "rotate(0deg) scale(0.92)";
+      flyer.style.opacity = "0.3";
+    });
+
+    setTimeout(() => {
+      flyer.remove();
+      if (targetMsId) {
+        const ms = state.miniShelves.find(m => m.id === targetMsId);
+        if (ms && !ms.bookIds.includes(book.id)) ms.bookIds.push(book.id);
+      }
+      state.deskBookId = null;
+      savePersisted();
+      renderShelf();
+      renderDesk();
+      showToast(targetMsId ? `已将《${book.title}》放回小书架` : `已将《${book.title}》放回书架原位`);
+    }, 340);
+  }
+
+  // v1.3.2: Populate the open desk book's left/right pages with live proportionally scaled last-read content
+  async function populateDeskOpenSpread(book, vol, volIdx) {
+    const leftEl = document.getElementById("desk-open-left");
+    const rightEl = document.getElementById("desk-open-right");
+    const progBadge = document.getElementById("desk-open-prog");
+    if (!leftEl || !rightEl) return;
+
+    if (vol.locked) {
+      leftEl.innerHTML = `<div class="desk-mini-page" style="display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;color:#7A6852;"><div style="font-size:44px;margin-bottom:14px;">🔒</div><h4>加密压缩卷</h4><p class="no-indent">点击书本输入密码即可解锁阅读</p></div>`;
+      rightEl.innerHTML = `<div class="desk-mini-page" style="display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;color:#9A8870;"><p class="no-indent">${escapeHtml(book.title)}</p></div>`;
+      return;
+    }
+
+    const saved = state.readingPositions && state.readingPositions[book.id];
+    const chIdx = (saved && saved.volIdx === volIdx) ? (saved.chapterIdx || 0) : 0;
+    const pageIdx = (saved && saved.volIdx === volIdx) ? (saved.pageIdx || 0) : 0;
+
+    if (book.category === "manga") {
+      await ensureBookContentLoaded(book);
+      const mPages = vol.mangaPages || [];
+      const p1 = mPages[Math.min(pageIdx, Math.max(0, mPages.length - 1))];
+      const p2 = mPages[Math.min(pageIdx + 1, Math.max(0, mPages.length - 1))];
+      leftEl.innerHTML = p1 ? `<img class="desk-mini-manga" src="${p1.url || p1}" alt="上次阅读页">` : `<div class="desk-mini-page"><p class="no-indent">漫画暂无预览页</p></div>`;
+      rightEl.innerHTML = (p2 && p2 !== p1) ? `<img class="desk-mini-manga" src="${p2.url || p2}" alt="下一页">` : `<div class="desk-mini-page" style="display:flex;align-items:center;justify-content:center;color:#9A8870;"><p class="no-indent">本卷末页</p></div>`;
+      if (progBadge) progBadge.textContent = `上次读至 第 ${pageIdx + 1}/${Math.max(1, mPages.length)} 页`;
+      return;
+    }
+
+    await ensureBookContentLoaded(book);
+    let pages = [];
+    try {
+      if (vol.isLazyEpub) pages = await getLazyEpubChapterPages(book.id, vol, chIdx);
+      else if (vol.isLazyTxt) pages = getLazyTxtChapterPages(vol, chIdx);
+      else pages = getDynamicStaticPages(vol);
+    } catch (_) {
+      pages = [];
+    }
+    if (!document.getElementById("desk-open-left")) return;
+
+    const safeP = Math.max(0, Math.min(pageIdx, Math.max(0, pages.length - 1)));
+    const p1 = pages[safeP];
+    const p2 = pages[safeP + 1];
+
+    const renderMini = (pObj, numLabel) => {
+      if (!pObj) return `<div class="desk-mini-page" style="display:flex;align-items:center;justify-content:center;color:#9B8C78;"><p class="no-indent">本章已至末页</p></div>`;
+      const showH = pObj.showChapterTitle !== false && pObj.chapter && !pObj.chapter.endsWith("· 续");
+      const parasHtml = (pObj.paragraphs || []).slice(0, 12).map(para => {
+        const noInd = pObj.isEn || isNoIndentPara(para);
+        return `<p class="${noInd ? "no-indent" : ""}">${escapeHtml(para)}</p>`;
+      }).join("");
+      return `<div class="desk-mini-page">${showH ? `<h4>${escapeHtml(pObj.chapter)}</h4>` : ""}${parasHtml}<div class="desk-mini-footer"><span>${escapeHtml((pObj.chapter || book.title).slice(0, 14))}</span><span>${numLabel}</span></div></div>`;
+    };
+
+    leftEl.innerHTML = renderMini(p1, `${safeP + 1} / ${Math.max(1, pages.length)}`);
+    rightEl.innerHTML = p2
+      ? renderMini(p2, `${safeP + 2} / ${Math.max(1, pages.length)}`)
+      : `<div class="desk-mini-page" style="display:flex;flex-direction:column;justify-content:center;align-items:center;color:#9B8C78;text-align:center;"><div style="font-size:16px;margin-bottom:8px;">${escapeHtml(book.title)}</div><p class="no-indent" style="font-size:13px;">点击书页继续沉浸阅读</p></div>`;
+
+    if (progBadge) {
+      const chTotal = vol.isLazyEpub ? (vol.spine || []).length : (vol.isLazyTxt ? (vol.txtChapters || []).length : 0);
+      progBadge.textContent = chTotal > 1
+        ? `上次读至 第 ${chIdx + 1}/${chTotal} 章 · 第 ${safeP + 1} 页`
+        : `上次读至 第 ${safeP + 1}/${Math.max(1, pages.length)} 页`;
+    }
+  }
+
+  // Render Desk (v1.3.2: Open by default showing proportional last-read page + drag back to shelf)
   function renderDesk() {
     const book = getBook(state.deskBookId);
     if (!book) {
       deskSurface.innerHTML = `
         <div class="desk-empty">
           <strong>实木书桌正空着</strong>
-          <span>点击上方书架中的任意书脊或小书架，将书籍拿到书桌上</span>
+          <span>点击或拖动上方书架中的书脊到书桌，书本将自动摊开并呈现上次阅读页</span>
         </div>
       `;
       return;
     }
 
+    const savedPos = state.readingPositions && state.readingPositions[book.id];
+    if (savedPos && typeof savedPos.volIdx === "number" && savedPos.volIdx < book.volumes.length && state.deskVolumeIdx === undefined) {
+      state.deskVolumeIdx = savedPos.volIdx;
+    }
     const isSeries = book.volumes.length > 1;
     const activeVol = book.volumes[state.deskVolumeIdx] || book.volumes[0];
 
     deskSurface.innerHTML = `
       <div class="desk-book-stage">
-        <div class="desk-book" id="desk-book-trigger" title="点击书皮翻开阅读">
-          <div class="desk-book-cover" style="${bookBgStyle(book)}">
-            <div class="desk-cover-top">
-              <span class="desk-book-fmt">${book.format}</span>
+        <div class="desk-open-book" id="desk-book-trigger" style="${bookBgStyle(book)}" title="点击继续阅读，向上拖动可放回书架">
+          <div class="desk-open-spread">
+            <div class="desk-open-ribbon"></div>
+            <div class="desk-open-page left-page" id="desk-open-left">
+              <div class="desk-mini-page" style="color:#8A7A66;"><p class="no-indent">正在展开上次阅读页...</p></div>
             </div>
-            <div class="desk-cover-bottom">
-              <div class="desk-book-title">${escapeHtml(book.title)}</div>
-              <div class="desk-book-author">${escapeHtml(book.author)}</div>
+            <div class="desk-open-page right-page" id="desk-open-right">
+              <div class="desk-mini-page"></div>
             </div>
           </div>
+          <span class="desk-open-hint" id="desk-open-prog">点击继续阅读</span>
         </div>
         <div class="desk-info-panel">
           <div class="desk-info-head">
             <div class="desk-info-title">${escapeHtml(book.title)}</div>
           </div>
           <div class="desk-info-meta">
-            ${book.category === "manga" ? "漫画" : "书本"} · ${book.format} · ${book.coverImg ? "已应用封面作书皮" : "默认布面书皮"} · ${escapeHtml(activeVol.volTitle)}
+            ${book.category === "manga" ? "漫画" : "书本"} · ${book.format} · 已摊开上次阅读页 · ${escapeHtml(activeVol.volTitle)}
           </div>
           ${isSeries ? `
             <div class="volume-bar" id="desk-volume-bar">
@@ -3090,7 +3602,7 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
             </div>
           ` : ""}
           <div class="desk-actions">
-            <button class="btn-primary" id="desk-open-btn" type="button">${activeVol.locked ? "🔒 输入密码并阅读" : "翻开阅读"}</button>
+            <button class="btn-primary" id="desk-open-btn" type="button">${activeVol.locked ? "🔒 输入密码并阅读" : "继续阅读"}</button>
             <button class="btn-secondary" id="desk-cover-btn" type="button">更换封面</button>
             <button class="btn-secondary" id="desk-putback-btn" type="button">放回书架</button>
             <button class="btn-secondary" id="desk-delete-btn" type="button" style="color:#B43737;">删除书本</button>
@@ -3099,22 +3611,80 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
       </div>
     `;
 
+    populateDeskOpenSpread(book, activeVol, state.deskVolumeIdx || 0);
+
     const triggerOpen = () => {
       const bookEl = document.getElementById("desk-book-trigger");
       if (bookEl) bookEl.classList.add("opening");
-      setTimeout(() => openBookInReader(book.id, state.deskVolumeIdx), 340);
+      setTimeout(() => openBookInReader(book.id, state.deskVolumeIdx), 300);
     };
 
-    document.getElementById("desk-book-trigger").addEventListener("click", triggerOpen);
+    // Drag open book from desk back up to shelf (or click to open reader)
+    const deskBookTrigger = document.getElementById("desk-book-trigger");
+    deskBookTrigger.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0 && e.pointerType === "mouse") return;
+      const sx = e.clientX, sy = e.clientY;
+      let draggingBack = false;
+      let ghost = null;
+      let hoverMs = null;
+
+      const onMove = (ev) => {
+        const dx = ev.clientX - sx, dy = ev.clientY - sy;
+        if (!draggingBack && Math.hypot(dx, dy) > 12) {
+          draggingBack = true;
+          ghost = document.createElement("div");
+          ghost.className = "drag-ghost-book";
+          ghost.setAttribute("style", `${bookBgStyle(book)} left:${ev.clientX - 46}px; top:${ev.clientY - 64}px;`);
+          ghost.textContent = book.title;
+          document.body.appendChild(ghost);
+          deskBookTrigger.style.opacity = "0.28";
+        }
+        if (draggingBack && ghost) {
+          ghost.style.left = (ev.clientX - 46) + "px";
+          ghost.style.top = (ev.clientY - 64) + "px";
+          ghost.style.transform = `rotate(${Math.max(-14, Math.min(14, dx * 0.08))}deg) scale(0.95)`;
+          ghost.style.display = "none";
+          const under = document.elementFromPoint(ev.clientX, ev.clientY);
+          ghost.style.display = "";
+          const hitMs = under && under.closest("[data-open-ms]");
+          if (hoverMs && hoverMs !== hitMs) hoverMs.classList.remove("merge-target");
+          hoverMs = null;
+          if (hitMs) {
+            const ms = state.miniShelves.find(m => m.id === hitMs.getAttribute("data-open-ms"));
+            if (ms && ms.category === book.category) {
+              hoverMs = hitMs;
+              hoverMs.classList.add("merge-target");
+            }
+          }
+        }
+      };
+
+      const onUp = (ev) => {
+        window.removeEventListener("pointermove", onMove);
+        window.removeEventListener("pointerup", onUp);
+        window.removeEventListener("pointercancel", onUp);
+        deskBookTrigger.style.opacity = "";
+        const targetMsId = hoverMs ? hoverMs.getAttribute("data-open-ms") : null;
+        if (hoverMs) hoverMs.classList.remove("merge-target");
+        if (draggingBack && ghost) {
+          ghost.remove();
+          const dRect = deskSurface.getBoundingClientRect();
+          if (targetMsId || ev.clientY < dRect.top + 16) {
+            animatePutBackToShelf(book, targetMsId);
+          }
+        } else {
+          triggerOpen();
+        }
+      };
+
+      window.addEventListener("pointermove", onMove);
+      window.addEventListener("pointerup", onUp);
+      window.addEventListener("pointercancel", onUp);
+    });
+
     document.getElementById("desk-open-btn").addEventListener("click", triggerOpen);
     document.getElementById("desk-cover-btn").addEventListener("click", () => changeCoverInput.click());
-    document.getElementById("desk-putback-btn").addEventListener("click", () => {
-      state.deskBookId = null;
-      savePersisted();
-      renderShelf();
-      renderDesk();
-      showToast("已放回书架原位");
-    });
+    document.getElementById("desk-putback-btn").addEventListener("click", () => animatePutBackToShelf(book, null));
     document.getElementById("desk-delete-btn").addEventListener("click", () => {
       state.pendingDeleteBookId = book.id;
       document.getElementById("delete-book-desc").textContent = `确定要从书架永久删除《${book.title}》吗？删除后也会一并清理其本地缓存与小书架关联。`;
@@ -3740,47 +4310,82 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
   }
 
   // Fast HTML entity decode & paragraph extractor (10x faster than DOMParser for chapters)
-  // ==================== DYNAMIC VIEWPORT-FIT PAGINATION ENGINE ====================
-  // Dynamically packs text to fill the visible paper height based on fontSize, lineHeight, and viewport size.
+  // ==================== v1.3.2 OFFSCREEN DOM EXACT-HEIGHT PAGINATION ENGINE ====================
+  function isNoIndentPara(text) {
+    if (!text) return false;
+    const t = text.trim();
+    if (/^[*\-—=·•~_]{3,}$/.test(t)) return true;
+    const ascii = (t.match(/[\x00-\x7F]/g) || []).length;
+    return ascii / Math.max(1, t.length) > 0.65;
+  }
+  function isCenterDividerPara(text) {
+    return /^[*\-—=·•~_\s]{3,24}$/.test((text || "").trim());
+  }
+
+  let _pageProbeEl = null;
+  function getOffscreenPageProbe() {
+    if (_pageProbeEl && document.body.contains(_pageProbeEl)) return _pageProbeEl;
+    _pageProbeEl = document.createElement("div");
+    _pageProbeEl.className = "page-col";
+    _pageProbeEl.setAttribute("aria-hidden", "true");
+    _pageProbeEl.style.cssText = "position:fixed;left:-99999px;top:0;visibility:hidden;pointer-events:none;box-sizing:border-box;padding:0;margin:0;";
+    document.body.appendChild(_pageProbeEl);
+    return _pageProbeEl;
+  }
+
   function getViewportPageBudget() {
     const wrapW = Math.max(300, (readerCanvasWrap && readerCanvasWrap.clientWidth > 100) ? readerCanvasWrap.clientWidth : window.innerWidth);
     const rawH = (readerCanvasWrap && readerCanvasWrap.clientHeight > 200)
       ? readerCanvasWrap.clientHeight
-      : (window.innerHeight - (state.readerHudVisible ? 185 : 64));
+      : (window.innerHeight - (state.readerHudVisible ? 170 : 54));
     const isNarrow = state.viewport === "mobile" || wrapW < 720;
     const isDual = state.dualPage && !isNarrow && !state.scrollMode;
-    const spreadW = Math.min(wrapW - (isNarrow ? 20 : 40), isDual ? 960 : 720);
-    const colW = isDual ? Math.max(220, (spreadW - 124) / 2) : Math.max(250, spreadW - (isNarrow ? 32 : 88));
-    // Accurate vertical budget so text fills the page box cleanly without leaving big empty gaps or overflowing!
-    const chromeOverhead = isNarrow ? 102 : 114;
+    const spreadW = Math.min(wrapW - (isNarrow ? 0 : 40), isDual ? 960 : 720);
+    const colW = isDual
+      ? Math.max(220, (spreadW - 124) / 2)
+      : Math.min(680, Math.max(250, spreadW - (isNarrow ? 36 : 88)));
+    const chromeOverhead = isNarrow ? 72 : 96;
     const availH = Math.max(240, rawH - chromeOverhead);
     const linePx = state.fontSize * state.lineHeight;
     const maxLines = Math.max(8, Math.floor(availH / linePx));
     const charsPerLine = Math.max(14, Math.floor(colW / (state.fontSize * 0.98)));
-    return { maxLines, charsPerLine };
-  }
-
-  function estimateParaLines(text, charsPerLine, isEn) {
-    // Auto-detect English vs CJK per paragraph for accurate line count!
-    const asciiRatio = (text.match(/[\x00-\x7F]/g) || []).length / Math.max(1, text.length);
-    const effectiveCpl = asciiRatio > 0.7 ? charsPerLine * 1.92 : (isEn ? charsPerLine * 1.8 : charsPerLine);
-    const indent = asciiRatio > 0.7 ? 0 : 2;
-    return Math.max(1, Math.ceil((text.length + indent) / Math.max(10, effectiveCpl)));
+    return { maxLines, charsPerLine, colW, availH };
   }
 
   function paginateParagraphsByViewport(chTitle, rawParas, isEn) {
-    const { maxLines, charsPerLine } = getViewportPageBudget();
+    const { colW, availH } = getViewportPageBudget();
+    const probe = getOffscreenPageProbe();
+    probe.style.width = colW + "px";
+    probe.style.fontSize = state.fontSize + "px";
+    probe.style.lineHeight = String(state.lineHeight);
+    probe.innerHTML = "";
+
     const pages = [];
     let curParas = [];
-    let usedLines = chTitle ? 2.4 : 0; // Reserve space for chapter heading ONLY on page 1
 
-    // Deduplicate leading paragraph when chapter body starts by repeating the chapter title
     const cleanTitleKey = (chTitle || "").replace(/[\s　：:·—\-]+/g, "").toLowerCase();
     const filteredParas = (rawParas || []).slice();
     if (filteredParas.length && cleanTitleKey) {
       const firstKey = filteredParas[0].replace(/[\s　：:·—\-]+/g, "").toLowerCase();
       if (firstKey === cleanTitleKey) filteredParas.shift();
     }
+
+    const startNewProbe = (withTitle) => {
+      probe.innerHTML = "";
+      if (withTitle && chTitle) {
+        const h2 = document.createElement("h2");
+        h2.textContent = chTitle;
+        probe.appendChild(h2);
+      }
+    };
+
+    const makeParaEl = (text) => {
+      const p = document.createElement("p");
+      if (isCenterDividerPara(text)) p.className = "center-divider";
+      else if (isEn || isNoIndentPara(text)) p.className = "en-para";
+      p.textContent = text;
+      return p;
+    };
 
     const pushPage = () => {
       if (!curParas.length) return;
@@ -3791,41 +4396,62 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
         isEn: Boolean(isEn)
       });
       curParas = [];
-      usedLines = 0; // Continuation pages have no chapter heading, so full height is available for body text
+      startNewProbe(false);
     };
 
-    const paraGapLines = Math.max(0.55, 1 / state.lineHeight);
+    startNewProbe(true);
+
     for (const para of filteredParas) {
-      const pLines = estimateParaLines(para, charsPerLine, isEn);
-      // If a single paragraph is taller than a whole page, split cleanly at sentence boundaries
-      if (pLines > maxLines - 3) {
-        const maxChars = Math.max(60, Math.floor((maxLines - 3) * (isEn ? charsPerLine * 1.8 : charsPerLine)));
-        let offset = 0;
-        while (offset < para.length) {
-          let end = Math.min(para.length, offset + maxChars);
-          if (end < para.length) {
-            const cut = Math.max(para.lastIndexOf("。", end), para.lastIndexOf(".", end), para.lastIndexOf("！", end), para.lastIndexOf("？", end));
-            if (cut > offset + maxChars * 0.45) end = cut + 1;
-          }
-          const chunk = para.slice(offset, end).trim();
-          if (chunk) {
-            const cLines = estimateParaLines(chunk, charsPerLine, isEn);
-            if (curParas.length && usedLines + cLines > maxLines) pushPage();
-            curParas.push(chunk);
-            usedLines += cLines + paraGapLines;
-          }
-          offset = end;
-        }
+      const pEl = makeParaEl(para);
+      probe.appendChild(pEl);
+      if (probe.scrollHeight <= availH) {
+        curParas.push(para);
         continue;
       }
-      if (curParas.length && usedLines + pLines > maxLines) {
+      probe.removeChild(pEl);
+      if (curParas.length) {
         pushPage();
+        probe.appendChild(pEl);
+        if (probe.scrollHeight <= availH) {
+          curParas.push(para);
+          continue;
+        }
+        probe.removeChild(pEl);
       }
-      curParas.push(para);
-      usedLines += pLines + paraGapLines;
+      let remaining = para;
+      while (remaining.length > 0) {
+        let lo = 1, hi = remaining.length, best = 1;
+        while (lo <= hi) {
+          const mid = (lo + hi) >> 1;
+          const testEl = makeParaEl(remaining.slice(0, mid));
+          probe.appendChild(testEl);
+          const ok = probe.scrollHeight <= availH;
+          probe.removeChild(testEl);
+          if (ok) { best = mid; lo = mid + 1; }
+          else { hi = mid - 1; }
+        }
+        let cut = best;
+        if (cut < remaining.length) {
+          const sent = Math.max(
+            remaining.lastIndexOf("。", cut),
+            remaining.lastIndexOf("！", cut),
+            remaining.lastIndexOf("？", cut),
+            remaining.lastIndexOf(".", cut),
+            remaining.lastIndexOf("，", cut)
+          );
+          if (sent > Math.floor(cut * 0.55)) cut = sent + 1;
+        }
+        const chunk = remaining.slice(0, Math.max(1, cut)).trim();
+        if (chunk) {
+          curParas.push(chunk);
+          pushPage();
+        }
+        remaining = remaining.slice(Math.max(1, cut)).trim();
+      }
     }
     pushPage();
-    if (!pages.length) pages.push({ chapter: chTitle, paragraphs: ["（本节暂无内容）"], isEn: Boolean(isEn) });
+    probe.innerHTML = "";
+    if (!pages.length) pages.push({ chapter: chTitle, showChapterTitle: Boolean(chTitle), paragraphs: ["（本节暂无内容）"], isEn: Boolean(isEn) });
     return pages;
   }
 
@@ -4716,7 +5342,7 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
           <div class="page-col" data-page-idx="${pIdx}">
             ${(pageObj.showChapterTitle !== false && pageObj.chapter && !pageObj.chapter.endsWith("· 续")) ? `<h2>${escapeHtml(pageObj.chapter)}</h2>` : ""}
             ${pageObj.paragraphs.map(para => `
-              <p class="${pageObj.isEn ? "en-para" : ""}">${applyHighlightsHTML(para, book.id, tab.volIdx, pIdx, tab.chapterIdx || 0)}</p>
+              <p class="${isCenterDividerPara(para) ? "center-divider" : ((pageObj.isEn || isNoIndentPara(para)) ? "en-para" : "")}">${applyHighlightsHTML(para, book.id, tab.volIdx, pIdx, tab.chapterIdx || 0)}</p>
             `).join("")}
           </div>
         `;
@@ -5345,6 +5971,23 @@ ${renderCol(p1, tab.pageIdx)}
     scheduleReflow();
   });
 
+  const pageTurnOverlay = document.getElementById("page-turn-overlay");
+  let _pageTurnTimer = null;
+  function playRealisticPageTurn(delta, snapshotHtml) {
+    if (!pageTurnOverlay || state.pageTurnMode === "none" || state.scrollMode || !snapshotHtml) return;
+    if (_pageTurnTimer) clearTimeout(_pageTurnTimer);
+    pageTurnOverlay.innerHTML = "";
+    const leaf = document.createElement("div");
+    leaf.className = "turn-leaf " + (delta > 0 ? "dir-next" : "dir-prev");
+    leaf.innerHTML = snapshotHtml + `<div class="turn-leaf-sheen"></div>`;
+    pageTurnOverlay.appendChild(leaf);
+    void leaf.offsetWidth;
+    leaf.classList.add(delta > 0 ? "turning-next" : "turning-prev");
+    _pageTurnTimer = setTimeout(() => {
+      pageTurnOverlay.innerHTML = "";
+    }, 355);
+  }
+
   async function turnPage(delta) {
     const tab = getActiveTab();
     if (!tab) return;
@@ -5352,6 +5995,7 @@ ${renderCol(p1, tab.pageIdx)}
     const vol = book.volumes[tab.volIdx] || book.volumes[0];
     const isNarrow = state.viewport === "mobile" || window.innerWidth < 720;
     const step = (state.dualPage && !isNarrow && !state.scrollMode) ? 2 : 1;
+    const prevSnapshot = (!state.scrollMode && state.pageTurnMode !== "none") ? readerCanvasWrap.innerHTML : "";
 
     const lazyList = vol.isLazyEpub ? vol.spine : (vol.isLazyTxt ? vol.txtChapters : null);
     if (lazyList && lazyList.length) {
@@ -5373,7 +6017,8 @@ ${renderCol(p1, tab.pageIdx)}
         tab.pageIdx = next;
       }
       hideSelectionUI();
-      renderReader();
+      await renderReader();
+      playRealisticPageTurn(delta, prevSnapshot);
       return;
     }
 
@@ -5383,7 +6028,8 @@ ${renderCol(p1, tab.pageIdx)}
     if (next >= total) { showToast("已经是本卷最后一页"); return; }
     tab.pageIdx = next;
     hideSelectionUI();
-    renderReader();
+    await renderReader();
+    playRealisticPageTurn(delta, prevSnapshot);
   }
 
   document.getElementById("prev-page-btn").addEventListener("click", () => turnPage(-1));
@@ -5722,26 +6368,224 @@ ${renderCol(p1, tab.pageIdx)}
     deleteBookModal.classList.add("open");
   });
 
-  // Touch Swipe Left/Right to Turn Pages in Reader
-  let swipeX0 = 0, swipeY0 = 0;
+  // Page-turn animation mode selector in settings popover
+  const pageTurnChips = document.getElementById("page-turn-chips");
+  if (pageTurnChips) {
+    pageTurnChips.querySelectorAll("[data-turn-mode]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.pageTurnMode = btn.getAttribute("data-turn-mode");
+        pageTurnChips.querySelectorAll("[data-turn-mode]").forEach(b => b.classList.toggle("active", b === btn));
+        savePersisted();
+        showToast(state.pageTurnMode === "curl" ? "已开启仿真 3D 翻页动画" : "已切换为无动画直切翻页");
+      });
+    });
+  }
+
+  // Touch Swipe Left/Right with Live Follow-Finger Page Curl Feedback
+  let swipeX0 = 0, swipeY0 = 0, swipeTracking = false;
   readerCanvasWrap.addEventListener("touchstart", (e) => {
     if (e.touches && e.touches.length === 1) {
       swipeX0 = e.touches[0].clientX;
       swipeY0 = e.touches[0].clientY;
+      swipeTracking = (state.view === "reader" && !state.scrollMode);
+    }
+  }, { passive: true });
+  readerCanvasWrap.addEventListener("touchmove", (e) => {
+    if (!swipeTracking || state.pageTurnMode === "none" || !e.touches || e.touches.length !== 1) return;
+    const dx = e.touches[0].clientX - swipeX0;
+    const dy = e.touches[0].clientY - swipeY0;
+    if (Math.abs(dx) > 14 && Math.abs(dx) > Math.abs(dy) * 1.25) {
+      const spread = document.getElementById("book-spread");
+      if (spread) {
+        const pct = Math.max(-0.32, Math.min(0.32, dx / Math.max(280, window.innerWidth)));
+        spread.style.transition = "none";
+        spread.style.transform = `perspective(1600px) translateX(${dx * 0.24}px) rotateY(${pct * 16}deg)`;
+      }
     }
   }, { passive: true });
   readerCanvasWrap.addEventListener("touchend", (e) => {
-    if (state.view !== "reader" || state.scrollMode) return;
+    const spread = document.getElementById("book-spread");
+    if (spread) {
+      spread.style.transition = "transform 0.22s ease";
+      spread.style.transform = "";
+    }
+    if (!swipeTracking) return;
+    swipeTracking = false;
     const sel = window.getSelection();
     if (sel && sel.toString().trim().length > 0) return;
     if (e.changedTouches && e.changedTouches.length === 1) {
       const dx = e.changedTouches[0].clientX - swipeX0;
       const dy = e.changedTouches[0].clientY - swipeY0;
-      if (Math.abs(dx) > 54 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+      if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.35) {
         handleSideTurn(dx < 0 ? "right" : "left");
       }
     }
   }, { passive: true });
+
+  // ==================== v1.3.2 IN-APP VERSION CHECK & CROSS-PLATFORM UPDATER ====================
+  const APP_VERSION = "1.3.2";
+  const UPDATE_REPO = "kxsswd/study-reader";
+  const PWA_VERSION_URL = "https://kxsswd.github.io/study-reader/version.json";
+  let _latestUpdateInfo = null;
+
+  function isNewerSemver(remote, local) {
+    const a = String(remote || "").replace(/^v/i, "").split(".").map(n => parseInt(n, 10) || 0);
+    const b = String(local || "").replace(/^v/i, "").split(".").map(n => parseInt(n, 10) || 0);
+    for (let i = 0; i < 3; i++) {
+      if ((a[i] || 0) > (b[i] || 0)) return true;
+      if ((a[i] || 0) < (b[i] || 0)) return false;
+    }
+    return false;
+  }
+
+  function detectRuntimePlatform() {
+    const ua = navigator.userAgent || "";
+    const isTauri = Boolean(getTauriInvoke());
+    if (isTauri && /Android/i.test(ua)) return { id: "android", label: "Android 客户端" };
+    if (isTauri && /iPhone|iPad|iPod/i.test(ua)) return { id: "ios", label: "iOS 客户端" };
+    if (isTauri) return { id: "windows", label: "Windows 桌面端" };
+    if (/iPhone|iPad|iPod/i.test(ua)) return { id: "pwa-ios", label: "iOS 网页版 (PWA)" };
+    return { id: "web", label: "Web 浏览器版" };
+  }
+
+  const updateModal = document.getElementById("update-modal");
+  const updateDot = document.getElementById("update-dot");
+  const updatePlatformBadge = document.getElementById("update-platform-badge");
+  const updateCurrentVer = document.getElementById("update-current-ver");
+  const updateLatestVer = document.getElementById("update-latest-ver");
+  const updateStatusMsg = document.getElementById("update-status-msg");
+  const updateNotesBox = document.getElementById("update-notes-box");
+  const updateProgressWrap = document.getElementById("update-progress-wrap");
+  const updateProgressText = document.getElementById("update-progress-text");
+  const updateProgressPct = document.getElementById("update-progress-pct");
+  const updateProgressBar = document.getElementById("update-progress-bar");
+  const updateCheckBtn = document.getElementById("update-check-btn");
+  const updateActionBtn = document.getElementById("update-action-btn");
+
+  async function checkForAppUpdate(silent) {
+    const plat = detectRuntimePlatform();
+    if (updatePlatformBadge) updatePlatformBadge.textContent = plat.label;
+    if (updateCurrentVer) updateCurrentVer.textContent = "v" + APP_VERSION;
+    if (!silent) {
+      updateStatusMsg.textContent = "正在连接 GitHub 检测最新版本...";
+      updateActionBtn.style.display = "none";
+    }
+    try {
+      let info = null;
+      const invoke = getTauriInvoke();
+      if (invoke) {
+        info = await invoke("check_app_update", { repo: UPDATE_REPO });
+      } else {
+        try {
+          const r = await fetch(`${PWA_VERSION_URL}?t=${Date.now()}`, { cache: "no-store" });
+          if (r.ok) info = await r.json();
+        } catch (_) {}
+        if (!info || !info.version) {
+          const r2 = await fetch(`https://api.github.com/repos/${UPDATE_REPO}/releases/latest`, { cache: "no-store" });
+          if (r2.ok) {
+            const rel = await r2.json();
+            const assets = rel.assets || [];
+            info = {
+              version: String(rel.tag_name || "").replace(/^v/i, ""),
+              notes: rel.body || "",
+              release_url: rel.html_url || `https://github.com/${UPDATE_REPO}/releases/latest`,
+              windows_exe: (assets.find(a => /\.exe$/i.test(a.name)) || {}).browser_download_url || "",
+              android_apk: (assets.find(a => /\.apk$/i.test(a.name)) || {}).browser_download_url || "",
+              ios_ipa: (assets.find(a => /\.ipa$/i.test(a.name)) || {}).browser_download_url || ""
+            };
+          }
+        }
+      }
+      if (!info || !info.version) throw new Error("未获取到云端版本清单");
+      _latestUpdateInfo = info;
+      const hasNew = isNewerSemver(info.version, APP_VERSION);
+      updateLatestVer.textContent = "v" + String(info.version).replace(/^v/i, "");
+      if (updateDot) updateDot.classList.toggle("has-update", hasNew);
+      if (info.notes) {
+        updateNotesBox.style.display = "block";
+        updateNotesBox.textContent = info.notes;
+      }
+      if (hasNew) {
+        updateStatusMsg.textContent = `发现新版本 v${String(info.version).replace(/^v/i, "")}！升级过程将保留您的全部本地书库与阅读进度。`;
+        updateActionBtn.style.display = "inline-flex";
+        if (plat.id === "windows") updateActionBtn.textContent = "软件内下载并覆盖升级";
+        else if (plat.id === "android") updateActionBtn.textContent = "下载新版 APK 覆盖安装";
+        else updateActionBtn.textContent = "立即刷新升级到最新版";
+        if (!silent) showToast(`发现新版本 v${String(info.version).replace(/^v/i, "")}`);
+      } else {
+        updateStatusMsg.textContent = `当前 v${APP_VERSION} 已是最新版本，无需更新。`;
+        updateActionBtn.style.display = "none";
+        if (!silent) showToast("当前已是最新版本");
+      }
+    } catch (err) {
+      if (!silent) {
+        updateLatestVer.textContent = "检测失败";
+        updateStatusMsg.textContent = "无法连接更新源：" + (err && err.message ? err.message : String(err)) + "（请确认网络可访问 GitHub）";
+      }
+    }
+  }
+
+  document.getElementById("open-update-btn").addEventListener("click", () => {
+    updateModal.classList.add("open");
+    checkForAppUpdate(false);
+  });
+  document.getElementById("update-close-btn").addEventListener("click", () => updateModal.classList.remove("open"));
+  updateCheckBtn.addEventListener("click", () => checkForAppUpdate(false));
+
+  updateActionBtn.addEventListener("click", async () => {
+    if (!_latestUpdateInfo) return;
+    const plat = detectRuntimePlatform();
+    const invoke = getTauriInvoke();
+    if (plat.id === "windows" && invoke && _latestUpdateInfo.windows_exe) {
+      updateActionBtn.disabled = true;
+      updateProgressWrap.style.display = "flex";
+      updateProgressText.textContent = "正在下载 Windows 安装包...";
+      updateProgressPct.textContent = "0%";
+      updateProgressBar.style.width = "0%";
+      let unlisten = null;
+      try {
+        if (window.__TAURI__ && window.__TAURI__.event && window.__TAURI__.event.listen) {
+          unlisten = await window.__TAURI__.event.listen("update-download-progress", (ev) => {
+            const p = ev.payload || {};
+            const pct = Math.max(0, Math.min(100, Number(p.percent || 0)));
+            updateProgressPct.textContent = pct + "%";
+            updateProgressBar.style.width = pct + "%";
+            updateProgressText.textContent = pct >= 100 ? "下载完成，正在启动覆盖安装..." : "正在下载 Windows 安装包...";
+          });
+        }
+        await invoke("download_and_run_windows_installer", {
+          url: _latestUpdateInfo.windows_exe,
+          version: String(_latestUpdateInfo.version || "latest")
+        });
+      } catch (err) {
+        updateActionBtn.disabled = false;
+        updateStatusMsg.textContent = "自动下载失败：" + (err && err.message ? err.message : String(err));
+      } finally {
+        if (typeof unlisten === "function") unlisten();
+      }
+      return;
+    }
+    if (plat.id === "android" && invoke) {
+      const targetUrl = _latestUpdateInfo.android_apk || _latestUpdateInfo.release_url;
+      if (targetUrl) {
+        await invoke("open_external_url", { url: targetUrl });
+        showToast("已拉起浏览器下载同签名 APK，下载后直接覆盖安装即可保留数据");
+        return;
+      }
+    }
+    try {
+      if ("caches" in window) {
+        const names = await caches.keys();
+        await Promise.all(names.map(n => caches.delete(n)));
+      }
+      if ("serviceWorker" in navigator) {
+        const regs = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(regs.map(r => r.unregister()));
+      }
+    } catch (_) {}
+    const sep = location.href.includes("?") ? "&" : "?";
+    location.replace(location.href.replace(/[?&]v_refresh=\d+/g, "") + sep + "v_refresh=" + Date.now());
+  });
 
   // Desktop File Drag-and-Drop onto Study Window
   const dropOverlay = document.getElementById("drop-overlay");
@@ -5791,6 +6635,10 @@ ${renderCol(p1, tab.pageIdx)}
     updateVaultCount();
     renderShelf();
     renderDesk();
+    if (pageTurnChips) {
+      pageTurnChips.querySelectorAll("[data-turn-mode]").forEach(b => b.classList.toggle("active", b.getAttribute("data-turn-mode") === (state.pageTurnMode || "curl")));
+    }
+    setTimeout(() => checkForAppUpdate(true), 3000);
     if (state.syncConnected && state.syncAuto && getTauriInvoke()) {
       setTimeout(() => runLiveGoogleDriveSync(true), 1500);
     }
