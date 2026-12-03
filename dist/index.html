@@ -1204,14 +1204,18 @@ body.theme-dark .tab-fmt { background: rgba(61,166,158,0.22); color: #7CD5CE; }
 .book-spread {
   width: 100%;
   max-width: 960px;
-  min-height: 540px;
+  height: auto;
+  min-height: calc(100% - 8px);
   background: var(--reader-page);
   border: 1px solid var(--reader-border);
   border-radius: 10px;
   box-shadow: 0 16px 40px rgba(0,0,0,0.1);
-  padding: 36px 50px 32px;
+  padding: 28px 44px 28px;
   position: relative;
   user-select: text;
+  overflow-wrap: break-word;
+  word-break: break-word;
+  flex-shrink: 0;
 }
 .book-spread.dual-mode {
   display: grid;
@@ -1603,11 +1607,47 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
   .book-spread.dual-mode { gap: 28px; padding: 28px 32px; }
 }
 
+.import-drop-zone {
+  border: 2px dashed rgba(30, 90, 86, 0.42);
+  background: #F7F2E8;
+  border-radius: 12px;
+  padding: 18px 14px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.18s;
+  margin-bottom: 10px;
+}
+.import-drop-zone:hover, .import-drop-zone.dragover {
+  border-color: var(--teal);
+  background: rgba(30, 90, 86, 0.1);
+}
+.import-drop-zone strong {
+  display: block;
+  font-size: 14px;
+  color: var(--teal-dark);
+  margin-bottom: 4px;
+}
+.import-drop-zone span {
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+.brand-sub { display: inline; }
+
 @media (max-width: 720px) {
   .hide-sm { display: none; }
-  .top-chrome { padding: 0 10px; gap: 6px; height: 48px; }
-  .brand { font-size: 13.5px; gap: 6px; }
-  .chrome-btn { font-size: 11.5px; padding: 5px 8px; }
+  .brand-sub { display: none; }
+  .top-chrome {
+    padding: calc(max(var(--safe-top), 10px) + 6px) 10px 8px;
+    gap: 6px;
+    height: auto;
+    min-height: 48px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .top-chrome::-webkit-scrollbar { display: none; }
+  .brand { font-size: 13px; gap: 5px; }
+  .chrome-group { gap: 4px; flex-shrink: 0; }
+  .chrome-btn { font-size: 11.5px; padding: 5px 7px; }
   .study-header { padding: 8px 12px 6px; gap: 8px; }
   .study-title-wrap h1 { font-size: 16px; }
   .study-sub { font-size: 11.5px; }
@@ -1657,7 +1697,7 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
   <header class="top-chrome">
     <div class="brand">
       <span class="brand-dot"></span>
-      <span>木案 StudyReader</span>
+      <span>木案<span class="brand-sub"> StudyReader</span></span>
     </div>
 
     <div class="chrome-group">
@@ -1699,7 +1739,7 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
           </div>
           <button class="chrome-btn" id="organize-toggle-btn" type="button" style="background:rgba(26,18,12,0.62); border-color:rgba(235,206,162,0.35); color:#FFF6E8;">整理删除</button>
           <button class="chrome-btn" id="batch-delete-btn" type="button" style="display:none; background:#B43737; border-color:#D95C5C; color:#FFF;">删除所选 (0)</button>
-          <button class="chrome-btn accent" id="study-import-btn" type="button" style="padding:7px 13px;">+ 导入本地书 / 漫画</button>
+          
         </div>
       </div>
 
@@ -1848,8 +1888,11 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
   <div class="modal-box">
     <h3>导入本地书籍、漫画或加密压缩包</h3>
     <p style="margin:0 0 10px; font-size:12.5px; color:var(--ink-soft);">全面支持 <strong>EPUB、PDF、MOBI/AZW3、FB2、DOCX、TXT/MD/HTML、CBZ/ZIP 加密压缩包及图片集</strong>；自动提取书内封面作书皮、自动识别 GBK/UTF-8 编码、同系列多卷自动聚合成一本。</p>
-    <label class="field-label" for="import-content-files">1. 选择本地文件（可多选，支持全部常见小说与漫画格式）</label>
-    <input class="modal-input" type="file" id="import-content-files" accept=".epub,.pdf,.mobi,.azw,.azw3,.prc,.fb2,.docx,.txt,.md,.html,.htm,.rtf,.log,.zip,.cbz,.cbr,.rar,.7z,.jpg,.jpeg,.png,.webp,.gif,.bmp,.avif,image/*,application/epub+zip,application/pdf" multiple>
+    <div class="import-drop-zone" id="import-drop-zone">
+      <strong>拖拽文件到这里直接导入，或点击选择</strong>
+      <span id="import-drop-hint">支持 EPUB / PDF / TXT / MOBI / FB2 / DOCX / ZIP·CBZ / 图片（iOS 网页版已解除格式灰显限制）</span>
+    </div>
+    <input type="file" id="import-content-files" multiple style="display:none;">
     <label class="field-label" for="import-cover-file">2. 选择封面图作为书皮（可选，漫画默认取首页）</label>
     <input class="modal-input" type="file" id="import-cover-file" accept="image/*">
     <div class="import-progress-box" id="import-progress-box">
@@ -3176,14 +3219,44 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
     impConfirmBtn.textContent = "确认导入书架";
   }
 
+  const impDropZone = document.getElementById("import-drop-zone");
+  const impDropHint = document.getElementById("import-drop-hint");
+  const impContentInput = document.getElementById("import-content-files");
+
+  impDropZone.addEventListener("click", () => impContentInput.click());
+  impContentInput.addEventListener("change", () => {
+    const cnt = impContentInput.files ? impContentInput.files.length : 0;
+    impDropHint.textContent = cnt
+      ? `已选 ${cnt} 个文件：` + Array.from(impContentInput.files).slice(0, 2).map(f => f.name).join("、") + (cnt > 2 ? " 等" : "")
+      : "支持 EPUB / PDF / TXT / MOBI / FB2 / DOCX / ZIP·CBZ / 图片";
+  });
+  impDropZone.addEventListener("dragover", (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    impDropZone.classList.add("dragover");
+  });
+  impDropZone.addEventListener("dragleave", () => impDropZone.classList.remove("dragover"));
+  impDropZone.addEventListener("drop", (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    impDropZone.classList.remove("dragover");
+    if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+      const dt = new DataTransfer();
+      Array.from(e.dataTransfer.files).forEach(f => dt.items.add(f));
+      impContentInput.files = dt.files;
+      impDropHint.textContent = `已拖入 ${dt.files.length} 个文件，正在自动导入...`;
+      document.getElementById("import-confirm-btn").click();
+    }
+  });
+
   function openImportDialog() {
-    document.getElementById("import-content-files").value = "";
+    impContentInput.value = "";
     document.getElementById("import-cover-file").value = "";
+    impDropHint.textContent = "支持 EPUB / PDF / TXT / MOBI / FB2 / DOCX / ZIP·CBZ / 图片（iOS 网页版已解除格式灰显限制）";
     resetImportProgress();
     importModal.classList.add("open");
   }
   document.getElementById("open-import-modal-btn").addEventListener("click", openImportDialog);
-  document.getElementById("study-import-btn").addEventListener("click", openImportDialog);
   document.getElementById("import-cancel-btn").addEventListener("click", () => importModal.classList.remove("open"));
   // Helper: extract series name from archive filename (e.g. "海贼王_第01卷.zip" -> "海贼王")
   function extractSeriesKey(filename) {
@@ -3287,10 +3360,22 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
         return new Uint8Array(await compBlob.arrayBuffer());
       }
       if (entry.method === 8 && typeof DecompressionStream !== "undefined") {
-        const ds = new DecompressionStream("deflate-raw");
-        const outStream = compBlob.stream().pipeThrough(ds);
-        const res = new Response(outStream);
-        return new Uint8Array(await res.arrayBuffer());
+        try {
+          const ds = new DecompressionStream("deflate-raw");
+          const outStream = compBlob.stream().pipeThrough(ds);
+          const res = new Response(outStream);
+          return new Uint8Array(await res.arrayBuffer());
+        } catch (_) {
+          // Fallback for older iOS Safari WebKit
+        }
+      }
+      if (typeof zip !== "undefined") {
+        const zReader = new zip.ZipReader(new zip.BlobReader(blob));
+        try {
+          const zEntries = await zReader.getEntries();
+          const match = zEntries.find(e => e.filename === entry.filename);
+          if (match) return await match.getData(new zip.Uint8ArrayWriter());
+        } finally { await zReader.close(); }
       }
       throw new Error("UNSUPPORTED_METHOD_" + entry.method);
     }
@@ -3350,14 +3435,7 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
     const ch = vol.txtChapters[safeIdx];
     const slice = (vol.rawText || "").slice(ch.start, ch.end);
     const paras = slice.split(/\r?\n+/).map(x => x.trim()).filter(Boolean);
-    const pages = [];
-    for (let i = 0; i < paras.length; i += 8) {
-      pages.push({
-        chapter: i === 0 ? ch.title : `${ch.title} · 续`,
-        paragraphs: paras.slice(i, i + 8)
-      });
-    }
-    if (!pages.length) pages.push({ chapter: ch.title, paragraphs: ["（本节暂无内容）"] });
+    const pages = paginateParagraphsByViewport(ch.title, paras, false);
     const keys = Object.keys(vol._chapterCache);
     if (keys.length > 15) delete vol._chapterCache[keys[0]];
     vol._chapterCache[safeIdx] = pages;
@@ -3578,6 +3656,111 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
   }
 
   // Fast HTML entity decode & paragraph extractor (10x faster than DOMParser for chapters)
+  // ==================== DYNAMIC VIEWPORT-FIT PAGINATION ENGINE ====================
+  // Dynamically packs text to fill the visible paper height based on fontSize, lineHeight, and viewport size.
+  function getViewportPageBudget() {
+    const wrapW = Math.max(300, readerCanvasWrap ? readerCanvasWrap.clientWidth : window.innerWidth);
+    const wrapH = Math.max(360, readerCanvasWrap ? readerCanvasWrap.clientHeight : (window.innerHeight - 190));
+    const isNarrow = state.viewport === "mobile" || wrapW < 720;
+    const isDual = state.dualPage && !isNarrow && !state.scrollMode;
+    const spreadW = Math.min(wrapW - (isNarrow ? 24 : 48), isDual ? 960 : 700);
+    const colW = isDual ? Math.max(220, (spreadW - 132) / 2) : Math.max(240, spreadW - (isNarrow ? 36 : 92));
+    const availH = Math.max(220, wrapH - (isNarrow ? 128 : 152));
+    const linePx = state.fontSize * state.lineHeight;
+    const maxLines = Math.max(6, Math.floor(availH / linePx));
+    const charsPerLine = Math.max(12, Math.floor(colW / (state.fontSize * 1.02)));
+    return { maxLines, charsPerLine };
+  }
+
+  function estimateParaLines(text, charsPerLine, isEn) {
+    const effectiveCpl = isEn ? charsPerLine * 1.85 : charsPerLine;
+    const indent = isEn ? 0 : 2;
+    return Math.max(1, Math.ceil((text.length + indent) / Math.max(8, effectiveCpl)));
+  }
+
+  function paginateParagraphsByViewport(chTitle, rawParas, isEn) {
+    const { maxLines, charsPerLine } = getViewportPageBudget();
+    const pages = [];
+    let curParas = [];
+    let usedLines = 2.4; // Reserve space for chapter heading on page 1
+
+    const pushPage = () => {
+      if (!curParas.length) return;
+      pages.push({
+        chapter: pages.length === 0 ? chTitle : `${chTitle} · 续`,
+        paragraphs: curParas,
+        isEn: Boolean(isEn)
+      });
+      curParas = [];
+      usedLines = 2.0;
+    };
+
+    const paraGapLines = Math.max(0.55, 1 / state.lineHeight);
+    for (const para of (rawParas || [])) {
+      const pLines = estimateParaLines(para, charsPerLine, isEn);
+      // If a single paragraph is taller than a whole page, split cleanly at sentence boundaries
+      if (pLines > maxLines - 3) {
+        const maxChars = Math.max(60, Math.floor((maxLines - 3) * (isEn ? charsPerLine * 1.8 : charsPerLine)));
+        let offset = 0;
+        while (offset < para.length) {
+          let end = Math.min(para.length, offset + maxChars);
+          if (end < para.length) {
+            const cut = Math.max(para.lastIndexOf("。", end), para.lastIndexOf(".", end), para.lastIndexOf("！", end), para.lastIndexOf("？", end));
+            if (cut > offset + maxChars * 0.45) end = cut + 1;
+          }
+          const chunk = para.slice(offset, end).trim();
+          if (chunk) {
+            const cLines = estimateParaLines(chunk, charsPerLine, isEn);
+            if (curParas.length && usedLines + cLines > maxLines) pushPage();
+            curParas.push(chunk);
+            usedLines += cLines + paraGapLines;
+          }
+          offset = end;
+        }
+        continue;
+      }
+      if (curParas.length && usedLines + pLines > maxLines) {
+        pushPage();
+      }
+      curParas.push(para);
+      usedLines += pLines + paraGapLines;
+    }
+    pushPage();
+    if (!pages.length) pages.push({ chapter: chTitle, paragraphs: ["（本节暂无内容）"], isEn: Boolean(isEn) });
+    return pages;
+  }
+
+  function clearDynamicPaginationCaches() {
+    state.library.forEach(b => {
+      (b.volumes || []).forEach(v => {
+        if (v._chapterCache) v._chapterCache = {};
+      });
+    });
+  }
+
+  // Also dynamically reflow static built-in / non-lazy volumes across pages when font size or line height changes!
+  function getDynamicStaticPages(vol) {
+    if (!vol || !vol.pages || !vol.pages.length) return [];
+    const merged = [];
+    let activeTitle = vol.pages[0].chapter || vol.volTitle;
+    let isEn = Boolean(vol.pages[0].isEn);
+    let bucket = [];
+    const flush = () => {
+      if (bucket.length) merged.push(...paginateParagraphsByViewport(activeTitle, bucket, isEn));
+      bucket = [];
+    };
+    for (const p of vol.pages) {
+      if (p.chapter && !p.chapter.endsWith("· 续") && p.chapter !== activeTitle && bucket.length) {
+        flush();
+        activeTitle = p.chapter;
+        isEn = Boolean(p.isEn);
+      }
+      (p.paragraphs || []).forEach(para => bucket.push(para));
+    }
+    flush();
+    return merged;
+  }
+
   const _htmlEntityEl = document.createElement("textarea");
   function fastHtmlToParas(htmlStr, fallbackTitle) {
     const titleMatch = htmlStr.match(/<(?:h1|h2|h3|title)[^>]*>([\s\S]*?)<\/(?:h1|h2|h3|title)>/i);
@@ -3595,15 +3778,7 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
       .replace(/<[^>]+>/g, "");
     _htmlEntityEl.innerHTML = cleaned;
     const paras = _htmlEntityEl.value.split(/\r?\n+/).map(x => x.trim()).filter(Boolean);
-    const pages = [];
-    for (let i = 0; i < paras.length; i += 8) {
-      pages.push({
-        chapter: i === 0 ? chTitle : `${chTitle} · 续`,
-        paragraphs: paras.slice(i, i + 8)
-      });
-    }
-    if (!pages.length) pages.push({ chapter: chTitle, paragraphs: ["（本章节无文字内容）"] });
-    return pages;
+    return paginateParagraphsByViewport(chTitle, paras, false);
   }
 
   // Active ZipReader cache for instant <20ms chapter streaming
@@ -4425,7 +4600,7 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
         </div>
       `;
     } else {
-      let pages = vol.pages || [];
+      let pages = (vol.isLazyEpub || vol.isLazyTxt) ? [] : getDynamicStaticPages(vol);
       if (vol.isLazyEpub) {
         tab.chapterIdx = Math.max(0, Math.min(tab.chapterIdx || 0, Math.max(0, (vol.spine || []).length - 1)));
         pages = await getLazyEpubChapterPages(book.id, vol, tab.chapterIdx);
@@ -4920,10 +5095,19 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
       document.querySelectorAll("#font-chips .opt-chip").forEach(b => b.classList.toggle("active", b === btn));
     });
   });
+  let reflowTimer = null;
+  function scheduleReflow() {
+    clearDynamicPaginationCaches();
+    clearTimeout(reflowTimer);
+    reflowTimer = setTimeout(() => { if (state.view === "reader") renderReader(); }, 90);
+  }
+  window.addEventListener("resize", scheduleReflow);
+
   document.getElementById("font-size-range").addEventListener("input", (e) => {
     state.fontSize = Number(e.target.value);
     document.getElementById("font-size-val").textContent = state.fontSize + "px";
     document.documentElement.style.setProperty("--reader-size", state.fontSize + "px");
+    scheduleReflow();
   });
   document.getElementById("shelf-search-input").addEventListener("input", (e) => {
     state.shelfQuery = e.target.value;
@@ -5038,6 +5222,7 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
     state.lineHeight = Number(e.target.value);
     document.getElementById("line-height-val").textContent = state.lineHeight.toFixed(2);
     document.documentElement.style.setProperty("--reader-lh", String(state.lineHeight));
+    scheduleReflow();
   });
 
   async function turnPage(delta) {
@@ -5072,7 +5257,7 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
       return;
     }
 
-    const total = book.category === "manga" ? (vol.mangaPages || []).length : (vol.pages || []).length;
+    const total = book.category === "manga" ? (vol.mangaPages || []).length : getDynamicStaticPages(vol).length;
     const next = tab.pageIdx + delta * step;
     if (next < 0) { showToast("已经是本卷第一页"); return; }
     if (next >= total) { showToast("已经是本卷最后一页"); return; }
