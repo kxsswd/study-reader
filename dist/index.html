@@ -33,8 +33,8 @@
   --reader-mute: #756651;
   --reader-border: #DDD0B6;
   --reader-font: var(--font-serif);
-  --reader-size: 18px;
-  --reader-lh: 1.85;
+  --reader-size: 16px;
+  --reader-lh: 1.70;
   --manga-filter: none;
 }
 
@@ -75,6 +75,8 @@ body.theme-dark {
 html, body {
   margin: 0;
   padding: 0;
+  width: 100%;
+  max-width: 100vw;
   height: 100%;
   font-family: var(--font-ui);
   color: var(--ink);
@@ -957,6 +959,43 @@ body.is-mobile-os .reader-footer { padding-bottom: var(--safe-bottom); height: c
 }
 
 /* ==================== VIEW 2: UNIFIED READER ==================== */
+/* Immersive Reader Mode: hide top chrome, tabs, toolbar, footer; keep only clean text + time & page strip */
+body.reader-immersive .top-chrome { display: none !important; }
+.reader-view.immersive .tabs-bar,
+.reader-view.immersive .reader-toolbar,
+.reader-view.immersive .reader-footer,
+.reader-view.immersive .page-turn-zone {
+  display: none !important;
+}
+.reader-view.immersive .reader-canvas-wrap {
+  padding: calc(max(var(--safe-top), 10px) + 4px) 12px calc(max(var(--safe-bottom), 8px) + 28px);
+}
+.reader-view.immersive .book-spread {
+  min-height: calc(100dvh - max(var(--safe-top), 10px) - max(var(--safe-bottom), 8px) - 36px);
+  padding: 18px 20px 22px;
+  border-radius: 6px;
+}
+.immersive-status-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 25;
+  padding: 4px 16px calc(max(var(--safe-bottom), 6px) + 2px);
+  display: none;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--reader-mute);
+  background: var(--reader-page);
+  border-top: 1px solid var(--reader-border);
+  pointer-events: none;
+}
+.reader-view.immersive .immersive-status-bar {
+  display: flex;
+}
+
 .reader-view {
   position: absolute;
   inset: 0;
@@ -1157,12 +1196,14 @@ body.theme-dark .tab-fmt { background: rgba(61,166,158,0.22); color: #7CD5CE; }
 .reader-canvas-wrap {
   flex: 1;
   min-width: 0;
+  min-height: 0;
   position: relative;
   overflow-y: auto;
+  overflow-x: hidden;
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 22px 24px 28px;
+  padding: 16px 20px 20px;
 }
 
 /* Clickable Left / Right Page-Turn Side Zones */
@@ -1674,7 +1715,12 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
   .desk-actions { gap: 5px; }
   .btn-primary, .btn-secondary { font-size: 11.5px; padding: 6px 10px; }
   .reader-canvas-wrap { padding: 12px 10px 16px; }
-  .book-spread, .book-spread.dual-mode { grid-template-columns: 1fr; padding: 20px 16px; min-height: 420px; }
+  .study-header { padding: 8px 10px 6px; }
+  .shelf-search-bar { gap: 5px; width: 100%; }
+  .shelf-search-input { width: 120px; flex: 1; min-width: 100px; font-size: 12px; padding: 5px 8px; }
+  .shelf-sort-select { font-size: 11.5px; padding: 5px 6px; }
+  .pill-btn { font-size: 11.5px; padding: 4px 8px; }
+  .book-spread, .book-spread.dual-mode { grid-template-columns: 1fr; padding: 16px 15px 18px; min-height: calc(100% - 4px); width: 100%; }
   .book-spread.dual-mode::before { display: none; }
   .manga-spread { padding: 12px; }
   .manga-pages { grid-template-columns: 1fr; }
@@ -1789,12 +1835,12 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
           </div>
         </div>
         <div class="typo-row">
-          <div class="typo-label"><span>字号大小</span><span id="font-size-val">18px</span></div>
-          <input type="range" id="font-size-range" min="14" max="26" step="1" value="18">
+          <div class="typo-label"><span>字号大小</span><span id="font-size-val">16px</span></div>
+          <input type="range" id="font-size-range" min="12" max="26" step="1" value="16">
         </div>
         <div class="typo-row">
-          <div class="typo-label"><span>行间距</span><span id="line-height-val">1.85</span></div>
-          <input type="range" id="line-height-range" min="1.5" max="2.2" step="0.05" value="1.85">
+          <div class="typo-label"><span>行间距</span><span id="line-height-val">1.70</span></div>
+          <input type="range" id="line-height-range" min="1.35" max="2.2" step="0.05" value="1.70">
         </div>
         <div class="typo-row">
           <div class="typo-label"><span>画面亮度</span><span id="brightness-val">100%</span></div>
@@ -1822,6 +1868,12 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
           </div>
           <div class="drawer-content" id="drawer-content"></div>
         </aside>
+      </div>
+
+      <!-- Always-visible minimal status bar during immersive reading (Time + Page Progress) -->
+      <div class="immersive-status-bar" id="immersive-status-bar">
+        <span id="immersive-clock">--:--</span>
+        <span id="immersive-page-info">1 / 1</span>
       </div>
 
       <div class="reader-footer">
@@ -2361,8 +2413,8 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
     mangaRtl: true,
     theme: "theme-sepia",
     font: "serif",
-    fontSize: 18,
-    lineHeight: 1.85,
+    fontSize: 16,
+    lineHeight: 1.70,
     drawerOpen: false,
     drawerTab: "toc",
     annotations: [],
@@ -2395,7 +2447,8 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
     readSeconds: 0,
     organizeMode: false,
     selectedDeleteIds: [],
-    ctxBookId: null
+    ctxBookId: null,
+    readerHudVisible: false
   };
 
   function loadPersisted() {
@@ -2725,8 +2778,16 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
     readerView.classList.toggle("hidden", nextView !== "reader");
     navStudyBtn.classList.toggle("active", nextView === "study");
     navReaderBtn.classList.toggle("active", nextView === "reader");
-    tapZoneLeft.classList.toggle("hidden-zone", nextView !== "reader");
-    tapZoneRight.classList.toggle("hidden-zone", nextView !== "reader");
+    if (nextView === "reader") {
+      // Auto-enter clean immersive mode (only text + page & time)
+      state.readerHudVisible = false;
+      applyImmersiveHUD();
+    } else {
+      document.body.classList.remove("reader-immersive");
+      readerView.classList.remove("immersive");
+      tapZoneLeft.classList.add("hidden-zone");
+      tapZoneRight.classList.add("hidden-zone");
+    }
     hideSelectionUI();
     typoPopover.classList.remove("open");
     if (nextView === "study") {
@@ -2735,6 +2796,27 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
     } else {
       renderReader();
     }
+  }
+
+  function updateImmersiveClock() {
+    const el = document.getElementById("immersive-clock");
+    if (!el) return;
+    const now = new Date();
+    el.textContent = String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
+  }
+  updateImmersiveClock();
+  setInterval(updateImmersiveClock, 15000);
+
+  function applyImmersiveHUD() {
+    const immersive = state.view === "reader" && !state.readerHudVisible;
+    document.body.classList.toggle("reader-immersive", immersive);
+    readerView.classList.toggle("immersive", immersive);
+    tapZoneLeft.classList.toggle("hidden-zone", state.view !== "reader" || immersive);
+    tapZoneRight.classList.toggle("hidden-zone", state.view !== "reader" || immersive);
+    if (immersive) {
+      typoPopover.classList.remove("open");
+    }
+    updateImmersiveClock();
   }
 
   // Render Bookshelf (with Mini-Shelves + Standalone Books)
@@ -3659,23 +3741,29 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
   // ==================== DYNAMIC VIEWPORT-FIT PAGINATION ENGINE ====================
   // Dynamically packs text to fill the visible paper height based on fontSize, lineHeight, and viewport size.
   function getViewportPageBudget() {
-    const wrapW = Math.max(300, readerCanvasWrap ? readerCanvasWrap.clientWidth : window.innerWidth);
-    const wrapH = Math.max(360, readerCanvasWrap ? readerCanvasWrap.clientHeight : (window.innerHeight - 190));
+    const wrapW = Math.max(300, (readerCanvasWrap && readerCanvasWrap.clientWidth > 100) ? readerCanvasWrap.clientWidth : window.innerWidth);
+    const rawH = (readerCanvasWrap && readerCanvasWrap.clientHeight > 200)
+      ? readerCanvasWrap.clientHeight
+      : (window.innerHeight - (state.readerHudVisible ? 185 : 64));
     const isNarrow = state.viewport === "mobile" || wrapW < 720;
     const isDual = state.dualPage && !isNarrow && !state.scrollMode;
-    const spreadW = Math.min(wrapW - (isNarrow ? 24 : 48), isDual ? 960 : 700);
-    const colW = isDual ? Math.max(220, (spreadW - 132) / 2) : Math.max(240, spreadW - (isNarrow ? 36 : 92));
-    const availH = Math.max(220, wrapH - (isNarrow ? 128 : 152));
+    const spreadW = Math.min(wrapW - (isNarrow ? 20 : 40), isDual ? 960 : 720);
+    const colW = isDual ? Math.max(220, (spreadW - 124) / 2) : Math.max(250, spreadW - (isNarrow ? 32 : 88));
+    // Accurate vertical budget so text fills the page box cleanly without leaving big empty gaps or overflowing!
+    const chromeOverhead = isNarrow ? 78 : 96;
+    const availH = Math.max(240, rawH - chromeOverhead);
     const linePx = state.fontSize * state.lineHeight;
-    const maxLines = Math.max(6, Math.floor(availH / linePx));
-    const charsPerLine = Math.max(12, Math.floor(colW / (state.fontSize * 1.02)));
+    const maxLines = Math.max(8, Math.floor(availH / linePx));
+    const charsPerLine = Math.max(14, Math.floor(colW / (state.fontSize * 0.98)));
     return { maxLines, charsPerLine };
   }
 
   function estimateParaLines(text, charsPerLine, isEn) {
-    const effectiveCpl = isEn ? charsPerLine * 1.85 : charsPerLine;
-    const indent = isEn ? 0 : 2;
-    return Math.max(1, Math.ceil((text.length + indent) / Math.max(8, effectiveCpl)));
+    // Auto-detect English vs CJK per paragraph for accurate line count!
+    const asciiRatio = (text.match(/[\x00-\x7F]/g) || []).length / Math.max(1, text.length);
+    const effectiveCpl = asciiRatio > 0.7 ? charsPerLine * 1.92 : (isEn ? charsPerLine * 1.8 : charsPerLine);
+    const indent = asciiRatio > 0.7 ? 0 : 2;
+    return Math.max(1, Math.ceil((text.length + indent) / Math.max(10, effectiveCpl)));
   }
 
   function paginateParagraphsByViewport(chTitle, rawParas, isEn) {
@@ -3751,9 +3839,7 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
     };
     for (const p of vol.pages) {
       if (p.chapter && !p.chapter.endsWith("· 续") && p.chapter !== activeTitle && bucket.length) {
-        flush();
-        activeTitle = p.chapter;
-        isEn = Boolean(p.isEn);
+        bucket.push("【" + p.chapter + "】");
       }
       (p.paragraphs || []).forEach(para => bucket.push(para));
     }
@@ -4667,9 +4753,12 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
     slider.max = String(Math.max(0, (isLazy ? totalCh : total) - 1));
     slider.value = String(isLazy ? curCh : tab.pageIdx);
     pctLabel.textContent = pct + "%";
-    pageIndicator.textContent = isLazy
+    const pageStr = isLazy
       ? `第 ${curCh + 1}/${totalCh} 章 · ${tab.pageIdx + 1}/${total} 页`
       : `${tab.pageIdx + 1} / ${total}`;
+    pageIndicator.textContent = pageStr;
+    const immPageEl = document.getElementById("immersive-page-info");
+    if (immPageEl) immPageEl.textContent = `${pageStr} · ${pct}%`;
     const mins = Math.floor(state.readSeconds / 60);
     readerStatusLeft.textContent = `${book.format} · 点击左右侧翻页 · 本次已读 ${mins} 分钟`;
 
@@ -4698,12 +4787,41 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
     const sel = window.getSelection();
     if (sel && sel.toString().trim().length > 0) return;
 
+    // If typo popover or dict card is open, close it first on blank tap
+    if (typoPopover.classList.contains("open") || dictCard.classList.contains("open")) {
+      typoPopover.classList.remove("open");
+      dictCard.classList.remove("open");
+      return;
+    }
+
     const rect = readerCanvasWrap.getBoundingClientRect();
     const relX = (e.clientX - rect.left) / Math.max(1, rect.width);
     if (relX <= 0.24) {
       handleSideTurn("left");
     } else if (relX >= 0.76) {
       handleSideTurn("right");
+    } else {
+      // Center tap: toggle hidden toolbars & chrome!
+      state.readerHudVisible = !state.readerHudVisible;
+      applyImmersiveHUD();
+      scheduleReflow();
+    }
+  });
+
+  // Click backdrop (blank area) to dismiss ANY modal!
+  document.querySelectorAll(".modal-backdrop").forEach(backdrop => {
+    backdrop.addEventListener("click", (e) => {
+      if (e.target === backdrop) backdrop.classList.remove("open");
+    });
+  });
+
+  // Click blank area outside typoPopover / dictCard / selPopover to dismiss them
+  document.addEventListener("pointerdown", (e) => {
+    if (typoPopover.classList.contains("open") && !e.target.closest("#typo-popover, #typo-toggle-btn")) {
+      typoPopover.classList.remove("open");
+    }
+    if (dictCard.classList.contains("open") && !e.target.closest("#dict-card, #sel-popover")) {
+      dictCard.classList.remove("open");
     }
   });
 
