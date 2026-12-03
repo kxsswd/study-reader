@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       release_tag:
-        description: '发布版本号（例如 v1.3.0，留空则只生成 Artifacts）'
+        description: '发布版本号（例如 v1.3.1，留空则只生成 Artifacts）'
         required: false
-        default: 'v1.3.0'
+        default: 'v1.3.1'
   push:
     tags:
       - 'v*'
@@ -79,14 +79,21 @@ jobs:
           npx tauri icon app-icon.png
       - run: npx tauri android init --ci
       - run: npx tauri android build --apk
-      - name: Sign Android APK (V2/V3)
+      - name: Restore Persistent Android Signing Keystore (for in-place upgrades)
+        uses: actions/cache@v4
+        with:
+          path: .android-keystore/studyreader.jks
+          key: studyreader-android-keystore-stable-v1
+      - name: Sign Android APK (V2/V3 with Persistent Key)
         run: |
           BUILD_TOOLS=$(ls -d "$ANDROID_HOME/build-tools/"* | sort -V | tail -n 1)
           RAW_APK=$(find src-tauri/gen/android/app/build/outputs/apk -name "*.apk" | head -n 1)
-          keytool -genkey -v -keystore studyreader.jks -alias studyreader -keyalg RSA -keysize 2048 -validity 10000 -storepass studyreader123 -keypass studyreader123 -dname "CN=StudyReader, OU=Dev, O=StudyReader, L=CN, S=CN, C=CN"
-          mkdir -p signed-apk
+          mkdir -p .android-keystore signed-apk
+          if [ ! -f .android-keystore/studyreader.jks ]; then
+            keytool -genkey -v -keystore .android-keystore/studyreader.jks -alias studyreader -keyalg RSA -keysize 2048 -validity 10000 -storepass studyreader123 -keypass studyreader123 -dname "CN=StudyReader, OU=Dev, O=StudyReader, L=CN, S=CN, C=CN"
+          fi
           "$BUILD_TOOLS/zipalign" -v -p 4 "$RAW_APK" signed-apk/aligned.apk
-          "$BUILD_TOOLS/apksigner" sign --ks studyreader.jks --ks-key-alias studyreader --ks-pass pass:studyreader123 --key-pass pass:studyreader123 --out signed-apk/StudyReader-Android-signed.apk signed-apk/aligned.apk
+          "$BUILD_TOOLS/apksigner" sign --ks .android-keystore/studyreader.jks --ks-key-alias studyreader --ks-pass pass:studyreader123 --key-pass pass:studyreader123 --out signed-apk/StudyReader-Android-signed.apk signed-apk/aligned.apk
           "$BUILD_TOOLS/apksigner" verify signed-apk/StudyReader-Android-signed.apk
       - uses: actions/upload-artifact@v6
         with:
