@@ -1039,10 +1039,147 @@ body.in-reader-view .app-frame,
   opacity: 1;
   pointer-events: auto;
 }
+.reader-view .reader-toolbar {
+  display: grid !important;
+  grid-template-columns: auto minmax(0, 1fr) auto !important;
+  align-items: center !important;
+  gap: 10px !important;
+  min-height: 58px !important;
+  padding: calc(max(env(safe-area-inset-top, 0px), var(--safe-top), 10px) + 8px) 16px 12px !important;
+  border-radius: 0 0 16px 16px;
+  overflow: visible !important;
+}
+.reader-back-btn {
+  font-weight: 700;
+  font-size: 13.5px !important;
+  padding: 7px 13px !important;
+  border-radius: 999px !important;
+  white-space: nowrap;
+}
+.reader-title-stack {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+}
+.reader-bar-title {
+  max-width: 100%;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--reader-ink);
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.reader-bar-sub {
+  max-width: 100%;
+  font-size: 11.5px;
+  color: var(--reader-mute);
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.reader-top-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.reader-icon-btn {
+  min-width: 36px;
+  height: 36px;
+  padding: 0 9px !important;
+  border-radius: 999px !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px !important;
+}
+.reader-view .reader-footer {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 12px !important;
+  padding: 14px 18px calc(max(env(safe-area-inset-bottom, 0px), var(--safe-bottom), 10px) + 12px) !important;
+  border-radius: 20px 20px 0 0;
+}
+.reader-footer-meta {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  color: var(--reader-mute);
+  padding: 0 2px;
+}
+.reader-footer-row1 {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.footer-step-btn {
+  padding: 7px 12px !important;
+  border-radius: 10px !important;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.reader-footer-row1 .reader-progress-wrap {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.reader-footer-row2 {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 9px;
+}
+@media (max-width: 720px) {
+  .reader-footer-row2 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.footer-tab-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-height: 50px;
+  padding: 7px 4px;
+  border-radius: 12px;
+  border: 1px solid var(--reader-border);
+  background: color-mix(in srgb, var(--reader-page) 78%, var(--reader-bg));
+  color: var(--reader-ink);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+}
+.footer-tab-btn .ft-ico { font-size: 16px; line-height: 1.1; }
+.footer-tab-btn .ft-lbl { font-size: 11.5px; line-height: 1.1; }
+.footer-tab-btn.active {
+  background: var(--teal);
+  border-color: var(--teal);
+  color: #FFFFFF;
+}
 .reader-view .typo-popover {
   position: fixed !important;
-  top: calc(max(var(--safe-top), 10px) + 58px) !important;
+  top: auto !important;
+  bottom: calc(max(env(safe-area-inset-bottom, 0px), var(--safe-bottom), 10px) + 162px) !important;
+  left: 50% !important;
+  right: auto !important;
+  transform: translateX(-50%) !important;
+  width: min(92vw, 372px) !important;
   z-index: 75 !important;
+  box-shadow: 0 16px 40px rgba(0,0,0,0.24) !important;
 }
 .immersive-status-bar {
   position: fixed;
@@ -1575,6 +1712,13 @@ body.theme-dark .tab-fmt { background: rgba(61,166,158,0.22); color: #7CD5CE; }
   z-index: 32;
   overflow: hidden;
 }
+.peel-underlay-layer {
+  position: absolute;
+  inset: 0;
+  background: var(--reader-page);
+  padding: calc(max(var(--safe-top), 12px) + 6px) 12px calc(max(var(--safe-bottom), 10px) + 38px);
+  overflow: hidden;
+}
 .peel-front-layer {
   position: absolute;
   inset: 0;
@@ -2016,44 +2160,44 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
   .hide-sm { display: none; }
   .brand-sub { display: none; }
   .top-chrome {
-    padding: calc(max(var(--safe-top), 10px) + 6px) 10px 8px;
-    gap: 6px;
+    padding: calc(max(var(--safe-top), 8px) + 4px) 10px 6px;
+    gap: 5px;
     height: auto;
-    min-height: 48px;
-    flex-wrap: wrap;
+    min-height: 44px;
+    flex-wrap: nowrap;
     justify-content: space-between;
   }
-  .brand { font-size: 13.5px; gap: 5px; }
-  .chrome-group { gap: 5px; flex-wrap: wrap; }
-  .chrome-btn { font-size: 11.5px; padding: 5px 8px; border-radius: 8px; }
-  .study-header { padding: 10px 12px 6px; gap: 8px; }
-  .study-title-wrap h1 { font-size: 17px; letter-spacing: 0.02em; }
-  .study-sub { font-size: 11.5px; opacity: 0.82; }
-  .shelf-area { padding: 4px 10px 10px; gap: 10px; }
-  .shelf-cabinet { padding: 12px 10px 0; border-width: 5px; border-radius: 12px; }
+  .brand { font-size: 13.5px; gap: 5px; flex-shrink: 0; }
+  .chrome-group { gap: 4px; flex-wrap: nowrap; }
+  .chrome-btn { font-size: 11px; padding: 5px 7px; border-radius: 8px; white-space: nowrap; }
+  .study-header { padding: 6px 10px 4px; gap: 6px; }
+  .study-title-wrap { display: none; }
+  .shelf-area { padding: 4px 10px 8px; gap: 8px; flex: 1; }
+  .shelf-cabinet { padding: 10px 10px 0; border-width: 4px; border-radius: 12px; }
   .shelf-plank { margin: 0 -10px; }
   .shelf-hint { display: none; }
-  .books-track { min-height: 126px; gap: 10px; }
-  .book-spine { width: 54px; height: 118px; }
-  .book-spine.manga-spine { width: 60px; height: 114px; }
-  .mini-shelf-box { width: 98px; height: 118px; }
+  .books-track { min-height: 118px; gap: 10px; }
+  .books-track.empty-track { min-height: 52px; }
+  .book-spine { width: 54px; height: 112px; }
+  .book-spine.manga-spine { width: 58px; height: 110px; }
+  .mini-shelf-box { width: 96px; height: 112px; }
   .desk-surface {
     height: auto !important;
-    min-height: 224px;
-    padding: 14px 12px calc(max(var(--safe-bottom), 10px) + 12px);
-    gap: 10px;
+    min-height: 178px;
+    padding: 10px 12px calc(max(var(--safe-bottom), 8px) + 8px);
+    gap: 8px;
   }
   .desk-book-stage {
     flex-direction: column;
     align-items: center;
-    gap: 12px;
+    gap: 8px;
     width: 100%;
   }
   .desk-open-book {
-    width: min(92vw, 316px);
-    height: 204px;
+    width: min(86vw, 276px);
+    height: 174px;
   }
-  .desk-mini-page { transform: scale(0.405); }
+  .desk-mini-page { transform: scale(0.36); }
   .desk-info-panel {
     width: 100%;
     max-width: 360px;
@@ -2107,7 +2251,7 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
       <span>木案<span class="brand-sub"> StudyReader</span></span>
     </div>
 
-    <div class="chrome-group">
+    <div class="chrome-group hide-sm">
       <button class="chrome-btn active" id="nav-study-btn" type="button">书房书架</button>
       <button class="chrome-btn" id="nav-reader-btn" type="button">阅读器 (<span id="open-tab-count">0</span>)</button>
     </div>
@@ -2116,10 +2260,10 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
       <button class="chrome-btn active hide-sm desktop-preview-btn" data-viewport="auto" type="button">桌面端</button>
       <button class="chrome-btn hide-sm desktop-preview-btn" data-viewport="tablet" type="button">平板</button>
       <button class="chrome-btn hide-sm desktop-preview-btn" data-viewport="mobile" type="button">手机</button>
-      <button class="chrome-btn" id="open-sync-btn" type="button">☁️ 云同步</button>
-      <button class="chrome-btn" id="open-vault-btn" type="button">密码本 (<span id="vault-count">0</span>)</button>
-      <button class="chrome-btn" id="open-update-btn" type="button" title="检查版本与软件内更新">v1.3.3<span class="update-dot" id="update-dot"></span></button>
-      <button class="chrome-btn accent" id="open-import-modal-btn" type="button">+ 导入文件</button>
+      <button class="chrome-btn" id="open-sync-btn" type="button">☁️ 同步</button>
+      <button class="chrome-btn" id="open-vault-btn" type="button">🔐<span id="vault-count">0</span></button>
+      <button class="chrome-btn" id="open-update-btn" type="button" title="检查版本与软件内更新">v1.3.4<span class="update-dot" id="update-dot"></span></button>
+      <button class="chrome-btn accent" id="open-import-modal-btn" type="button">+ 导入</button>
     </div>
   </header>
 
@@ -2163,17 +2307,15 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
       <div class="tabs-bar" id="tabs-bar"></div>
 
       <div class="reader-toolbar">
-        <div class="toolbar-group">
-          <button class="tool-btn" id="back-to-study-btn" type="button">← 回到书房</button>
-          <button class="tool-btn" id="layout-toggle-btn" type="button">双页跨页</button>
-          <button class="tool-btn" id="scroll-mode-btn" type="button">翻页模式</button>
-          <button class="tool-btn" id="manga-dir-btn" type="button" style="display:none;">日漫右翻</button>
-          <button class="tool-btn" id="tts-toggle-btn" type="button">🔊 听书</button>
+        <button class="tool-btn reader-back-btn" id="back-to-study-btn" type="button">‹ 书架</button>
+        <div class="reader-title-stack">
+          <div class="reader-bar-title" id="reader-bar-title">木案阅读</div>
+          <div class="reader-bar-sub" id="reader-bar-sub">沉浸阅读中</div>
         </div>
-        <div class="toolbar-group">
-          <button class="tool-btn" id="bookmark-toggle-btn" type="button">☆ 书签</button>
-          <button class="tool-btn" id="typo-toggle-btn" type="button">排版与亮度</button>
-          <button class="tool-btn" id="drawer-toggle-btn" type="button">目录 · 书签 · 笔记</button>
+        <div class="toolbar-group reader-top-actions">
+          <button class="tool-btn" id="manga-dir-btn" type="button" style="display:none;">日漫</button>
+          <button class="tool-btn reader-icon-btn" id="bookmark-toggle-btn" type="button" title="书签">☆</button>
+          <button class="tool-btn reader-icon-btn" id="tts-toggle-btn" type="button" title="听书">🔊</button>
         </div>
       </div>
 
@@ -2248,15 +2390,24 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
       </div>
 
       <div class="reader-footer">
-        <span id="reader-status-left">点击左右侧翻页 · 已读 0 分钟</span>
-        <div class="reader-progress-wrap">
-          <input type="range" id="reader-progress-slider" min="0" max="0" step="1" value="0" title="拖动快速跳转进度">
-          <span id="progress-pct-label" style="font-family:var(--font-mono); font-size:11.5px; min-width:34px;">0%</span>
-        </div>
-        <div class="page-nav-btns">
-          <button class="tool-btn" id="prev-page-btn" type="button">上一页</button>
+        <div class="reader-footer-meta">
+          <span id="reader-status-left">沉浸阅读</span>
           <span id="page-indicator">1 / 1</span>
-          <button class="tool-btn" id="next-page-btn" type="button">下一页</button>
+        </div>
+        <div class="reader-footer-row1">
+          <button class="tool-btn footer-step-btn" id="prev-page-btn" type="button">上一页</button>
+          <div class="reader-progress-wrap">
+            <input type="range" id="reader-progress-slider" min="0" max="0" step="1" value="0" title="拖动快速跳转进度">
+            <span id="progress-pct-label" style="font-family:var(--font-mono); font-size:12px; font-weight:600; min-width:36px; text-align:right;">0%</span>
+          </div>
+          <button class="tool-btn footer-step-btn" id="next-page-btn" type="button">下一页</button>
+        </div>
+        <div class="reader-footer-row2">
+          <button class="footer-tab-btn" id="drawer-toggle-btn" type="button"><span class="ft-ico">📑</span><span class="ft-lbl">目录笔记</span></button>
+          <button class="footer-tab-btn" id="typo-toggle-btn" type="button"><span class="ft-ico">Aa</span><span class="ft-lbl">排版主题</span></button>
+          <button class="footer-tab-btn" id="scroll-mode-btn" type="button"><span class="ft-ico">📖</span><span class="ft-lbl">翻页模式</span></button>
+          <button class="footer-tab-btn" id="quick-night-btn" type="button"><span class="ft-ico">🌙</span><span class="ft-lbl">夜间模式</span></button>
+          <button class="footer-tab-btn hide-sm" id="layout-toggle-btn" type="button"><span class="ft-ico">🗐</span><span class="ft-lbl">双页跨页</span></button>
         </div>
       </div>
     </section>
@@ -2302,7 +2453,7 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
     </div>
     <div style="display:flex; justify-content:space-between; font-size:13px; color:#2D363B; padding:8px 0; border-bottom:1px solid #E5E9EC;">
       <span>当前已安装版本</span>
-      <strong id="update-current-ver" style="font-family:var(--font-mono);">v1.3.3</strong>
+      <strong id="update-current-ver" style="font-family:var(--font-mono);">v1.3.4</strong>
     </div>
     <div style="display:flex; justify-content:space-between; font-size:13px; color:#2D363B; padding:8px 0; border-bottom:1px solid #E5E9EC;">
       <span>云端最新版本</span>
@@ -2520,6 +2671,7 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
 <div class="spine-ctx-menu" id="spine-ctx-menu">
   <button class="ctx-btn" id="ctx-pick-btn" type="button">拿到书桌</button>
   <button class="ctx-btn" id="ctx-open-btn" type="button">直接翻开阅读</button>
+  <button class="ctx-btn" id="ctx-cover-btn" type="button">更换书皮封面</button>
   <button class="ctx-btn danger" id="ctx-del-btn" type="button">删除书本</button>
 </div>
 <div class="drop-overlay" id="drop-overlay">松手即可快速导入本地书籍或漫画</div>
@@ -2552,7 +2704,7 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
               chapter: "第一章 · 晚风与折射望远镜",
               paragraphs: [
                 "十月的海雾总是在黄昏前漫过防波堤。旧天文台坐落在悬崖尽头，圆顶的铜绿在落日余晖里泛出沉静的松石色。守台人擦拭着折射望远镜的目镜，镜片里倒映出远处海面微微起伏的星光。",
-                "你可以直接点击页面左右两侧空白边缘或悬浮箭头来左右翻页；同时划选这段文字中的「折射」「星图」「归一化」等词，仍可触发高亮标注、批注与离线查词。",
+                "你可以直接点击页面左右两侧空白边缘或左右滑动来翻页；同时划选这段文字中的「折射」「星图」「归一化」等词，仍可触发高亮标注、批注与离线查词。",
                 "这本在书架上归为 EPUB 格式的小说，与旁边纯文本 TXT 或 MOBI 格式的书籍，在打开后都会经过统一的排版归一化引擎，呈现出完全一致的纸张质感、字号与行距。"
               ]
             },
@@ -3269,7 +3421,7 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
             </div>
             <button class="shelf-mini-btn" data-new-ms="${row.category}" type="button">+ 放入小书架</button>
           </div>
-          <div class="books-track">
+          <div class="books-track ${(!rowMiniShelves.length && !rowBooks.length) ? "empty-track" : ""}">
             ${shelvesInCat.map(ms => {
               const msBooks = ms.bookIds.map(id => getBook(id)).filter(Boolean);
               return `
@@ -3670,7 +3822,8 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
 
   // Render Desk (v1.3.2: Open by default showing proportional last-read page + drag back to shelf)
   function renderDesk() {
-    const book = getBook(state.deskBookId);
+    const book = getBook(state.coverTargetBookId || state.deskBookId);
+    state.coverTargetBookId = null;
     if (!book) {
       deskSurface.innerHTML = `
         <div class="desk-empty">
@@ -4412,18 +4565,25 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
 
   function getViewportPageBudget() {
     const wrapW = Math.max(300, (readerCanvasWrap && readerCanvasWrap.clientWidth > 100) ? readerCanvasWrap.clientWidth : window.innerWidth);
-    const rawH = (readerCanvasWrap && readerCanvasWrap.clientHeight > 200)
-      ? readerCanvasWrap.clientHeight
-      : (window.innerHeight - 54);
+    const wrapH = (readerCanvasWrap && readerCanvasWrap.clientHeight > 200) ? readerCanvasWrap.clientHeight : window.innerHeight;
+    let padTop = 20, padBot = 52;
+    if (readerCanvasWrap) {
+      const cs = getComputedStyle(readerCanvasWrap);
+      padTop = parseFloat(cs.paddingTop) || 20;
+      padBot = parseFloat(cs.paddingBottom) || 52;
+    }
+    const statusEl = document.getElementById("immersive-status-bar");
+    const statusH = statusEl ? Math.max(28, statusEl.offsetHeight || 28) : 32;
     const isNarrow = state.viewport === "mobile" || wrapW < 720;
     const isDual = state.dualPage && !isNarrow && !state.scrollMode;
-    const spreadW = Math.min(wrapW - (isNarrow ? 0 : 40), isDual ? 960 : 720);
+    const spreadW = Math.min(wrapW - (isNarrow ? 24 : 40), isDual ? 960 : 720);
     const colW = isDual
       ? Math.max(220, (spreadW - 124) / 2)
-      : Math.min(680, Math.max(250, spreadW - (isNarrow ? 36 : 88)));
-    const chromeOverhead = isNarrow ? 72 : 96;
-    const availH = Math.max(240, rawH - chromeOverhead);
+      : Math.min(680, Math.max(240, spreadW - (isNarrow ? 32 : 84)));
+    // Subtract actual wrap padding + book-spread padding (28px) + status bar + 1 full line safety margin so Android/iOS NEVER clips the last line!
     const linePx = state.fontSize * state.lineHeight;
+    const safeBottomClearance = Math.max(padBot, statusH + 14);
+    const availH = Math.max(220, Math.floor(wrapH - padTop - safeBottomClearance - 28 - Math.ceil(linePx * 0.65)));
     const maxLines = Math.max(8, Math.floor(availH / linePx));
     const charsPerLine = Math.max(14, Math.floor(colW / (state.fontSize * 0.98)));
     return { maxLines, charsPerLine, colW, availH };
@@ -4433,6 +4593,7 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
     const { colW, availH } = getViewportPageBudget();
     const probe = getOffscreenPageProbe();
     probe.style.width = colW + "px";
+    probe.style.fontFamily = getComputedStyle(document.documentElement).getPropertyValue("--reader-font") || "";
     probe.style.fontSize = state.fontSize + "px";
     probe.style.lineHeight = String(state.lineHeight);
     probe.innerHTML = "";
@@ -5359,7 +5520,7 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
 
     mangaDirBtn.style.display = isManga ? "inline-block" : "none";
     mangaDirBtn.textContent = state.mangaRtl ? "日漫右翻 (RTL)" : "美漫左翻 (LTR)";
-    layoutToggleBtn.textContent = state.dualPage ? "双页跨页" : "单页居中";
+    layoutToggleBtn.innerHTML = state.dualPage ? `<span class="ft-ico">🗐</span><span class="ft-lbl">双页跨页</span>` : `<span class="ft-ico">📄</span><span class="ft-lbl">单页居中</span>`;
     layoutToggleBtn.classList.toggle("active", state.dualPage);
     scrollBtn.textContent = isManga
       ? (state.mangaViewMode === "webtoon" ? "条漫模式" : "翻页模式")
@@ -5462,6 +5623,15 @@ ${renderCol(p1, tab.pageIdx)}
       ? `第 ${curCh + 1}/${totalCh} 章 · ${tab.pageIdx + 1}/${total} 页`
       : `${tab.pageIdx + 1} / ${total}`;
     pageIndicator.textContent = pageStr;
+    const barTitleEl = document.getElementById("reader-bar-title");
+    if (barTitleEl) barTitleEl.textContent = book.title;
+    const barSubEl = document.getElementById("reader-bar-sub");
+    if (barSubEl) {
+      const chName = (vol.isLazyEpub && vol.spine && vol.spine[tab.chapterIdx || 0] && vol.spine[tab.chapterIdx || 0].title)
+        || (vol.isLazyTxt && vol.txtChapters && vol.txtChapters[tab.chapterIdx || 0] && vol.txtChapters[tab.chapterIdx || 0].title)
+        || (vol.volTitle || "");
+      barSubEl.textContent = chName || "沉浸阅读中";
+    }
     const immPageEl = document.getElementById("immersive-page-info");
     if (immPageEl) immPageEl.textContent = `${pageStr} · ${pct}%`;
     const mins = Math.floor(state.readSeconds / 60);
@@ -5990,7 +6160,7 @@ ${renderCol(p1, tab.pageIdx)}
     if (window.speechSynthesis) window.speechSynthesis.cancel();
     state.ttsSpeaking = false;
     ttsBtn.classList.remove("active");
-    ttsBtn.textContent = "🔊 听书";
+    ttsBtn.textContent = "🔊";
   }
   ttsBtn.addEventListener("click", async () => {
     if (!window.speechSynthesis) { showToast("当前内核暂不支持语音朗读"); return; }
@@ -6052,55 +6222,63 @@ ${renderCol(p1, tab.pageIdx)}
   let _pageTurnRaf = null;
 
   function renderCornerPeelFrame(frontEl, backEl, shadowEl, progress, delta) {
-    // progress: 0 (flat) -> 1 (fully turned off screen)
     const p = Math.max(0, Math.min(1, progress));
     if (delta > 0) {
-      // Peel diagonally from bottom-right corner across to left edge!
+      // NEXT page: OLD page peels from BOTTOM-RIGHT corner sweeping RIGHT -> LEFT
       const xBot = 100 - p * 128;          // 100% -> -28%
-      const xTop = 100 + 26 - p * 128;     // 126% -> -2%
+      const xTop = 126 - p * 128;          // 126% -> -2%
       const cBot = Math.max(0, Math.min(100, xBot));
       const cTop = Math.max(0, Math.min(100, xTop));
       frontEl.style.clipPath = `polygon(0% 0%, ${cTop}% 0%, ${cBot}% 100%, 0% 100%)`;
 
-      // Curled backside paper flap trailing immediately behind the diagonal fold
-      const flapW = Math.sin(p * Math.PI) * 28 + 5;
+      const flapW = Math.sin(p * Math.PI) * 26 + 5;
       const bTopR = Math.min(100, cTop + flapW * 0.72);
       const bBotR = Math.min(100, cBot + flapW);
       backEl.style.clipPath = `polygon(${cTop}% 0%, ${bTopR}% 0%, ${bBotR}% 100%, ${cBot}% 100%)`;
       shadowEl.style.left = `${(cTop + cBot) * 0.5}%`;
-      shadowEl.style.transform = `translateX(-2px) rotate(8deg)`;
+      shadowEl.style.transform = `translateX(0px) rotate(8deg)`;
       shadowEl.style.opacity = String(Math.sin(p * Math.PI) * 0.95);
     } else {
-      // Turn backward: previous page sweeps in from left edge with diagonal paper curl!
-      const rev = 1 - p; // 1 -> 0
-      const xTop = rev * 126 - 24;
-      const xBot = rev * 126;
+      // PREV page: PREVIOUS page unfolds from LEFT edge sweeping strictly LEFT -> RIGHT over OLD page!
+      const xTop = -26 + p * 128;          // -26% -> 102%
+      const xBot = 0 + p * 128;            // 0%   -> 128%
       const cTop = Math.max(0, Math.min(100, xTop));
       const cBot = Math.max(0, Math.min(100, xBot));
-      frontEl.style.clipPath = `polygon(${cTop}% 0%, 100% 0%, 100% 100%, ${cBot}% 100%)`;
+      frontEl.style.clipPath = `polygon(0% 0%, ${cTop}% 0%, ${cBot}% 100%, 0% 100%)`;
 
-      const flapW = Math.sin(p * Math.PI) * 28 + 5;
-      const bTopL = Math.max(0, cTop - flapW * 0.72);
-      const bBotL = Math.max(0, cBot - flapW);
-      backEl.style.clipPath = `polygon(${bTopL}% 0%, ${cTop}% 0%, ${cBot}% 100%, ${bBotL}% 100%)`;
+      const flapW = Math.sin(p * Math.PI) * 26 + 5;
+      const bTopR = Math.min(100, cTop + flapW * 0.72);
+      const bBotR = Math.min(100, cBot + flapW);
+      backEl.style.clipPath = `polygon(${cTop}% 0%, ${bTopR}% 0%, ${bBotR}% 100%, ${cBot}% 100%)`;
       shadowEl.style.left = `${(cTop + cBot) * 0.5}%`;
-      shadowEl.style.transform = `translateX(-40px) rotate(-8deg)`;
+      shadowEl.style.transform = `translateX(2px) rotate(-8deg)`;
       shadowEl.style.opacity = String(Math.sin(p * Math.PI) * 0.95);
     }
   }
 
-  function playRealisticPageTurn(delta, snapshotHtml, startProgress) {
-    if (!pageTurnOverlay || state.pageTurnMode === "none" || state.scrollMode || !snapshotHtml) return;
+  function playRealisticPageTurn(delta, oldSnapshotHtml, startProgress) {
+    if (!pageTurnOverlay || state.pageTurnMode === "none" || state.scrollMode || !oldSnapshotHtml) return;
     if (_pageTurnRaf) cancelAnimationFrame(_pageTurnRaf);
     pageTurnOverlay.innerHTML = "";
 
+    const newSnapshotHtml = readerCanvasWrap.innerHTML;
+    // For forward (delta > 0): old page sits in frontEl peeling Right->Left over new page in readerCanvasWrap.
+    // For backward (delta < 0): old page sits in underlayEl while NEW (previous) page sweeps Left->Right in frontEl!
+    if (delta < 0) {
+      const underlayEl = document.createElement("div");
+      underlayEl.className = "peel-underlay-layer";
+      underlayEl.innerHTML = oldSnapshotHtml;
+      pageTurnOverlay.appendChild(underlayEl);
+    }
+
+    const turningHtml = delta > 0 ? oldSnapshotHtml : newSnapshotHtml;
     const frontEl = document.createElement("div");
     frontEl.className = "peel-front-layer";
-    frontEl.innerHTML = snapshotHtml;
+    frontEl.innerHTML = turningHtml;
 
     const backEl = document.createElement("div");
     backEl.className = "peel-back-flap";
-    backEl.innerHTML = `<div class="peel-back-paper"></div><div class="peel-back-ghost-text">${snapshotHtml}</div>`;
+    backEl.innerHTML = `<div class="peel-back-paper"></div><div class="peel-back-ghost-text">${turningHtml}</div>`;
 
     const shadowEl = document.createElement("div");
     shadowEl.className = "peel-cast-shadow";
@@ -6110,7 +6288,7 @@ ${renderCol(p1, tab.pageIdx)}
     pageTurnOverlay.appendChild(backEl);
 
     const p0 = typeof startProgress === "number" ? Math.max(0, Math.min(0.85, startProgress)) : 0;
-    const duration = Math.max(180, Math.round(370 * (1 - p0)));
+    const duration = Math.max(190, Math.round(360 * (1 - p0)));
     const t0 = performance.now();
 
     const tick = (now) => {
@@ -6500,6 +6678,13 @@ ${renderCol(p1, tab.pageIdx)}
     ctxMenuEl.classList.remove("open");
     if (state.ctxBookId) openBookInReader(state.ctxBookId, 0);
   });
+  document.getElementById("ctx-cover-btn").addEventListener("click", () => {
+    ctxMenuEl.classList.remove("open");
+    if (state.ctxBookId) {
+      state.coverTargetBookId = state.ctxBookId;
+      changeCoverInput.click();
+    }
+  });
   document.getElementById("ctx-del-btn").addEventListener("click", () => {
     ctxMenuEl.classList.remove("open");
     if (!state.ctxBookId) return;
@@ -6522,30 +6707,40 @@ ${renderCol(p1, tab.pageIdx)}
     });
   }
 
-  // v1.3.3: Distinguish Device Left-Edge Swipe (<=28px -> Back to Bookshelf) vs In-Page Swipe (Turn Page Only!)
+  // v1.3.4: Bulletproof Device Left-Edge Back Gesture (<=42px, handles touchend + touchcancel + preventDefault!)
   const edgeBackPill = document.getElementById("edge-back-pill");
-  let swipeX0 = 0, swipeY0 = 0, swipeTracking = false, edgeBackSwipe = false;
+  let swipeX0 = 0, swipeY0 = 0, lastDx = 0, lastDy = 0;
+  let swipeTracking = false, edgeBackSwipe = false, edgeBackReady = false;
 
-  readerCanvasWrap.addEventListener("touchstart", (e) => {
-    if (e.touches && e.touches.length === 1 && state.view === "reader") {
-      swipeX0 = e.touches[0].clientX;
-      swipeY0 = e.touches[0].clientY;
-      edgeBackSwipe = swipeX0 <= 28;
-      swipeTracking = edgeBackSwipe || !state.scrollMode;
-    }
+  readerView.addEventListener("touchstart", (e) => {
+    if (state.view !== "reader" || !e.touches || e.touches.length !== 1) return;
+    if (e.target.closest(".reader-toolbar, .reader-footer, .side-drawer, .typo-popover, input, button")) return;
+    swipeX0 = e.touches[0].clientX;
+    swipeY0 = e.touches[0].clientY;
+    lastDx = 0;
+    lastDy = 0;
+    edgeBackSwipe = swipeX0 <= 42;
+    edgeBackReady = false;
+    swipeTracking = edgeBackSwipe || !state.scrollMode;
   }, { passive: true });
 
-  readerCanvasWrap.addEventListener("touchmove", (e) => {
+  readerView.addEventListener("touchmove", (e) => {
     if (!swipeTracking || !e.touches || e.touches.length !== 1) return;
     const dx = e.touches[0].clientX - swipeX0;
     const dy = e.touches[0].clientY - swipeY0;
+    lastDx = dx;
+    lastDy = dy;
     if (edgeBackSwipe) {
-      if (dx > 10 && dx > Math.abs(dy) * 1.1 && edgeBackPill) {
-        const pull = Math.min(110, dx);
-        edgeBackPill.style.transform = `translate(${Math.round(pull - 110)}%, -50%)`;
-        const ready = dx >= 68;
-        edgeBackPill.classList.toggle("ready", ready);
-        edgeBackPill.textContent = ready ? "← 松手返回书架" : "← 继续右滑返回书架";
+      if (dx > 10 && dx > Math.abs(dy) * 1.05) {
+        // Prevent iOS Safari / Android OS back-gesture from cancelling our touch stream!
+        if (e.cancelable) e.preventDefault();
+        edgeBackReady = dx >= 64;
+        if (edgeBackPill) {
+          const pull = Math.min(114, dx);
+          edgeBackPill.style.transform = `translate(${Math.round(pull - 110)}%, -50%)`;
+          edgeBackPill.classList.toggle("ready", edgeBackReady);
+          edgeBackPill.textContent = edgeBackReady ? "← 松手返回书架" : "← 继续右滑返回书架";
+        }
       }
       return;
     }
@@ -6553,14 +6748,14 @@ ${renderCol(p1, tab.pageIdx)}
     if (Math.abs(dx) > 14 && Math.abs(dx) > Math.abs(dy) * 1.25) {
       const spread = document.getElementById("book-spread");
       if (spread) {
-        const pct = Math.max(-0.28, Math.min(0.28, dx / Math.max(280, window.innerWidth)));
+        const pct = Math.max(-0.26, Math.min(0.26, dx / Math.max(280, window.innerWidth)));
         spread.style.transition = "none";
-        spread.style.transform = `translateX(${dx * 0.16}px) skewY(${pct * -2.2}deg)`;
+        spread.style.transform = `translateX(${dx * 0.16}px) skewY(${pct * -2.0}deg)`;
       }
     }
-  }, { passive: true });
+  }, { passive: false });
 
-  readerCanvasWrap.addEventListener("touchend", (e) => {
+  function finishReaderTouch(e, isCancel) {
     if (edgeBackPill) {
       edgeBackPill.style.transform = "translate(-120%, -50%)";
       edgeBackPill.classList.remove("ready");
@@ -6572,30 +6767,49 @@ ${renderCol(p1, tab.pageIdx)}
     }
     if (!swipeTracking) return;
     const wasEdgeBack = edgeBackSwipe;
+    const wasReady = edgeBackReady;
+    const dx = (e.changedTouches && e.changedTouches.length === 1) ? (e.changedTouches[0].clientX - swipeX0) : lastDx;
+    const dy = (e.changedTouches && e.changedTouches.length === 1) ? (e.changedTouches[0].clientY - swipeY0) : lastDy;
     swipeTracking = false;
     edgeBackSwipe = false;
+    edgeBackReady = false;
 
+    if (wasEdgeBack) {
+      if (wasReady || (dx >= 64 && dx > Math.abs(dy) * 1.1)) {
+        switchView("study");
+        showToast("已返回书房书架");
+      }
+      return;
+    }
+    if (isCancel) return;
     const sel = window.getSelection();
     if (sel && sel.toString().trim().length > 0) return;
-    if (e.changedTouches && e.changedTouches.length === 1) {
-      const dx = e.changedTouches[0].clientX - swipeX0;
-      const dy = e.changedTouches[0].clientY - swipeY0;
-      if (wasEdgeBack) {
-        if (dx >= 68 && dx > Math.abs(dy) * 1.2) {
-          switchView("study");
-          showToast("已返回书房书架");
-        }
-        return;
-      }
-      if (!state.scrollMode && Math.abs(dx) > 44 && Math.abs(dx) > Math.abs(dy) * 1.3) {
-        // In-page swipe: swipe right -> previous page, swipe left -> next page
-        handleSideTurn(dx < 0 ? "right" : "left");
-      }
+    if (!state.scrollMode && Math.abs(dx) > 44 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+      handleSideTurn(dx < 0 ? "right" : "left");
     }
-  }, { passive: true });
+  }
+
+  readerView.addEventListener("touchend", (e) => finishReaderTouch(e, false), { passive: true });
+  readerView.addEventListener("touchcancel", (e) => finishReaderTouch(e, true), { passive: true });
+
+  // Quick Night-Mode toggle in bottom drawer
+  const quickNightBtn = document.getElementById("quick-night-btn");
+  if (quickNightBtn) {
+    quickNightBtn.addEventListener("click", () => {
+      const nextTheme = state.theme === "theme-dark" ? "theme-sepia" : "theme-dark";
+      state.theme = nextTheme;
+      document.body.className = document.body.className.replace(/theme-\w+/g, "").trim() + " " + nextTheme;
+      document.querySelectorAll("#theme-chips .opt-chip").forEach(c => c.classList.toggle("active", c.getAttribute("data-theme") === nextTheme));
+      quickNightBtn.classList.toggle("active", nextTheme === "theme-dark");
+      quickNightBtn.innerHTML = nextTheme === "theme-dark"
+        ? '<span class="ft-ico">☀️</span><span class="ft-lbl">日间纸张</span>'
+        : '<span class="ft-ico">🌙</span><span class="ft-lbl">夜间模式</span>';
+      savePersisted();
+    });
+  }
 
   // ==================== v1.3.2 IN-APP VERSION CHECK & CROSS-PLATFORM UPDATER ====================
-  const APP_VERSION = "1.3.3";
+  const APP_VERSION = "1.3.4";
   const UPDATE_REPO = "kxsswd/study-reader";
   const PWA_VERSION_URL = "https://kxsswd.github.io/study-reader/version.json";
   let _latestUpdateInfo = null;
