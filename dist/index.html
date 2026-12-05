@@ -3421,7 +3421,7 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
             </div>
             <button class="shelf-mini-btn" data-new-ms="${row.category}" type="button">+ 放入小书架</button>
           </div>
-          <div class="books-track ${(!rowMiniShelves.length && !rowBooks.length) ? "empty-track" : ""}">
+          <div class="books-track ${(!shelvesInCat.length && !looseBooks.length) ? "empty-track" : ""}">
             ${shelvesInCat.map(ms => {
               const msBooks = ms.bookIds.map(id => getBook(id)).filter(Boolean);
               return `
