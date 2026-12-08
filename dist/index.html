@@ -1044,7 +1044,8 @@ body.in-reader-view .app-frame,
   grid-template-columns: auto minmax(0, 1fr) auto !important;
   align-items: center !important;
   gap: 10px !important;
-  min-height: 58px !important;
+  height: auto !important;
+  min-height: 54px !important;
   padding: calc(max(env(safe-area-inset-top, 0px), var(--safe-top), 10px) + 8px) 16px 12px !important;
   border-radius: 0 0 16px 16px;
   overflow: visible !important;
@@ -1312,16 +1313,15 @@ body.theme-dark .tab-fmt { background: rgba(61,166,158,0.22); color: #7CD5CE; }
 .tab-add-btn:hover { color: var(--reader-ink); border-color: var(--reader-ink); }
 
 .reader-toolbar {
-  height: 46px;
+  height: auto;
   background: var(--reader-page);
   border-bottom: 1px solid var(--reader-border);
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: space-between;
-  padding: 0 16px;
+  padding: 10px 16px;
   gap: 10px;
   flex-shrink: 0;
-  overflow-x: auto;
 }
 .toolbar-group { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 .tool-btn {
@@ -1660,7 +1660,8 @@ body.theme-dark .tab-fmt { background: rgba(61,166,158,0.22); color: #7CD5CE; }
 .desk-mini-manga {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
+  background: #FBF6EA;
   display: block;
 }
 .desk-open-hint {
@@ -1794,40 +1795,75 @@ mark.hl-coral { background: rgba(245, 118, 118, 0.34); color: inherit; border-ra
 
 .manga-spread {
   width: 100%;
-  max-width: 980px;
-  background: var(--reader-page);
-  border: 1px solid var(--reader-border);
-  border-radius: 10px;
-  padding: 18px 22px;
-  box-shadow: 0 16px 40px rgba(0,0,0,0.1);
+  max-width: 1120px;
+  min-height: calc(100dvh - max(var(--safe-top), 12px) - max(var(--safe-bottom), 10px) - 52px);
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 0;
+  box-shadow: none;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
   cursor: pointer;
 }
 .manga-pages {
+  width: 100%;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
+  gap: 10px;
   align-items: center;
   justify-items: center;
 }
-.manga-pages.single { grid-template-columns: 1fr; }
+.manga-pages.single {
+  grid-template-columns: 1fr;
+}
 .manga-pages.rtl { direction: rtl; }
 .manga-page-frame {
   width: 100%;
-  max-width: 440px;
+  max-width: 100%;
   position: relative;
-  border: 1px solid var(--reader-border);
-  background: #FAF6EE;
+  border: none;
+  background: transparent;
   overflow: hidden;
   border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 .manga-page-frame img {
   display: block;
-  width: 100%;
+  width: auto;
+  max-width: 100%;
+  max-height: calc(100dvh - max(var(--safe-top), 12px) - max(var(--safe-bottom), 10px) - 58px);
   height: auto;
+  object-fit: contain;
   filter: var(--manga-filter);
+}
+.manga-pages.webtoon {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.manga-pages.webtoon .manga-page-frame {
+  max-width: 820px;
+}
+.manga-pages.webtoon .manga-page-frame img {
+  width: 100%;
+  max-height: none;
+  height: auto;
+}
+.link-btn.toc-active {
+  background: rgba(15, 110, 101, 0.14);
+  color: var(--teal) !important;
+  font-weight: 700 !important;
+  padding: 5px 8px;
+  border-radius: 7px;
+  width: 100%;
+  text-align: left;
 }
 .manga-page-num {
   position: absolute;
@@ -2262,7 +2298,7 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
       <button class="chrome-btn hide-sm desktop-preview-btn" data-viewport="mobile" type="button">手机</button>
       <button class="chrome-btn" id="open-sync-btn" type="button">☁️ 同步</button>
       <button class="chrome-btn" id="open-vault-btn" type="button">🔐<span id="vault-count">0</span></button>
-      <button class="chrome-btn" id="open-update-btn" type="button" title="检查版本与软件内更新">v1.3.4<span class="update-dot" id="update-dot"></span></button>
+      <button class="chrome-btn" id="open-update-btn" type="button" title="检查版本与软件内更新">v1.3.5<span class="update-dot" id="update-dot"></span></button>
       <button class="chrome-btn accent" id="open-import-modal-btn" type="button">+ 导入</button>
     </div>
   </header>
@@ -2453,7 +2489,7 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
     </div>
     <div style="display:flex; justify-content:space-between; font-size:13px; color:#2D363B; padding:8px 0; border-bottom:1px solid #E5E9EC;">
       <span>当前已安装版本</span>
-      <strong id="update-current-ver" style="font-family:var(--font-mono);">v1.3.4</strong>
+      <strong id="update-current-ver" style="font-family:var(--font-mono);">v1.3.5</strong>
     </div>
     <div style="display:flex; justify-content:space-between; font-size:13px; color:#2D363B; padding:8px 0; border-bottom:1px solid #E5E9EC;">
       <span>云端最新版本</span>
@@ -3776,8 +3812,10 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
       const mPages = vol.mangaPages || [];
       const p1 = mPages[Math.min(pageIdx, Math.max(0, mPages.length - 1))];
       const p2 = mPages[Math.min(pageIdx + 1, Math.max(0, mPages.length - 1))];
-      leftEl.innerHTML = p1 ? `<img class="desk-mini-manga" src="${p1.url || p1}" alt="上次阅读页">` : `<div class="desk-mini-page"><p class="no-indent">漫画暂无预览页</p></div>`;
-      rightEl.innerHTML = (p2 && p2 !== p1) ? `<img class="desk-mini-manga" src="${p2.url || p2}" alt="下一页">` : `<div class="desk-mini-page" style="display:flex;align-items:center;justify-content:center;color:#9A8870;"><p class="no-indent">本卷末页</p></div>`;
+      const src1 = typeof p1 === "string" ? p1 : (p1 && (p1.img || p1.url)) || "";
+      const src2 = typeof p2 === "string" ? p2 : (p2 && (p2.img || p2.url)) || "";
+      leftEl.innerHTML = src1 ? `<img class="desk-mini-manga" src="${src1}" alt="上次阅读页">` : `<div class="desk-mini-page"><p class="no-indent">漫画暂无预览页</p></div>`;
+      rightEl.innerHTML = (src2 && p2 !== p1) ? `<img class="desk-mini-manga" src="${src2}" alt="下一页">` : `<div class="desk-mini-page" style="display:flex;align-items:center;justify-content:center;color:#9A8870;"><p class="no-indent">本卷末页</p></div>`;
       if (progBadge) progBadge.textContent = `上次读至 第 ${pageIdx + 1}/${Math.max(1, mPages.length)} 页`;
       return;
     }
@@ -5549,7 +5587,7 @@ input[type="range"] { width: 100%; accent-color: var(--teal); }
 
       readerCanvasWrap.innerHTML = `
         <div class="manga-spread" id="manga-spread">
-<div class="manga-pages ${state.mangaViewMode === "webtoon" ? "webtoon" : (effectiveDual ? "" : "single")} ${state.mangaRtl && state.mangaViewMode !== "webtoon" ? "rtl" : ""}">
+<div class="manga-pages ${state.mangaViewMode === "webtoon" ? "webtoon" : ((effectiveDual && slice.length > 1) ? "" : "single")} ${state.mangaRtl && state.mangaViewMode !== "webtoon" ? "rtl" : ""}">
             ${slice.map((p, i) => `
               <div class="manga-page-frame">
                 <img src="${p.img}" alt="${escapeHtml(p.caption)}">
@@ -5662,6 +5700,7 @@ ${renderCol(p1, tab.pageIdx)}
     const sel = window.getSelection();
     if (sel && sel.toString().trim().length > 0) return;
 
+    if (_justDismissedOverlay) return;
     // If typo popover or dict card is open, close it first on blank tap
     if (typoPopover.classList.contains("open") || dictCard.classList.contains("open")) {
       typoPopover.classList.remove("open");
@@ -5683,20 +5722,49 @@ ${renderCol(p1, tab.pageIdx)}
     }
   });
 
-  // Click backdrop (blank area) to dismiss ANY modal!
+  // v1.3.5: Click/tap outside ANY modal, drawer, popover, or menu cleanly dismisses it!
+  let _justDismissedOverlay = false;
   document.querySelectorAll(".modal-backdrop").forEach(backdrop => {
+    let downOnBackdrop = false;
+    backdrop.addEventListener("pointerdown", (e) => {
+      downOnBackdrop = (e.target === backdrop);
+    });
     backdrop.addEventListener("click", (e) => {
-      if (e.target === backdrop) backdrop.classList.remove("open");
+      if (e.target === backdrop || downOnBackdrop) {
+        backdrop.classList.remove("open");
+        downOnBackdrop = false;
+      }
     });
   });
 
-  // Click blank area outside typoPopover / dictCard / selPopover to dismiss them
   document.addEventListener("pointerdown", (e) => {
+    let dismissed = false;
     if (typoPopover.classList.contains("open") && !e.target.closest("#typo-popover, #typo-toggle-btn")) {
       typoPopover.classList.remove("open");
+      dismissed = true;
     }
     if (dictCard.classList.contains("open") && !e.target.closest("#dict-card, #sel-popover")) {
       dictCard.classList.remove("open");
+      dismissed = true;
+    }
+    if (selPopover.classList.contains("open") && !e.target.closest("#sel-popover")) {
+      selPopover.classList.remove("open");
+      dismissed = true;
+    }
+    if (state.drawerOpen && !e.target.closest("#side-drawer, #drawer-toggle-btn")) {
+      state.drawerOpen = false;
+      sideDrawer.classList.remove("open");
+      drawerToggleBtn.classList.remove("active");
+      dismissed = true;
+    }
+    const ctxEl = document.getElementById("spine-ctx-menu");
+    if (ctxEl && ctxEl.classList.contains("open") && !e.target.closest("#spine-ctx-menu")) {
+      ctxEl.classList.remove("open");
+      dismissed = true;
+    }
+    if (dismissed) {
+      _justDismissedOverlay = true;
+      setTimeout(() => { _justDismissedOverlay = false; }, 220);
     }
   });
 
@@ -5714,22 +5782,36 @@ ${renderCol(p1, tab.pageIdx)}
             <div style="font-weight:700; margin-bottom:6px;">${escapeHtml(v.volTitle)}</div>
             ${((v.isLazyEpub && v.spine) || (v.isLazyTxt && v.txtChapters)) ? (() => {
               const list = v.isLazyEpub ? v.spine : v.txtChapters;
-              const cur = vIdx === tab.volIdx ? (tab.chapterIdx || 0) : 0;
-              const start = Math.max(0, cur - 30);
-              const end = Math.min(list.length, start + 120);
+              const isCurVol = vIdx === tab.volIdx;
+              const cur = isCurVol ? (tab.chapterIdx || 0) : -1;
+              const start = isCurVol ? Math.max(0, cur - 40) : 0;
+              const end = Math.min(list.length, start + 140);
               const slice = list.slice(start, end);
-              return `<div style="font-size:11.5px;color:var(--reader-mute);margin-bottom:6px;">共 ${list.length} 章（显示第 ${start + 1}–${end} 章，底部进度条可跨章快进）</div>` +
-                slice.map((ch, off) => `
-                  <div style="margin:4px 0;">
-                    <button class="link-btn" style="font-weight:${start + off === cur ? "700" : "500"};" data-jump-v="${vIdx}" data-jump-ch="${start + off}" type="button">${start + off === cur ? "▶ " : "• "}${escapeHtml(ch.title)}</button>
-                  </div>
-                `).join("");
-            })() : (v.pages && v.pages.length ? v.pages.map((p, pIdx) => ({ p, pIdx })).filter(x => x.p.showChapterTitle !== false && !(x.p.chapter || "").endsWith("· 续")).map(({ p, pIdx }) => `
-              <div style="margin:4px 0;">
-                <button class="link-btn" data-jump-v="${vIdx}" data-jump-p="${pIdx}" type="button">• ${escapeHtml(p.chapter)}</button>
-              </div>
-            `).join("") : `
-              <button class="link-btn" data-jump-v="${vIdx}" data-jump-p="0" type="button">进入本卷漫画（${(v.mangaPages || []).length} 页）</button>
+              return `<div style="font-size:11.5px;color:var(--reader-mute);margin-bottom:6px;">共 ${list.length} 章（当前定位第 ${start + 1}–${end} 章）</div>` +
+                slice.map((ch, off) => {
+                  const isAct = isCurVol && (start + off === cur);
+                  return `
+                  <div style="margin:3px 0;">
+                    <button class="link-btn ${isAct ? "toc-active" : ""}" ${isAct ? 'data-toc-active="1"' : ""} data-jump-v="${vIdx}" data-jump-ch="${start + off}" type="button">${isAct ? "▶ " : "• "}${escapeHtml(ch.title)}</button>
+                  </div>`;
+                }).join("");
+            })() : (v.pages && v.pages.length ? (() => {
+              const chStarts = v.pages.map((p, pIdx) => ({ p, pIdx })).filter(x => x.p.showChapterTitle !== false && !(x.p.chapter || "").endsWith("· 续"));
+              let activeStartIdx = -1;
+              if (vIdx === tab.volIdx) {
+                for (let k = 0; k < chStarts.length; k++) {
+                  if (chStarts[k].pIdx <= (tab.pageIdx || 0)) activeStartIdx = k;
+                }
+              }
+              return chStarts.map(({ p, pIdx }, k) => {
+                const isAct = (k === activeStartIdx);
+                return `
+                  <div style="margin:3px 0;">
+                    <button class="link-btn ${isAct ? "toc-active" : ""}" ${isAct ? 'data-toc-active="1"' : ""} data-jump-v="${vIdx}" data-jump-p="${pIdx}" type="button">${isAct ? "▶ " : "• "}${escapeHtml(p.chapter)}</button>
+                  </div>`;
+              }).join("");
+            })() : `
+              <button class="link-btn ${vIdx === tab.volIdx ? "toc-active" : ""}" ${vIdx === tab.volIdx ? 'data-toc-active="1"' : ""} data-jump-v="${vIdx}" data-jump-p="0" type="button">${vIdx === tab.volIdx ? "▶ " : "• "}进入本卷漫画（${(v.mangaPages || []).length} 页）</button>
             `)}
           </div>
         `).join("")}
@@ -5743,8 +5825,20 @@ ${renderCol(p1, tab.pageIdx)}
           } else {
             tab.pageIdx = Number(btn.getAttribute("data-jump-p")) || 0;
           }
+          if (window.innerWidth < 900) {
+            state.drawerOpen = false;
+            sideDrawer.classList.remove("open");
+            drawerToggleBtn.classList.remove("active");
+          }
           renderReader();
         });
+      });
+      // Auto-scroll TOC smoothly to the active chapter!
+      requestAnimationFrame(() => {
+        const activeBtn = drawerContent.querySelector('[data-toc-active="1"]');
+        if (activeBtn && typeof activeBtn.scrollIntoView === "function") {
+          activeBtn.scrollIntoView({ block: "center", behavior: "auto" });
+        }
       });
     } else if (state.drawerTab === "bookmarks") {
       const list = state.bookmarks.filter(bm => bm.bookId === book.id);
@@ -6809,7 +6903,7 @@ ${renderCol(p1, tab.pageIdx)}
   }
 
   // ==================== v1.3.2 IN-APP VERSION CHECK & CROSS-PLATFORM UPDATER ====================
-  const APP_VERSION = "1.3.4";
+  const APP_VERSION = "1.3.5";
   const UPDATE_REPO = "kxsswd/study-reader";
   const PWA_VERSION_URL = "https://kxsswd.github.io/study-reader/version.json";
   let _latestUpdateInfo = null;
