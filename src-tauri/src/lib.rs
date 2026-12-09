@@ -4,7 +4,7 @@ use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::io::{Read, Write};
 use std::net::TcpListener;
-use tauri::Emitter;
+use tauri::{Emitter, Manager};
 use tauri_plugin_dialog::DialogExt;
 use tauri_plugin_opener::OpenerExt;
 
@@ -445,6 +445,100 @@ async fn download_and_run_windows_installer(
     Ok(dest.to_string_lossy().into_owned())
 }
 
+
+#[tauri::command]
+async fn download_android_apk_in_app(
+    app: tauri::AppHandle,
+    url: String,
+    version: String,
+) -> Result<String, String> {
+    let client = reqwest::Client::builder()
+        .user_agent(format!("StudyReader/{}", env!("CARGO_PKG_VERSION")))
+        .build()
+        .map_err(|e| e.to_string())?;
+    let mut resp = client
+        .get(&url)
+        .send()
+        .await
+        .map_err(|e| format!("下载 APK 失败: {e}"))?;
+    if !resp.status().is_success() {
+        return Err(format!("下载返回异常状态码: {}", resp.status()));
+    }
+    let total = resp.content_length().unwrap_or(0);
+    let safe_ver: String = version
+        .chars()
+        .filter(|c| c.is_ascii_alphanumeric() || *c == '.' || *c == '-')
+        .collect();
+    let filename = format!("StudyReader-v{safe_ver}.apk");
+
+    let mut candidates: Vec<std::path::PathBuf> = Vec::new();
+    #[cfg(target_os = "android")]
+    {
+        candidates.push(std::path::PathBuf::from("/storage/emulated/0/Download").join(&filename));
+    }
+    if let Ok(dl) = app.path().download_dir() {
+        candidates.push(dl.join(&filename));
+    }
+    if let Ok(cache) = app.path().app_cache_dir() {
+        candidates.push(cache.join(&filename));
+    }
+    candidates.push(std::env::temp_dir().join(&filename));
+
+    let mut dest_and_file: Option<(std::path::PathBuf, std::fs::File)> = None;
+    let mut last_err = String::new();
+    for cand in candidates {
+        if let Some(parent) = cand.parent() {
+            let _ = std::fs::create_dir_all(parent);
+        }
+        match std::fs::File::create(&cand) {
+            Ok(f) => {
+                dest_and_file = Some((cand, f));
+                break;
+            }
+            Err(e) => {
+                last_err = e.to_string();
+            }
+        }
+    }
+    let (dest, mut file) = dest_and_file
+        .ok_or_else(|| format!("无法创建本地 APK 文件: {last_err}"))?;
+
+    let mut downloaded: u64 = 0;
+    let mut last_pct: u8 = 0;
+    while let Some(chunk) = resp.chunk().await.map_err(|e| format!("读取 APK 数据流失败: {e}"))? {
+        file.write_all(&chunk).map_err(|e| format!("写入 APK 失败: {e}"))?;
+        downloaded += chunk.len() as u64;
+        let pct = if total > 0 {
+            ((downloaded.saturating_mul(100)) / total).min(100) as u8
+        } else {
+            0
+        };
+        if pct != last_pct {
+            last_pct = pct;
+            let _ = app.emit(
+                "update-download-progress",
+                DownloadProgressPayload {
+                    downloaded,
+                    total,
+                    percent: pct,
+                },
+            );
+        }
+    }
+    file.flush().map_err(|e| e.to_string())?;
+    drop(file);
+    let _ = app.emit(
+        "update-download-progress",
+        DownloadProgressPayload {
+            downloaded,
+            total: total.max(downloaded),
+            percent: 100,
+        },
+    );
+
+    Ok(dest.to_string_lossy().into_owned())
+}
+
 #[tauri::command]
 fn open_external_url(app: tauri::AppHandle, url: String) -> Result<(), String> {
     app.opener()
@@ -467,6 +561,7 @@ pub fn run() {
             save_snapshot_native,
             check_app_update,
             download_and_run_windows_installer,
+            download_android_apk_in_app,
             open_external_url
         ])
         .run(tauri::generate_context!())
