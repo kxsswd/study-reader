@@ -436,9 +436,14 @@ async fn download_and_run_windows_installer(
 
     #[cfg(target_os = "windows")]
     {
-        std::process::Command::new(&dest)
-            .spawn()
-            .map_err(|e| format!("无法启动安装程序: {e}"))?;
+        let launched = std::process::Command::new(&dest).spawn().is_ok()
+            || std::process::Command::new("cmd")
+                .args(["/C", "start", "", &dest.to_string_lossy()])
+                .spawn()
+                .is_ok();
+        if !launched {
+            return Err(format!("无法启动安装程序，请手动运行: {}", dest.to_string_lossy()));
+        }
         app.exit(0);
     }
 
@@ -472,15 +477,20 @@ async fn download_android_apk_in_app(
     let filename = format!("StudyReader-v{safe_ver}.apk");
 
     let mut candidates: Vec<std::path::PathBuf> = Vec::new();
-    #[cfg(target_os = "android")]
-    {
-        candidates.push(std::path::PathBuf::from("/storage/emulated/0/Download").join(&filename));
+    // Prioritize app_cache_dir() first so Android FileProvider (<cache-path>) can share & install directly without storage permissions
+    if let Ok(cache) = app.path().app_cache_dir() {
+        candidates.push(cache.join("updates").join(&filename));
+        candidates.push(cache.join(&filename));
+    }
+    if let Ok(data) = app.path().app_data_dir() {
+        candidates.push(data.join("updates").join(&filename));
     }
     if let Ok(dl) = app.path().download_dir() {
         candidates.push(dl.join(&filename));
     }
-    if let Ok(cache) = app.path().app_cache_dir() {
-        candidates.push(cache.join(&filename));
+    #[cfg(target_os = "android")]
+    {
+        candidates.push(std::path::PathBuf::from("/storage/emulated/0/Download").join(&filename));
     }
     candidates.push(std::env::temp_dir().join(&filename));
 
