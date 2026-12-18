@@ -549,6 +549,39 @@ async fn download_android_apk_in_app(
     Ok(dest.to_string_lossy().into_owned())
 }
 
+
+#[derive(Serialize)]
+struct CustomSyncHttpResponse {
+    status: u16,
+    body: String,
+}
+
+#[tauri::command]
+async fn custom_sync_request(
+    method: String,
+    url: String,
+    token: String,
+    body: String,
+) -> Result<CustomSyncHttpResponse, String> {
+    let client = reqwest::Client::builder()
+        .user_agent(format!("StudyReader/{}", env!("CARGO_PKG_VERSION")))
+        .build()
+        .map_err(|e| e.to_string())?;
+    let m = reqwest::Method::from_bytes(method.trim().to_uppercase().as_bytes())
+        .map_err(|e| format!("无效请求方法: {e}"))?;
+    let mut req = client.request(m, url.trim());
+    if !token.trim().is_empty() {
+        req = req.bearer_auth(token.trim());
+    }
+    if !body.is_empty() {
+        req = req.header("Content-Type", "application/json").body(body);
+    }
+    let resp = req.send().await.map_err(|e| format!("连接自建同步服务器失败: {e}"))?;
+    let status = resp.status().as_u16();
+    let text = resp.text().await.unwrap_or_default();
+    Ok(CustomSyncHttpResponse { status, body: text })
+}
+
 #[tauri::command]
 fn open_external_url(app: tauri::AppHandle, url: String) -> Result<(), String> {
     app.opener()
@@ -572,6 +605,7 @@ pub fn run() {
             check_app_update,
             download_and_run_windows_installer,
             download_android_apk_in_app,
+            custom_sync_request,
             open_external_url
         ])
         .run(tauri::generate_context!())

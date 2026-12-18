@@ -2677,7 +2677,7 @@ body.theme-green { --reader-mute: #4E6455; }
       <button class="chrome-btn hide-sm desktop-preview-btn" data-viewport="mobile" type="button">手机</button>
       <button class="chrome-btn" id="open-sync-btn" type="button">☁️ 同步</button>
       <button class="chrome-btn" id="open-vault-btn" type="button">🔐<span id="vault-count">0</span></button>
-      <button class="chrome-btn" id="open-update-btn" type="button" title="检查版本与软件内更新">v1.3.8<span class="update-dot" id="update-dot"></span></button>
+      <button class="chrome-btn" id="open-update-btn" type="button" title="检查版本与软件内更新">v1.3.9<span class="update-dot" id="update-dot"></span></button>
       <button class="chrome-btn accent" id="open-import-modal-btn" type="button">+ 导入</button>
     </div>
   </header>
@@ -2868,7 +2868,7 @@ body.theme-green { --reader-mute: #4E6455; }
     </div>
     <div style="display:flex; justify-content:space-between; font-size:13px; color:#2D363B; padding:8px 0; border-bottom:1px solid #E5E9EC;">
       <span>当前已安装版本</span>
-      <strong id="update-current-ver" style="font-family:var(--font-mono);">v1.3.8</strong>
+      <strong id="update-current-ver" style="font-family:var(--font-mono);">v1.3.9</strong>
     </div>
     <div style="display:flex; justify-content:space-between; font-size:13px; color:#2D363B; padding:8px 0; border-bottom:1px solid #E5E9EC;">
       <span>云端最新版本</span>
@@ -3011,18 +3011,34 @@ body.theme-green { --reader-mute: #4E6455; }
   </div>
 </div>
 
-<!-- Google Drive Multi-Device Sync Modal (v1.1 Live OAuth + Auto Sync) -->
+<!-- Multi-Device Cloud Sync Modal (v1.3.9 Aliyun Self-Hosted + Google Drive) -->
 <div class="modal-backdrop" id="sync-modal">
-  <div class="modal-box">
+  <div class="modal-box" style="max-width:480px;">
     <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
-      <h3 style="margin:0;">Google 云端硬盘直连同步 v1.1</h3>
+      <h3 style="margin:0;">多端云同步</h3>
       <span class="sync-pill" id="sync-status-pill">未连接</span>
     </div>
-    <p style="margin:0 0 10px; font-size:12.5px; color:var(--ink-soft);">
-      通过个人 Google OAuth 2.0 (PKCE) 直连云端硬盘，仅读写 <code>/StudyReader_Sync/StudyReader_Sync_Snapshot.json</code>，不访问其他云盘文件。
-    </p>
 
-    <div style="background:#FAF6EE; border:1px solid var(--border); border-radius:10px; padding:10px 12px; margin-bottom:10px;">
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:10px;">
+      <button class="btn-primary" id="sync-tab-aliyun" type="button" style="font-size:12.5px; padding:7px 10px;">阿里云 / 自建服务器</button>
+      <button class="btn-secondary" id="sync-tab-gdrive" type="button" style="font-size:12.5px; padding:7px 10px;">Google Drive</button>
+    </div>
+
+    <div id="sync-panel-aliyun" style="background:#FAF6EE; border:1px solid var(--border); border-radius:10px; padding:10px 12px; margin-bottom:10px;">
+      <div style="font-size:12px; color:var(--ink-soft); margin-bottom:8px;">
+        直连你的阿里云 Docker 同步容器（三端免翻墙，支持阅读进度、书签、标注、小书架与密码本智能合并）。
+      </div>
+      <div style="display:flex; flex-direction:column; gap:7px;">
+        <input class="modal-input" type="text" id="custom-sync-url" placeholder="服务器地址，如 http://你的阿里云IP:18790" style="font-size:12.5px; padding:7px 9px;">
+        <div style="display:flex; gap:7px;">
+          <input class="modal-input" type="password" id="custom-sync-token" placeholder="同步密钥（SYNC_TOKEN）" style="flex:1; font-size:12.5px; padding:7px 9px;">
+          <button class="btn-secondary" id="custom-sync-test-btn" type="button" style="white-space:nowrap;">测试连接</button>
+        </div>
+      </div>
+      <div style="font-size:11.5px; color:var(--ink-soft); margin-top:7px;" id="aliyun-sync-meta">填入阿里云同步地址与密钥后点击「测试连接」或「立即双向同步」</div>
+    </div>
+
+    <div id="sync-panel-gdrive" style="display:none; background:#FAF6EE; border:1px solid var(--border); border-radius:10px; padding:10px 12px; margin-bottom:10px;">
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
         <div>
           <div style="font-size:13px; font-weight:700;" id="sync-account-name">Google Drive 账号未登录</div>
@@ -3034,11 +3050,12 @@ body.theme-green { --reader-mute: #4E6455; }
         <input class="modal-input" type="text" id="gdrive-client-id" placeholder="Google OAuth Client ID" style="font-size:12px; padding:6px 8px;">
         <input class="modal-input" type="password" id="gdrive-client-secret" placeholder="Client Secret（桌面端必填）" style="font-size:12px; padding:6px 8px;">
       </div>
-      <label style="display:flex; align-items:center; gap:6px; margin-top:8px; font-size:12px; color:var(--ink); cursor:pointer;">
-        <input type="checkbox" id="sync-auto-chk" checked>
-        <span>开启自动同步（启动时自动拉取，修改标注/小书架/密码后自动上传）</span>
-      </label>
     </div>
+
+    <label style="display:flex; align-items:center; gap:6px; margin-bottom:10px; font-size:12px; color:var(--ink); cursor:pointer;">
+      <input type="checkbox" id="sync-auto-chk" checked>
+      <span>开启自动同步（启动时自动拉取并合并）</span>
+    </label>
 
     <div style="font-size:12.5px; font-weight:700; color:var(--ink);">同步内容勾选</div>
     <div class="sync-opt-grid">
@@ -3398,6 +3415,10 @@ body.theme-green { --reader-mute: #4E6455; }
     viewingMiniShelfId: null,
     passwordVault: [], // { id, seriesKey, bookTitle, password, remark, updatedAt }
     pendingUnlock: null, // { bookId, volIdx }
+    syncProvider: "aliyun",
+    customSyncUrl: "",
+    customSyncToken: "",
+    customSyncRev: 0,
     syncConnected: false,
     syncLastAt: "",
     syncAuto: true,
@@ -3435,6 +3456,10 @@ body.theme-green { --reader-mute: #4E6455; }
         if (Array.isArray(parsed.vocab)) state.vocab = parsed.vocab;
         if (Array.isArray(parsed.miniShelves)) state.miniShelves = parsed.miniShelves;
         if (Array.isArray(parsed.passwordVault)) state.passwordVault = parsed.passwordVault;
+        if (typeof parsed.syncProvider === "string") state.syncProvider = parsed.syncProvider;
+        if (typeof parsed.customSyncUrl === "string") state.customSyncUrl = parsed.customSyncUrl;
+        if (typeof parsed.customSyncToken === "string") state.customSyncToken = parsed.customSyncToken;
+        if (typeof parsed.customSyncRev === "number") state.customSyncRev = parsed.customSyncRev;
         if (typeof parsed.syncConnected === "boolean") state.syncConnected = parsed.syncConnected;
         if (typeof parsed.syncLastAt === "string") state.syncLastAt = parsed.syncLastAt;
         if (typeof parsed.syncAuto === "boolean") state.syncAuto = parsed.syncAuto;
@@ -3463,6 +3488,10 @@ body.theme-green { --reader-mute: #4E6455; }
           vocab: state.vocab,
           miniShelves: state.miniShelves,
           passwordVault: state.passwordVault,
+          syncProvider: state.syncProvider,
+          customSyncUrl: state.customSyncUrl,
+          customSyncToken: state.customSyncToken,
+          customSyncRev: state.customSyncRev,
           syncConnected: state.syncConnected,
           syncLastAt: state.syncLastAt,
           syncAuto: state.syncAuto,
@@ -6955,14 +6984,25 @@ ${renderCol(p1, tab.pageIdx)}
 
   function buildSyncPayload() {
     return {
-      schema: "studyreader-gdrive-sync-v1.1",
+      schema: "studyreader-sync-v1.3.9",
       updatedAt: Date.now(),
       exportedAt: new Date().toISOString(),
+      deskBookId: state.deskBookId,
+      deletedBookIds: state.deletedBookIds,
+      readingPositions: state.readingPositions,
+      bookmarks: state.bookmarks,
       miniShelves: state.miniShelves,
       annotations: state.annotations,
       vocab: state.vocab,
       passwordVault: state.passwordVault,
-      readerPrefs: { theme: state.theme, font: state.font, fontSize: state.fontSize, lineHeight: state.lineHeight, dualPage: state.dualPage }
+      readerPrefs: {
+        theme: state.theme,
+        font: state.font,
+        fontSize: state.fontSize,
+        lineHeight: state.lineHeight,
+        dualPage: state.dualPage,
+        mangaViewMode: state.mangaViewMode
+      }
     };
   }
 
@@ -6973,11 +7013,26 @@ ${renderCol(p1, tab.pageIdx)}
     return Array.from(map.values());
   }
 
+  function mergeReadingPositions(localPos, remotePos) {
+    const merged = Object.assign({}, localPos || {});
+    for (const [bookId, rPos] of Object.entries(remotePos || {})) {
+      if (!rPos || typeof rPos !== "object") continue;
+      const lPos = merged[bookId];
+      if (!lPos || (Number(rPos.lastReadAt || 0) > Number(lPos.lastReadAt || 0))) {
+        merged[bookId] = rPos;
+      }
+    }
+    return merged;
+  }
+
   function applyRemoteSnapshot(remote, policy) {
     if (!remote || typeof remote !== "object") return;
     if (policy === "local") return;
     if (policy === "latest") {
       if ((remote.updatedAt || 0) > (state.updatedAt || 0)) {
+        if (remote.readingPositions && typeof remote.readingPositions === "object") state.readingPositions = remote.readingPositions;
+        if (Array.isArray(remote.bookmarks)) state.bookmarks = remote.bookmarks;
+        if (Array.isArray(remote.deletedBookIds)) state.deletedBookIds = remote.deletedBookIds;
         if (Array.isArray(remote.miniShelves)) state.miniShelves = remote.miniShelves;
         if (Array.isArray(remote.annotations)) state.annotations = remote.annotations;
         if (Array.isArray(remote.vocab)) state.vocab = remote.vocab;
@@ -6985,25 +7040,148 @@ ${renderCol(p1, tab.pageIdx)}
       }
       return;
     }
-    // Default smart merge
+    state.readingPositions = mergeReadingPositions(state.readingPositions, remote.readingPositions);
+    state.bookmarks = mergeArrayByKey(state.bookmarks, remote.bookmarks, x => x.id || `${x.bookId}:${x.volIdx}:${x.chapterIdx||0}:${x.pageIdx}`);
+    state.deletedBookIds = Array.from(new Set([...(state.deletedBookIds || []), ...(remote.deletedBookIds || [])]));
     state.miniShelves = mergeArrayByKey(state.miniShelves, remote.miniShelves, x => x.id || x.name);
     state.annotations = mergeArrayByKey(state.annotations, remote.annotations, x => x.id || (x.bookId + ":" + x.text));
     state.vocab = mergeArrayByKey(state.vocab, remote.vocab, x => x.word);
     state.passwordVault = mergeArrayByKey(state.passwordVault, remote.passwordVault, x => x.seriesKey || x.bookTitle);
   }
 
+  const syncTabAliyun = document.getElementById("sync-tab-aliyun");
+  const syncTabGdrive = document.getElementById("sync-tab-gdrive");
+  const syncPanelAliyun = document.getElementById("sync-panel-aliyun");
+  const syncPanelGdrive = document.getElementById("sync-panel-gdrive");
+  const customSyncUrlInput = document.getElementById("custom-sync-url");
+  const customSyncTokenInput = document.getElementById("custom-sync-token");
+  const customSyncTestBtn = document.getElementById("custom-sync-test-btn");
+  const aliyunSyncMeta = document.getElementById("aliyun-sync-meta");
+
   function renderSyncModal() {
     const hasTauri = Boolean(getTauriInvoke());
+    const isAliyun = (state.syncProvider || "aliyun") === "aliyun";
+    syncTabAliyun.className = isAliyun ? "btn-primary" : "btn-secondary";
+    syncTabGdrive.className = isAliyun ? "btn-secondary" : "btn-primary";
+    syncPanelAliyun.style.display = isAliyun ? "block" : "none";
+    syncPanelGdrive.style.display = isAliyun ? "none" : "block";
+
+    if (!state.customSyncUrl && /^https?:\/\//i.test(location.origin) && !/github\.io|localhost|tauri\.localhost/i.test(location.origin)) {
+      state.customSyncUrl = location.origin;
+    }
+    customSyncUrlInput.value = state.customSyncUrl || "";
+    customSyncTokenInput.value = state.customSyncToken || "";
     gdriveClientIdInput.value = state.gdriveClientId || "";
     gdriveClientSecretInput.value = state.gdriveClientSecret || "";
     syncAutoChk.checked = state.syncAuto;
-    syncStatusPill.textContent = state.syncConnected ? (hasTauri ? "已直连 · Drive" : "已配置") : "未连接";
-    syncAccountName.textContent = state.syncConnected ? "Google Drive · /StudyReader_Sync/" : (hasTauri ? "Google Drive 账号未登录" : "浏览器预览模式（请使用安装包直连）");
-    syncLastTime.textContent = state.syncLastAt
-      ? `上次同步：${state.syncLastAt} · 标注 ${state.annotations.length} · 小书架 ${state.miniShelves.length} · 密码 ${state.passwordVault.length}`
-      : "填入个人 OAuth Client ID 与 Secret 后点击右侧按钮授权";
-    syncConnectBtn.textContent = state.syncConnected ? "退出登录" : "授权登录 Drive";
+
+    if (isAliyun) {
+      const configured = Boolean(state.customSyncUrl && state.customSyncToken);
+      syncStatusPill.textContent = configured ? `已配置 · 自建(r${state.customSyncRev || 0})` : "未连接";
+      aliyunSyncMeta.textContent = state.syncLastAt
+        ? `上次同步：${state.syncLastAt} · 进度 ${Object.keys(state.readingPositions || {}).length} 本 · 书签 ${state.bookmarks.length} · 标注 ${state.annotations.length}`
+        : "填入阿里云同步地址（如 http://公网IP:18790）与密钥即可跨端同步";
+    } else {
+      syncStatusPill.textContent = state.syncConnected ? (hasTauri ? "已直连 · Drive" : "已配置") : "未连接";
+      syncAccountName.textContent = state.syncConnected ? "Google Drive · /StudyReader_Sync/" : (hasTauri ? "Google Drive 账号未登录" : "浏览器预览模式（请使用安装包直连）");
+      syncLastTime.textContent = state.syncLastAt
+        ? `上次同步：${state.syncLastAt} · 标注 ${state.annotations.length} · 小书架 ${state.miniShelves.length} · 密码 ${state.passwordVault.length}`
+        : "填入个人 OAuth Client ID 与 Secret 后点击右侧按钮授权";
+      syncConnectBtn.textContent = state.syncConnected ? "退出登录" : "授权登录 Drive";
+    }
   }
+
+  syncTabAliyun.addEventListener("click", () => { state.syncProvider = "aliyun"; savePersisted(); renderSyncModal(); });
+  syncTabGdrive.addEventListener("click", () => { state.syncProvider = "gdrive"; savePersisted(); renderSyncModal(); });
+
+  async function customSyncHttp(method, fullUrl, token, bodyObj) {
+    const invoke = getTauriInvoke();
+    const bodyStr = bodyObj !== undefined ? JSON.stringify(bodyObj) : "";
+    if (invoke) {
+      return await invoke("custom_sync_request", { method, url: fullUrl, token: token || "", body: bodyStr });
+    }
+    const headers = {};
+    if (token) headers["Authorization"] = "Bearer " + token;
+    if (bodyStr) headers["Content-Type"] = "application/json";
+    const r = await fetch(fullUrl, { method, headers, body: bodyStr || undefined, cache: "no-store" });
+    return { status: r.status, body: await r.text() };
+  }
+
+  async function runCustomServerSync(silent) {
+    const baseUrl = (customSyncUrlInput.value || state.customSyncUrl || "").trim().replace(/\/+$/, "");
+    const token = (customSyncTokenInput.value || state.customSyncToken || "").trim();
+    if (!baseUrl || !token) {
+      if (!silent) showToast("请先填写阿里云服务器地址和同步密钥");
+      return;
+    }
+    state.customSyncUrl = baseUrl;
+    state.customSyncToken = token;
+    savePersisted();
+
+    const policy = document.getElementById("sync-conflict-sel").value;
+    try {
+      appendSyncLog(`正在连接自建同步服务 ${baseUrl} ...`);
+      const pullRes = await customSyncHttp("GET", `${baseUrl}/api/v1/snapshot`, token);
+      if (pullRes.status === 401 || pullRes.status === 403) throw new Error("同步密钥不正确（401）");
+      if (pullRes.status >= 400 && pullRes.status !== 404) throw new Error(`拉取失败（HTTP ${pullRes.status}）`);
+
+      let serverRev = 0;
+      if (pullRes.status === 200 && pullRes.body) {
+        const parsed = JSON.parse(pullRes.body);
+        serverRev = Number(parsed.rev || 0);
+        if (parsed.snapshot) {
+          applyRemoteSnapshot(parsed.snapshot, policy);
+          appendSyncLog(`已拉取云端快照（rev ${serverRev}）并完成智能合并`);
+        }
+      }
+
+      const payload = buildSyncPayload();
+      let pushRes = await customSyncHttp("PUT", `${baseUrl}/api/v1/snapshot`, token, { baseRev: serverRev, snapshot: payload });
+      if (pushRes.status === 409 && pushRes.body) {
+        const conflict = JSON.parse(pushRes.body);
+        serverRev = Number(conflict.rev || 0);
+        if (conflict.snapshot) applyRemoteSnapshot(conflict.snapshot, policy);
+        pushRes = await customSyncHttp("PUT", `${baseUrl}/api/v1/snapshot`, token, { baseRev: serverRev, snapshot: buildSyncPayload() });
+      }
+      if (pushRes.status >= 400) throw new Error(`上传失败（HTTP ${pushRes.status}）：${pushRes.body || ""}`);
+      const pushed = JSON.parse(pushRes.body || "{}");
+      state.customSyncRev = Number(pushed.rev || (serverRev + 1));
+      state.syncLastAt = new Date().toLocaleString();
+      savePersisted(true);
+      updateVaultCount();
+      renderShelf();
+      renderDesk();
+      renderSyncModal();
+      appendSyncLog(`阿里云双向同步成功！（云端版本 rev ${state.customSyncRev}）`);
+      if (!silent) showToast(`同步成功（rev ${state.customSyncRev}）`);
+    } catch (err) {
+      const msg = err && err.message ? err.message : String(err);
+      appendSyncLog("自建服务器同步失败：" + msg);
+      if (!silent) showToast("同步失败：" + msg);
+    }
+  }
+
+  customSyncTestBtn.addEventListener("click", async () => {
+    const baseUrl = customSyncUrlInput.value.trim().replace(/\/+$/, "");
+    const token = customSyncTokenInput.value.trim();
+    if (!baseUrl) { showToast("请先填写服务器地址"); return; }
+    state.customSyncUrl = baseUrl;
+    state.customSyncToken = token;
+    savePersisted();
+    try {
+      const h = await customSyncHttp("GET", `${baseUrl}/api/v1/health`, token);
+      if (h.status !== 200) throw new Error(`HTTP ${h.status}`);
+      const s = await customSyncHttp("GET", `${baseUrl}/api/v1/snapshot`, token);
+      if (s.status === 401 || s.status === 403) throw new Error("服务器连通，但同步密钥（Token）错误");
+      appendSyncLog(`连接测试成功！服务器响应正常（HTTP ${s.status}）`);
+      showToast("阿里云同步服务器连接成功！");
+      renderSyncModal();
+    } catch (err) {
+      const msg = err && err.message ? err.message : String(err);
+      appendSyncLog("连接测试失败：" + msg);
+      showToast("连接失败：" + msg);
+    }
+  });
 
   document.getElementById("open-sync-btn").addEventListener("click", () => {
     renderSyncModal();
@@ -7125,7 +7303,7 @@ ${renderCol(p1, tab.pageIdx)}
     }
   });
 
-  document.getElementById("sync-now-btn").addEventListener("click", () => runLiveGoogleDriveSync(false));
+  document.getElementById("sync-now-btn").addEventListener("click", () => (state.syncProvider === "aliyun" ? runCustomServerSync(false) : runLiveGoogleDriveSync(false)));
 
   document.getElementById("sync-export-btn").addEventListener("click", async () => {
     const jsonStr = JSON.stringify(buildSyncPayload(), null, 2);
@@ -7394,7 +7572,7 @@ ${renderCol(p1, tab.pageIdx)}
   }
 
   // ==================== v1.3.2 IN-APP VERSION CHECK & CROSS-PLATFORM UPDATER ====================
-  const APP_VERSION = "1.3.8";
+  const APP_VERSION = "1.3.9";
   const UPDATE_REPO = "kxsswd/study-reader";
   const PWA_VERSION_URL = "https://kxsswd.github.io/study-reader/version.json";
   let _latestUpdateInfo = null;
@@ -7741,8 +7919,12 @@ ${renderCol(p1, tab.pageIdx)}
       pageTurnChips.querySelectorAll("[data-turn-mode]").forEach(b => b.classList.toggle("active", b.getAttribute("data-turn-mode") === (state.pageTurnMode || "curl")));
     }
     setTimeout(() => checkForAppUpdate(true, true), 1800);
-    if (state.syncConnected && state.syncAuto && getTauriInvoke()) {
-      setTimeout(() => runLiveGoogleDriveSync(true), 1500);
+    if (state.syncAuto) {
+      if (state.syncProvider === "aliyun" && state.customSyncUrl && state.customSyncToken) {
+        setTimeout(() => runCustomServerSync(true), 1500);
+      } else if (state.syncConnected && getTauriInvoke()) {
+        setTimeout(() => runLiveGoogleDriveSync(true), 1500);
+      }
     }
   })();
 })();
