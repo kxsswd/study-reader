@@ -2653,6 +2653,163 @@ body.theme-green { --reader-mute: #4E6455; }
   }
 }
 
+
+    /* ==================== v1.4.0: Home Update Banner, Cloud Books & Native Micro-Interactions ==================== */
+    .home-update-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin: 0 24px 12px;
+      padding: 11px 16px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(255, 248, 236, 0.92), rgba(246, 234, 212, 0.88));
+      border: 1px solid rgba(186, 134, 62, 0.38);
+      box-shadow: 0 10px 26px rgba(24, 15, 8, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(14px) saturate(140%);
+      -webkit-backdrop-filter: blur(14px) saturate(140%);
+      color: #2c1e12;
+      animation: srBannerSpringIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    body.theme-dark .home-update-banner {
+      background: linear-gradient(135deg, rgba(40, 34, 28, 0.92), rgba(29, 25, 21, 0.90));
+      border-color: rgba(217, 168, 92, 0.34);
+      color: #f3e8d7;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+    @keyframes srBannerSpringIn {
+      from { opacity: 0; transform: translateY(-10px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .hub-left { display: flex; align-items: center; gap: 11px; min-width: 0; flex: 1; }
+    .hub-badge {
+      flex-shrink: 0;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: linear-gradient(135deg, #c66d2e, #9e471a);
+      color: #fffaf2;
+      letter-spacing: 0.02em;
+      box-shadow: 0 3px 10px rgba(158, 71, 26, 0.32);
+    }
+    .hub-text { min-width: 0; }
+    .hub-title { font-size: 13.5px; font-weight: 700; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hub-sub { font-size: 12px; opacity: 0.82; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hub-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .hub-btn-now, .hub-btn-dismiss { min-height: 36px; padding: 6px 13px; font-size: 12.5px; border-radius: 999px; }
+    @media (max-width: 680px) {
+      .home-update-banner { flex-direction: column; align-items: stretch; margin: 0 12px 10px; padding: 11px 13px; gap: 10px; }
+      .hub-actions { justify-content: flex-end; }
+    }
+
+    /* Cloud-only book badge & subtle indicator */
+    .spine-cloud-badge {
+      position: absolute;
+      top: 6px;
+      right: 5px;
+      z-index: 4;
+      padding: 2px 6px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+      background: rgba(18, 62, 112, 0.86);
+      color: #eaf5ff;
+      border: 1px solid rgba(150, 210, 255, 0.55);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+      backdrop-filter: blur(6px);
+      pointer-events: none;
+    }
+    .book-spine.cloud-only {
+      filter: saturate(0.86);
+    }
+    .book-spine.cloud-only::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      border: 1.5px dashed rgba(155, 214, 255, 0.58);
+      pointer-events: none;
+    }
+
+    /* Sync blob progress bar with subtle shimmer */
+    .sync-blob-progress {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(160, 108, 48, 0.08);
+      border: 1px solid rgba(160, 108, 48, 0.22);
+    }
+    .sync-blob-progress-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      color: var(--ink);
+      gap: 8px;
+    }
+    .sync-blob-track {
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(120, 90, 58, 0.16);
+      overflow: hidden;
+    }
+    .sync-blob-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #b86a28, #e09c48, #b86a28);
+      background-size: 200% 100%;
+      transition: width 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      animation: srProgressShimmer 1.8s linear infinite;
+    }
+    @keyframes srProgressShimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    /* Motion Primitives / Animate UI inspired native spring micro-interactions */
+    .filter-pills {
+      position: relative;
+    }
+    .filter-pill-indicator {
+      position: absolute;
+      top: 3px;
+      bottom: 3px;
+      left: 0;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #d79c4e, #a86425);
+      box-shadow: 0 3px 10px rgba(168, 100, 37, 0.32);
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), width 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0;
+    }
+    .filter-pills .pill-btn {
+      position: relative;
+      z-index: 1;
+      transition: color 0.22s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .filter-pills.has-indicator .pill-btn.active {
+      background: transparent !important;
+      box-shadow: none !important;
+    }
+    .modal-backdrop .modal-box {
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+    }
+    .book-spine {
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, filter 0.24s ease;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .home-update-banner, .sync-blob-fill, .filter-pill-indicator, .modal-backdrop .modal-box, .book-spine {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@zip.js/zip.js@2.7.29/dist/zip-no-worker.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
@@ -2707,6 +2864,20 @@ body.theme-green { --reader-mute: #4E6455; }
           <button class="chrome-btn" id="organize-toggle-btn" type="button" style="background:rgba(26,18,12,0.62); border-color:rgba(235,206,162,0.35); color:#FFF6E8;">整理删除</button>
           <button class="chrome-btn" id="batch-delete-btn" type="button" style="display:none; background:#B43737; border-color:#D95C5C; color:#FFF;">删除所选 (0)</button>
           
+        </div>
+      </div>
+
+      <div class="home-update-banner" id="home-update-banner" style="display:none;" role="status" aria-live="polite">
+        <div class="hub-left">
+          <span class="hub-badge" id="home-update-badge">发现新版本</span>
+          <div class="hub-text">
+            <div class="hub-title" id="home-update-title">发现 StudyReader 新版本</div>
+            <div class="hub-sub" id="home-update-sub">支持软件内直接完成更新，完整保留本地书库与阅读进度</div>
+          </div>
+        </div>
+        <div class="hub-actions">
+          <button class="btn-primary hub-btn-now" id="home-update-now-btn" type="button">立即更新</button>
+          <button class="btn-secondary hub-btn-dismiss" id="home-update-dismiss-btn" type="button">暂不提示</button>
         </div>
       </div>
 
@@ -3026,7 +3197,7 @@ body.theme-green { --reader-mute: #4E6455; }
 
     <div id="sync-panel-aliyun" style="background:#FAF6EE; border:1px solid var(--border); border-radius:10px; padding:10px 12px; margin-bottom:10px;">
       <div style="font-size:12px; color:var(--ink-soft); margin-bottom:8px;">
-        直连你的阿里云 Docker 同步容器（三端免翻墙，支持阅读进度、书签、标注、小书架与密码本智能合并）。
+        直连你的阿里云 Docker 同步容器（三端免翻墙，支持进度、书签、标注、小书架、密码本以及<b>书本/漫画本体</b>跨端同步，默认按需下载省流量）。
       </div>
       <div style="display:flex; flex-direction:column; gap:7px;">
         <input class="modal-input" type="text" id="custom-sync-url" placeholder="服务器地址，如 http://你的阿里云IP:18790" style="font-size:12.5px; padding:7px 9px;">
@@ -3034,6 +3205,20 @@ body.theme-green { --reader-mute: #4E6455; }
           <input class="modal-input" type="password" id="custom-sync-token" placeholder="同步密钥（SYNC_TOKEN）" style="flex:1; font-size:12.5px; padding:7px 9px;">
           <button class="btn-secondary" id="custom-sync-test-btn" type="button" style="white-space:nowrap;">测试连接</button>
         </div>
+      </div>
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:8px; flex-wrap:wrap;">
+        <label style="display:flex; align-items:center; gap:6px; font-size:12px; color:var(--ink); cursor:pointer;">
+          <input type="checkbox" id="sync-chk-books" checked>
+          <span>同步书本与漫画本体（SHA-256 去重）</span>
+        </label>
+        <button class="btn-secondary" id="sync-pull-all-books-btn" type="button" style="font-size:11.5px; padding:4px 9px; white-space:nowrap;">拉取全部云端书籍</button>
+      </div>
+      <div class="sync-blob-progress" id="sync-blob-progress-wrap">
+        <div class="sync-blob-progress-head">
+          <span id="sync-blob-progress-text">正在传输书籍...</span>
+          <span id="sync-blob-progress-pct">0%</span>
+        </div>
+        <div class="sync-blob-track"><div class="sync-blob-fill" id="sync-blob-progress-bar"></div></div>
       </div>
       <div style="font-size:11.5px; color:var(--ink-soft); margin-top:7px;" id="aliyun-sync-meta">填入阿里云同步地址与密钥后点击「测试连接」或「立即双向同步」</div>
     </div>
@@ -3050,6 +3235,7 @@ body.theme-green { --reader-mute: #4E6455; }
         <input class="modal-input" type="text" id="gdrive-client-id" placeholder="Google OAuth Client ID" style="font-size:12px; padding:6px 8px;">
         <input class="modal-input" type="password" id="gdrive-client-secret" placeholder="Client Secret（桌面端必填）" style="font-size:12px; padding:6px 8px;">
       </div>
+      <div style="font-size:11px; color:var(--ink-soft); margin-top:6px;">注：Google Drive 仅同步阅读进度、书签、笔记与小书架；书本/漫画本体同步请切换至「阿里云 / 自建服务器」。</div>
     </div>
 
     <label style="display:flex; align-items:center; gap:6px; margin-bottom:10px; font-size:12px; color:var(--ink); cursor:pointer;">
@@ -3444,7 +3630,9 @@ body.theme-green { --reader-mute: #4E6455; }
     organizeMode: false,
     selectedDeleteIds: [],
     ctxBookId: null,
-    readerHudVisible: false
+    readerHudVisible: false,
+    syncBooksEnabled: true,
+    prefsUpdatedAt: 0
   };
 
   function loadPersisted() {
@@ -3476,6 +3664,17 @@ body.theme-green { --reader-mute: #4E6455; }
         if (typeof parsed.pageTurnMode === "string") state.pageTurnMode = parsed.pageTurnMode;
         if (typeof parsed.mangaViewMode === "string") state.mangaViewMode = parsed.mangaViewMode;
         if (typeof parsed.skippedUpdateVersion === "string") state.skippedUpdateVersion = parsed.skippedUpdateVersion;
+        if (typeof parsed.syncBooksEnabled === "boolean") state.syncBooksEnabled = parsed.syncBooksEnabled;
+        if (typeof parsed.prefsUpdatedAt === "number") state.prefsUpdatedAt = parsed.prefsUpdatedAt;
+        // v1.4.0: Restore ALL typography & appearance preferences on startup
+        if (typeof parsed.theme === "string" && /^theme-[a-z0-9-]+$/i.test(parsed.theme)) state.theme = parsed.theme;
+        if (typeof parsed.font === "string" && ["serif", "sans", "kai", "mono"].includes(parsed.font)) state.font = parsed.font;
+        if (typeof parsed.fontSize === "number" && parsed.fontSize >= 12 && parsed.fontSize <= 32) state.fontSize = parsed.fontSize;
+        if (typeof parsed.lineHeight === "number" && parsed.lineHeight >= 1.2 && parsed.lineHeight <= 2.6) state.lineHeight = parsed.lineHeight;
+        if (typeof parsed.dualPage === "boolean") state.dualPage = parsed.dualPage;
+        if (typeof parsed.mangaRtl === "boolean") state.mangaRtl = parsed.mangaRtl;
+        if (typeof parsed.scrollMode === "boolean") state.scrollMode = parsed.scrollMode;
+        if (typeof parsed.brightness === "number" && parsed.brightness >= 40 && parsed.brightness <= 100) state.brightness = parsed.brightness;
       }
     } catch (_) {}
   }
@@ -3507,7 +3706,17 @@ body.theme-green { --reader-mute: #4E6455; }
           readingPositions: state.readingPositions,
           pageTurnMode: state.pageTurnMode,
           mangaViewMode: state.mangaViewMode,
-          skippedUpdateVersion: state.skippedUpdateVersion
+          skippedUpdateVersion: state.skippedUpdateVersion,
+          syncBooksEnabled: state.syncBooksEnabled,
+          prefsUpdatedAt: state.prefsUpdatedAt,
+          theme: state.theme,
+          font: state.font,
+          fontSize: state.fontSize,
+          lineHeight: state.lineHeight,
+          dualPage: state.dualPage,
+          mangaRtl: state.mangaRtl,
+          scrollMode: state.scrollMode,
+          brightness: state.brightness
         }));
       } catch (_) {}
     };
@@ -3590,7 +3799,11 @@ body.theme-green { --reader-mute: #4E6455; }
         coverImg: thumb || "",
         progress: book.progress || 0,
         isImported: true,
-        contentLoaded: true,
+        contentLoaded: !book.cloudOnly,
+        cloudOnly: Boolean(book.cloudOnly),
+        blobHash: book.blobHash || "",
+        blobSize: Number(book.blobSize || 0),
+        updatedAt: Number(book.updatedAt || Date.now()),
         volMetas: (book.volumes || []).map(v => ({ volTitle: v.volTitle, locked: Boolean(v.locked) }))
       };
 
@@ -3645,6 +3858,9 @@ body.theme-green { --reader-mute: #4E6455; }
           const list = Array.isArray(req.result) ? req.result : [];
           resolve(list.map(m => ({
             ...m,
+            cloudOnly: Boolean(m.cloudOnly),
+            blobHash: m.blobHash || "",
+            blobSize: Number(m.blobSize || 0),
             contentLoaded: false,
             volumes: (m.volMetas || [{ volTitle: "正文", locked: false }]).map(vm => ({ ...vm, pages: [], mangaPages: [] }))
           })));
@@ -3656,6 +3872,10 @@ body.theme-green { --reader-mute: #4E6455; }
 
   async function ensureBookContentLoaded(book) {
     if (!book || !book.isImported || book.contentLoaded) return;
+    if (book.cloudOnly && book.blobHash) {
+      const ok = await downloadCloudBookOnDemand(book);
+      if (!ok) return;
+    }
     try {
       const db = await openBooksDB();
       const rec = await new Promise((resolve) => {
@@ -3894,12 +4114,13 @@ body.theme-green { --reader-mute: #4E6455; }
               const isSeries = b.volumes.length > 1;
               const onDesk = state.deskBookId === b.id;
               return `
-                <div class="book-spine ${row.isManga ? "manga-spine" : ""} ${onDesk ? "on-desk" : ""} ${state.selectedDeleteIds.includes(b.id) ? "selected-del" : ""}"
+                <div class="book-spine ${row.isManga ? "manga-spine" : ""} ${onDesk ? "on-desk" : ""} ${b.cloudOnly ? "cloud-only" : ""} ${state.selectedDeleteIds.includes(b.id) ? "selected-del" : ""}"
                      data-book-id="${b.id}"
                      style="${bookBgStyle(b)}"
-                     title="${escapeHtml(b.title)} · ${b.format}${isSeries ? ` (${b.volumes.length}卷合集)` : ""}">
+                     title="${escapeHtml(b.title)} · ${b.format}${isSeries ? ` (${b.volumes.length}卷合集)` : ""}${b.cloudOnly ? ` · 云端待下载 (${formatBytesShort(b.blobSize || 0)})` : ""}">
                   ${state.organizeMode ? `<span class="spine-del-check">${state.selectedDeleteIds.includes(b.id) ? "✓" : ""}</span>` : ""}
-                  ${!state.organizeMode && b.volumes.some(v => v.locked) ? `<span class="spine-lock-badge" title="加密压缩包">🔒</span>` : ""}
+                  ${!state.organizeMode && b.cloudOnly ? `<span class="spine-cloud-badge" title="点击下载到本地阅读">☁️ 云端</span>` : ""}
+                  ${!state.organizeMode && !b.cloudOnly && b.volumes.some(v => v.locked) ? `<span class="spine-lock-badge" title="加密压缩包">🔒</span>` : ""}
                   ${isSeries ? `<span class="spine-series-badge">${b.volumes.length} 卷</span>` : ""}
                   <span class="spine-fmt">${b.format}</span>
                   <span class="spine-title">${escapeHtml(b.title)}</span>
@@ -5768,6 +5989,10 @@ body.theme-green { --reader-mute: #4E6455; }
     const book = getBook(bookId);
     if (!book) return;
     await ensureBookContentLoaded(book);
+    if (book.cloudOnly) {
+      showToast("云端书籍尚未下载完成，请检查阿里云同步连接后重试");
+      return;
+    }
     const vol = book.volumes[volIdx] || book.volumes[0];
 
     if (vol && vol.locked) {
@@ -6580,8 +6805,8 @@ ${renderCol(p1, tab.pageIdx)}
     });
   });
 
-  layoutToggleBtn.addEventListener("click", () => { state.dualPage = !state.dualPage; renderReader(); });
-  mangaDirBtn.addEventListener("click", () => { state.mangaRtl = !state.mangaRtl; renderReader(); });
+  layoutToggleBtn.addEventListener("click", () => { state.dualPage = !state.dualPage; savePersisted(true); renderReader(); });
+  mangaDirBtn.addEventListener("click", () => { state.mangaRtl = !state.mangaRtl; savePersisted(true); renderReader(); });
   typoToggleBtn.addEventListener("click", () => typoPopover.classList.toggle("open"));
   drawerToggleBtn.addEventListener("click", () => {
     state.drawerOpen = !state.drawerOpen;
@@ -6597,21 +6822,60 @@ ${renderCol(p1, tab.pageIdx)}
     });
   });
 
+  const fontMap = { serif: "var(--font-serif)", sans: "var(--font-sans)", kai: "var(--font-kai)", mono: "var(--font-mono)" };
+  function applyThemeClass(themeName) {
+    const clean = (document.body.className || "").replace(/\btheme-[a-z0-9-]+\b/gi, "").trim();
+    document.body.className = (clean ? clean + " " : "") + (themeName || "theme-sepia");
+  }
+  function applyPersistedReaderPrefs() {
+    applyThemeClass(state.theme || "theme-sepia");
+    document.querySelectorAll("#theme-chips .opt-chip").forEach(b => b.classList.toggle("active", b.getAttribute("data-theme") === state.theme));
+    const qn = document.getElementById("quick-night-btn");
+    if (qn) {
+      const isDark = state.theme === "theme-dark";
+      qn.classList.toggle("active", isDark);
+      qn.innerHTML = isDark
+        ? '<span class="ft-ico">☀️</span><span class="ft-lbl">日间纸张</span>'
+        : '<span class="ft-ico">🌙</span><span class="ft-lbl">夜间模式</span>';
+    }
+    const fKey = fontMap[state.font] ? state.font : "serif";
+    document.documentElement.style.setProperty("--reader-font", fontMap[fKey]);
+    document.querySelectorAll("#font-chips .opt-chip").forEach(b => b.classList.toggle("active", b.getAttribute("data-font") === fKey));
+    const fs = Number(state.fontSize || 16);
+    document.documentElement.style.setProperty("--reader-size", fs + "px");
+    const fsRange = document.getElementById("font-size-range");
+    const fsVal = document.getElementById("font-size-val");
+    if (fsRange) fsRange.value = String(fs);
+    if (fsVal) fsVal.textContent = fs + "px";
+    const lh = Number(state.lineHeight || 1.7);
+    document.documentElement.style.setProperty("--reader-lh", String(lh));
+    const lhRange = document.getElementById("line-height-range");
+    const lhVal = document.getElementById("line-height-val");
+    if (lhRange) lhRange.value = String(lh);
+    if (lhVal) lhVal.textContent = lh.toFixed(2);
+    const br = Number(state.brightness || 100);
+    const brRange = document.getElementById("brightness-range");
+    const brVal = document.getElementById("brightness-val");
+    if (brRange) brRange.value = String(br);
+    if (brVal) brVal.textContent = br + "%";
+    if (readerCanvasWrap) readerCanvasWrap.style.filter = br < 100 ? `brightness(${br / 100})` : "";
+  }
   document.getElementById("theme-chips").querySelectorAll(".opt-chip").forEach(btn => {
     btn.addEventListener("click", () => {
       const t = btn.getAttribute("data-theme");
       state.theme = t;
-      document.body.className = t;
-      document.querySelectorAll("#theme-chips .opt-chip").forEach(b => b.classList.toggle("active", b === btn));
+      state.prefsUpdatedAt = Date.now();
+      applyPersistedReaderPrefs();
+      savePersisted(true);
     });
   });
-  const fontMap = { serif: "var(--font-serif)", sans: "var(--font-sans)", kai: "var(--font-kai)", mono: "var(--font-mono)" };
   document.getElementById("font-chips").querySelectorAll(".opt-chip").forEach(btn => {
     btn.addEventListener("click", () => {
       const f = btn.getAttribute("data-font");
       state.font = f;
-      document.documentElement.style.setProperty("--reader-font", fontMap[f]);
-      document.querySelectorAll("#font-chips .opt-chip").forEach(b => b.classList.toggle("active", b === btn));
+      state.prefsUpdatedAt = Date.now();
+      applyPersistedReaderPrefs();
+      savePersisted(true);
     });
   });
   let reflowTimer = null;
@@ -6690,12 +6954,15 @@ ${renderCol(p1, tab.pageIdx)}
     }, 120);
   }, { passive: true });
 
-  document.getElementById("font-size-range").addEventListener("input", (e) => {
+  const fontSizeRangeEl = document.getElementById("font-size-range");
+  fontSizeRangeEl.addEventListener("input", (e) => {
     state.fontSize = Number(e.target.value);
     document.getElementById("font-size-val").textContent = state.fontSize + "px";
     document.documentElement.style.setProperty("--reader-size", state.fontSize + "px");
+    savePersisted();
     scheduleReflow();
   });
+  fontSizeRangeEl.addEventListener("change", () => savePersisted(true));
   document.getElementById("shelf-search-input").addEventListener("input", (e) => {
     state.shelfQuery = e.target.value;
     renderShelf();
@@ -6714,6 +6981,7 @@ ${renderCol(p1, tab.pageIdx)}
       showToast(state.mangaViewMode === "webtoon" ? "已切换为条漫上下连续滑动模式" : "已切换为单页翻页模式");
     } else {
       state.scrollMode = !state.scrollMode;
+      savePersisted(true);
       showToast(state.scrollMode ? "已切换为上下连续滚屏模式" : "已切换为仿真翻页模式");
     }
     renderReader();
@@ -6782,11 +7050,14 @@ ${renderCol(p1, tab.pageIdx)}
     showToast("开始朗读本页内容");
   });
 
-  document.getElementById("brightness-range").addEventListener("input", (e) => {
+  const brightnessRangeEl = document.getElementById("brightness-range");
+  brightnessRangeEl.addEventListener("input", (e) => {
     state.brightness = Number(e.target.value);
     document.getElementById("brightness-val").textContent = state.brightness + "%";
     readerCanvasWrap.style.filter = state.brightness < 100 ? `brightness(${state.brightness / 100})` : "";
+    savePersisted();
   });
+  brightnessRangeEl.addEventListener("change", () => savePersisted(true));
 
   document.getElementById("reader-progress-slider").addEventListener("input", (e) => {
     const tab = getActiveTab();
@@ -6806,12 +7077,15 @@ ${renderCol(p1, tab.pageIdx)}
     if (state.view === "reader") state.readSeconds += 1;
   }, 1000);
 
-  document.getElementById("line-height-range").addEventListener("input", (e) => {
+  const lineHeightRangeEl = document.getElementById("line-height-range");
+  lineHeightRangeEl.addEventListener("input", (e) => {
     state.lineHeight = Number(e.target.value);
     document.getElementById("line-height-val").textContent = state.lineHeight.toFixed(2);
     document.documentElement.style.setProperty("--reader-lh", String(state.lineHeight));
+    savePersisted();
     scheduleReflow();
   });
+  lineHeightRangeEl.addEventListener("change", () => savePersisted(true));
 
   const pageTurnOverlay = document.getElementById("page-turn-overlay");
   let _pageTurnRaf = null;
@@ -6982,9 +7256,38 @@ ${renderCol(p1, tab.pageIdx)}
     syncLogBox.textContent = `[${t}] ${line}\n` + syncLogBox.textContent;
   }
 
+  function formatBytesShort(bytes) {
+    const n = Number(bytes || 0);
+    if (n <= 0) return "0 B";
+    if (n < 1024) return n + " B";
+    if (n < 1024 * 1024) return (n / 1024).toFixed(1) + " KB";
+    return (n / (1024 * 1024)).toFixed(1) + " MB";
+  }
+
+  function buildCloudBooksManifest() {
+    const deleted = new Set(state.deletedBookIds || []);
+    return state.library
+      .filter(b => b && b.isImported && !deleted.has(b.id) && b.blobHash)
+      .map(b => ({
+        id: b.id,
+        seriesKey: b.seriesKey || b.title,
+        title: b.title,
+        author: b.author || "本地导入",
+        category: b.category || "book",
+        format: b.format || "TXT",
+        color: b.color || "#6B4E37",
+        coverImg: b.coverImg || "",
+        progress: Number(b.progress || 0),
+        volMetas: (b.volumes || []).map(v => ({ volTitle: v.volTitle || "正文", locked: Boolean(v.locked) })),
+        blobHash: b.blobHash,
+        blobSize: Number(b.blobSize || 0),
+        updatedAt: Number(b.updatedAt || Date.now())
+      }));
+  }
+
   function buildSyncPayload() {
     return {
-      schema: "studyreader-sync-v1.3.9",
+      schema: "studyreader-sync-v1.4.0",
       updatedAt: Date.now(),
       exportedAt: new Date().toISOString(),
       deskBookId: state.deskBookId,
@@ -6995,13 +7298,11 @@ ${renderCol(p1, tab.pageIdx)}
       annotations: state.annotations,
       vocab: state.vocab,
       passwordVault: state.passwordVault,
+      cloudBooks: buildCloudBooksManifest(),
       readerPrefs: {
         theme: state.theme,
         font: state.font,
-        fontSize: state.fontSize,
-        lineHeight: state.lineHeight,
-        dualPage: state.dualPage,
-        mangaViewMode: state.mangaViewMode
+        updatedAt: Number(state.prefsUpdatedAt || 0)
       }
     };
   }
@@ -7047,6 +7348,23 @@ ${renderCol(p1, tab.pageIdx)}
     state.annotations = mergeArrayByKey(state.annotations, remote.annotations, x => x.id || (x.bookId + ":" + x.text));
     state.vocab = mergeArrayByKey(state.vocab, remote.vocab, x => x.word);
     state.passwordVault = mergeArrayByKey(state.passwordVault, remote.passwordVault, x => x.seriesKey || x.bookTitle);
+    // v1.4.0: Sync theme & font across devices (keep fontSize/dualPage/scrollMode device-local)
+    if (remote.readerPrefs && typeof remote.readerPrefs === "object") {
+      const rPrefsAt = Number(remote.readerPrefs.updatedAt || 0);
+      if (rPrefsAt > Number(state.prefsUpdatedAt || 0)) {
+        if (typeof remote.readerPrefs.theme === "string" && /^theme-[a-z0-9-]+$/i.test(remote.readerPrefs.theme)) {
+          state.theme = remote.readerPrefs.theme;
+        }
+        if (typeof remote.readerPrefs.font === "string" && ["serif", "sans", "kai", "mono"].includes(remote.readerPrefs.font)) {
+          state.font = remote.readerPrefs.font;
+        }
+        state.prefsUpdatedAt = rPrefsAt;
+        applyPersistedReaderPrefs();
+      }
+    }
+    if (Array.isArray(remote.cloudBooks)) {
+      reconcileRemoteCloudBooks(remote.cloudBooks);
+    }
   }
 
   const syncTabAliyun = document.getElementById("sync-tab-aliyun");
@@ -7074,6 +7392,7 @@ ${renderCol(p1, tab.pageIdx)}
     gdriveClientIdInput.value = state.gdriveClientId || "";
     gdriveClientSecretInput.value = state.gdriveClientSecret || "";
     syncAutoChk.checked = state.syncAuto;
+    if (syncChkBooks) syncChkBooks.checked = state.syncBooksEnabled !== false;
 
     if (isAliyun) {
       const configured = Boolean(state.customSyncUrl && state.customSyncToken);
@@ -7107,6 +7426,511 @@ ${renderCol(p1, tab.pageIdx)}
     return { status: r.status, body: await r.text() };
   }
 
+
+  // ==================== v1.4.0 BOOK & MANGA BINARY SYNC ENGINE (SRB1 + SHA-256) ====================
+  const syncChkBooks = document.getElementById("sync-chk-books");
+  const syncPullAllBooksBtn = document.getElementById("sync-pull-all-books-btn");
+  const syncBlobProgressWrap = document.getElementById("sync-blob-progress-wrap");
+  const syncBlobProgressText = document.getElementById("sync-blob-progress-text");
+  const syncBlobProgressPct = document.getElementById("sync-blob-progress-pct");
+  const syncBlobProgressBar = document.getElementById("sync-blob-progress-bar");
+
+  function setBlobProgress(visible, text, pct) {
+    if (!syncBlobProgressWrap) return;
+    syncBlobProgressWrap.style.display = visible ? "flex" : "none";
+    if (text !== undefined && syncBlobProgressText) syncBlobProgressText.textContent = text;
+    if (pct !== undefined) {
+      const p = Math.max(0, Math.min(100, Math.round(pct)));
+      if (syncBlobProgressPct) syncBlobProgressPct.textContent = p + "%";
+      if (syncBlobProgressBar) syncBlobProgressBar.style.width = p + "%";
+    }
+  }
+
+  // Pure-JS SHA-256 fallback for non-HTTPS HTTP origins (e.g. http://<ECS-IP>:18790 on iPhone Safari)
+  function sha256FallbackHex(bytes) {
+    const K = new Uint32Array([
+      0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+      0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+      0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+      0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+      0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+      0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+      0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+      0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+    ]);
+    let h0 = 0x6a09e667, h1 = 0xbb67ae85, h2 = 0x3c6ef372, h3 = 0xa54ff53a;
+    let h4 = 0x510e527f, h5 = 0x9b05688c, h6 = 0x1f83d9ab, h7 = 0x5be0cd19;
+    const bitLen = bytes.length * 8;
+    const paddedLen = Math.ceil((bytes.length + 9) / 64) * 64;
+    const msg = new Uint8Array(paddedLen);
+    msg.set(bytes);
+    msg[bytes.length] = 0x80;
+    const dv = new DataView(msg.buffer);
+    dv.setUint32(paddedLen - 8, Math.floor(bitLen / 0x100000000), false);
+    dv.setUint32(paddedLen - 4, bitLen >>> 0, false);
+    const w = new Uint32Array(64);
+    for (let i = 0; i < paddedLen; i += 64) {
+      for (let j = 0; j < 16; j++) w[j] = dv.getUint32(i + j * 4, false);
+      for (let j = 16; j < 64; j++) {
+        const s0 = ((w[j - 15] >>> 7) | (w[j - 15] << 25)) ^ ((w[j - 15] >>> 18) | (w[j - 15] << 14)) ^ (w[j - 15] >>> 3);
+        const s1 = ((w[j - 2] >>> 17) | (w[j - 2] << 15)) ^ ((w[j - 2] >>> 19) | (w[j - 2] << 13)) ^ (w[j - 2] >>> 10);
+        w[j] = (w[j - 16] + s0 + w[j - 7] + s1) >>> 0;
+      }
+      let a = h0, b = h1, c = h2, d = h3, e = h4, f = h5, g = h6, h = h7;
+      for (let j = 0; j < 64; j++) {
+        const S1 = ((e >>> 6) | (e << 26)) ^ ((e >>> 11) | (e << 21)) ^ ((e >>> 25) | (e << 7));
+        const ch = (e & f) ^ (~e & g);
+        const t1 = (h + S1 + ch + K[j] + w[j]) >>> 0;
+        const S0 = ((a >>> 2) | (a << 30)) ^ ((a >>> 13) | (a << 19)) ^ ((a >>> 22) | (a << 10));
+        const maj = (a & b) ^ (a & c) ^ (b & c);
+        const t2 = (S0 + maj) >>> 0;
+        h = g; g = f; f = e; e = (d + t1) >>> 0;
+        d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+      }
+      h0 = (h0 + a) >>> 0; h1 = (h1 + b) >>> 0; h2 = (h2 + c) >>> 0; h3 = (h3 + d) >>> 0;
+      h4 = (h4 + e) >>> 0; h5 = (h5 + f) >>> 0; h6 = (h6 + g) >>> 0; h7 = (h7 + h) >>> 0;
+    }
+    return [h0, h1, h2, h3, h4, h5, h6, h7].map(x => x.toString(16).padStart(8, "0")).join("");
+  }
+
+  async function computeSha256Hex(uint8) {
+    try {
+      if (window.crypto && window.crypto.subtle && typeof window.crypto.subtle.digest === "function") {
+        const digest = await window.crypto.subtle.digest("SHA-256", uint8);
+        return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, "0")).join("");
+      }
+    } catch (_) {}
+    return sha256FallbackHex(uint8);
+  }
+
+  function uint8ToBase64(bytes) {
+    let bin = "";
+    const chunk = 0x8000;
+    for (let i = 0; i < bytes.length; i += chunk) {
+      bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+    }
+    return btoa(bin);
+  }
+
+  function base64ToUint8(b64) {
+    const bin = atob(b64);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  async function idbReadRawBookContent(bookId) {
+    const db = await openBooksDB();
+    return await new Promise((resolve) => {
+      const tx = db.transaction(STORE_CONTENT, "readonly");
+      const req = tx.objectStore(STORE_CONTENT).get(bookId);
+      req.onsuccess = () => resolve(req.result || null);
+      req.onerror = () => resolve(null);
+    });
+  }
+
+  async function idbWriteBookMetaOnly(book) {
+    try {
+      const db = await openBooksDB();
+      const tx = db.transaction(STORE_META, "readwrite");
+      tx.objectStore(STORE_META).put({
+        id: book.id,
+        seriesKey: book.seriesKey || book.title,
+        title: book.title,
+        author: book.author || "本地导入",
+        category: book.category || "book",
+        format: book.format || "TXT",
+        color: book.color || "#6B4E37",
+        coverImg: book.coverImg || "",
+        progress: Number(book.progress || 0),
+        isImported: true,
+        contentLoaded: !book.cloudOnly,
+        cloudOnly: Boolean(book.cloudOnly),
+        blobHash: book.blobHash || "",
+        blobSize: Number(book.blobSize || 0),
+        updatedAt: Number(book.updatedAt || Date.now()),
+        volMetas: (book.volumes || []).map(v => ({ volTitle: v.volTitle || "正文", locked: Boolean(v.locked) }))
+      });
+    } catch (_) {}
+  }
+
+  // Pack a local book/manga into a single self-contained binary SRB1 package
+  async function packBookToSRB1(book) {
+    const rec = await idbReadRawBookContent(book.id);
+    if (!rec || !Array.isArray(rec.volumes)) return null;
+    const blobChunks = [];
+    const blobTable = [];
+    const pushBlob = async (blob) => {
+      if (!blob) return -1;
+      const ab = await blob.arrayBuffer();
+      const u8 = new Uint8Array(ab);
+      const idx = blobChunks.length;
+      blobChunks.push(u8);
+      blobTable.push({ type: blob.type || "application/octet-stream", size: u8.byteLength });
+      return idx;
+    };
+
+    const packedVolumes = [];
+    for (const v of rec.volumes) {
+      const pv = { volTitle: v.volTitle || "正文", locked: Boolean(v.locked) };
+      if (v.isLazyEpub) {
+        pv.isLazyEpub = true;
+        pv.spine = v.spine || [];
+        pv.epubBlobIdx = await pushBlob(v.epubBlob);
+      }
+      if (v.isLazyTxt) {
+        pv.isLazyTxt = true;
+        pv.rawText = v.rawText || "";
+        pv.txtChapters = v.txtChapters || [];
+      }
+      if (Array.isArray(v.pages) && v.pages.length) pv.pages = v.pages;
+      if (Array.isArray(v.mangaBlobs) && v.mangaBlobs.length) {
+        pv.mangaBlobRefs = [];
+        for (const mb of v.mangaBlobs) {
+          const bIdx = await pushBlob(mb.blob);
+          if (bIdx >= 0) pv.mangaBlobRefs.push({ idx: bIdx, caption: mb.caption || "" });
+        }
+      }
+      packedVolumes.push(pv);
+    }
+
+    const headerObj = {
+      v: 1,
+      meta: {
+        id: book.id,
+        seriesKey: book.seriesKey || book.title,
+        title: book.title,
+        author: book.author || "本地导入",
+        category: book.category || "book",
+        format: book.format || "TXT",
+        color: book.color || "#6B4E37",
+        coverImg: book.coverImg || ""
+      },
+      volumes: packedVolumes,
+      blobs: blobTable
+    };
+    const headerBytes = new TextEncoder().encode(JSON.stringify(headerObj));
+    let totalBytes = 8 + headerBytes.byteLength;
+    for (const c of blobChunks) totalBytes += c.byteLength;
+    const out = new Uint8Array(totalBytes);
+    out[0] = 0x53; out[1] = 0x52; out[2] = 0x42; out[3] = 0x31; // "SRB1"
+    new DataView(out.buffer).setUint32(4, headerBytes.byteLength, false);
+    out.set(headerBytes, 8);
+    let offset = 8 + headerBytes.byteLength;
+    for (const c of blobChunks) {
+      out.set(c, offset);
+      offset += c.byteLength;
+    }
+    const hash = await computeSha256Hex(out);
+    return { bytes: out, hash, size: out.byteLength };
+  }
+
+  // Unpack an SRB1 binary package into IndexedDB + live book object
+  async function unpackSRB1IntoBook(book, bytes, expectedHash) {
+    if (!bytes || bytes.byteLength < 12) throw new Error("云端书籍数据包损坏");
+    if (bytes[0] !== 0x53 || bytes[1] !== 0x52 || bytes[2] !== 0x42 || bytes[3] !== 0x31) {
+      throw new Error("不支持的云端书籍格式");
+    }
+    if (expectedHash) {
+      const actualHash = await computeSha256Hex(bytes);
+      if (actualHash !== expectedHash.toLowerCase()) {
+        throw new Error("书籍校验和不一致，请重试下载");
+      }
+    }
+    const headerLen = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint32(4, false);
+    const headerStr = new TextDecoder().decode(bytes.subarray(8, 8 + headerLen));
+    const header = JSON.parse(headerStr);
+    const blobs = [];
+    let offset = 8 + headerLen;
+    for (const bMeta of (header.blobs || [])) {
+      const slice = bytes.subarray(offset, offset + bMeta.size);
+      blobs.push(new Blob([slice], { type: bMeta.type || "application/octet-stream" }));
+      offset += bMeta.size;
+    }
+
+    const volumesData = (header.volumes || []).map(pv => {
+      const vEntry = { volTitle: pv.volTitle || "正文", locked: Boolean(pv.locked) };
+      if (pv.isLazyEpub) {
+        vEntry.isLazyEpub = true;
+        vEntry.spine = pv.spine || [];
+        vEntry.epubBlob = (typeof pv.epubBlobIdx === "number" && pv.epubBlobIdx >= 0) ? blobs[pv.epubBlobIdx] : null;
+      }
+      if (pv.isLazyTxt) {
+        vEntry.isLazyTxt = true;
+        vEntry.rawText = pv.rawText || "";
+        vEntry.txtChapters = pv.txtChapters || [];
+      }
+      if (Array.isArray(pv.pages)) vEntry.pages = pv.pages;
+      if (Array.isArray(pv.mangaBlobRefs)) {
+        vEntry.mangaBlobs = pv.mangaBlobRefs
+          .filter(ref => blobs[ref.idx])
+          .map(ref => ({ blob: blobs[ref.idx], caption: ref.caption || "" }));
+      }
+      return vEntry;
+    });
+
+    book.cloudOnly = false;
+    book.blobHash = expectedHash || book.blobHash || "";
+    book.blobSize = bytes.byteLength;
+    book.contentLoaded = true;
+    book.volumes = volumesData.map(v => ({
+      volTitle: v.volTitle,
+      locked: Boolean(v.locked),
+      isLazyEpub: Boolean(v.isLazyEpub),
+      spine: v.spine || [],
+      epubBlob: v.epubBlob || null,
+      isLazyTxt: Boolean(v.isLazyTxt),
+      rawText: v.rawText || "",
+      txtChapters: v.txtChapters || [],
+      pages: v.pages || [],
+      mangaPages: (v.mangaBlobs || []).map(mb => ({
+        img: URL.createObjectURL(mb.blob),
+        blob: mb.blob,
+        caption: mb.caption
+      }))
+    }));
+
+    const db = await openBooksDB();
+    const tx = db.transaction([STORE_META, STORE_CONTENT], "readwrite");
+    tx.objectStore(STORE_META).put({
+      id: book.id,
+      seriesKey: book.seriesKey || book.title,
+      title: book.title,
+      author: book.author || "本地导入",
+      category: book.category || "book",
+      format: book.format || "TXT",
+      color: book.color || "#6B4E37",
+      coverImg: book.coverImg || "",
+      progress: Number(book.progress || 0),
+      isImported: true,
+      contentLoaded: true,
+      cloudOnly: false,
+      blobHash: book.blobHash,
+      blobSize: book.blobSize,
+      updatedAt: Number(book.updatedAt || Date.now()),
+      volMetas: volumesData.map(v => ({ volTitle: v.volTitle, locked: Boolean(v.locked) }))
+    });
+    tx.objectStore(STORE_CONTENT).put({ id: book.id, volumes: volumesData });
+  }
+
+  async function customSyncBlobHead(baseUrl, token, hash) {
+    const fullUrl = `${baseUrl}/api/v1/blobs/${hash}`;
+    const invoke = getTauriInvoke();
+    if (invoke) {
+      return await invoke("custom_sync_blob_head", { url: fullUrl, token: token || "" });
+    }
+    const headers = token ? { "Authorization": "Bearer " + token } : {};
+    const r = await fetch(fullUrl, { method: "HEAD", headers, cache: "no-store" });
+    return { exists: r.status === 200, status: r.status, size: Number(r.headers.get("content-length") || 0) };
+  }
+
+  async function customSyncBlobUpload(baseUrl, token, hash, uint8) {
+    const fullUrl = `${baseUrl}/api/v1/blobs/${hash}`;
+    const invoke = getTauriInvoke();
+    if (invoke) {
+      return await invoke("custom_sync_blob_upload", {
+        url: fullUrl,
+        token: token || "",
+        dataB64: uint8ToBase64(uint8)
+      });
+    }
+    const headers = { "Content-Type": "application/octet-stream" };
+    if (token) headers["Authorization"] = "Bearer " + token;
+    const r = await fetch(fullUrl, { method: "PUT", headers, body: uint8, cache: "no-store" });
+    return { status: r.status, body: await r.text() };
+  }
+
+  async function customSyncBlobDownload(baseUrl, token, hash, bookId, onProgress) {
+    const fullUrl = `${baseUrl}/api/v1/blobs/${hash}`;
+    const invoke = getTauriInvoke();
+    if (invoke) {
+      let unlisten = null;
+      try {
+        if (onProgress && window.__TAURI__ && window.__TAURI__.event && window.__TAURI__.event.listen) {
+          unlisten = await window.__TAURI__.event.listen("blob-sync-progress", (ev) => {
+            const p = ev.payload || {};
+            if (p.book_id === bookId) onProgress(Number(p.percent || 0), Number(p.downloaded || 0), Number(p.total || 0));
+          });
+        }
+        const res = await invoke("custom_sync_blob_download", { url: fullUrl, token: token || "", bookId });
+        if (res.status !== 200) throw new Error(`下载失败（HTTP ${res.status}）`);
+        return base64ToUint8(res.data_b64 || "");
+      } finally {
+        if (typeof unlisten === "function") unlisten();
+      }
+    }
+    const headers = token ? { "Authorization": "Bearer " + token } : {};
+    const r = await fetch(fullUrl, { method: "GET", headers, cache: "no-store" });
+    if (!r.ok) throw new Error(`下载失败（HTTP ${r.status}）`);
+    const total = Number(r.headers.get("content-length") || 0);
+    if (r.body && typeof r.body.getReader === "function") {
+      const reader = r.body.getReader();
+      const chunks = [];
+      let received = 0;
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        chunks.push(value);
+        received += value.byteLength;
+        if (onProgress && total > 0) onProgress(Math.min(100, Math.round((received * 100) / total)), received, total);
+      }
+      const out = new Uint8Array(received);
+      let pos = 0;
+      for (const c of chunks) { out.set(c, pos); pos += c.byteLength; }
+      return out;
+    }
+    const ab = await r.arrayBuffer();
+    if (onProgress) onProgress(100, ab.byteLength, ab.byteLength);
+    return new Uint8Array(ab);
+  }
+
+  function reconcileRemoteCloudBooks(remoteCloudBooks) {
+    const deleted = new Set(state.deletedBookIds || []);
+    let added = 0;
+    for (const cb of (remoteCloudBooks || [])) {
+      if (!cb || !cb.id || !cb.blobHash || deleted.has(cb.id)) continue;
+      const existing = state.library.find(b => b.id === cb.id);
+      if (existing) {
+        if (!existing.blobHash && cb.blobHash) {
+          existing.blobHash = cb.blobHash;
+          existing.blobSize = Number(cb.blobSize || 0);
+          idbWriteBookMetaOnly(existing);
+        }
+        continue;
+      }
+      const cloudBook = {
+        id: cb.id,
+        seriesKey: cb.seriesKey || cb.title,
+        title: cb.title || "未命名书籍",
+        author: cb.author || "云端同步",
+        category: cb.category || "book",
+        format: cb.format || "TXT",
+        color: cb.color || "#6B4E37",
+        coverImg: cb.coverImg || "",
+        progress: Number(cb.progress || 0),
+        isImported: true,
+        contentLoaded: false,
+        cloudOnly: true,
+        blobHash: cb.blobHash,
+        blobSize: Number(cb.blobSize || 0),
+        updatedAt: Number(cb.updatedAt || Date.now()),
+        volumes: (cb.volMetas || [{ volTitle: "正文", locked: false }]).map(vm => ({
+          volTitle: vm.volTitle || "正文",
+          locked: Boolean(vm.locked),
+          pages: [],
+          mangaPages: []
+        }))
+      };
+      state.library.unshift(cloudBook);
+      idbWriteBookMetaOnly(cloudBook);
+      added += 1;
+    }
+    if (added > 0) appendSyncLog(`发现 ${added} 本云端书本/漫画，已同步到书架（点击即按需下载）`);
+  }
+
+  async function uploadLocalBooksToAliyun(baseUrl, token, silent) {
+    if (!state.syncBooksEnabled) return { uploaded: 0, skipped: 0 };
+    const deleted = new Set(state.deletedBookIds || []);
+    const localBooks = state.library.filter(b => b && b.isImported && !b.cloudOnly && !deleted.has(b.id));
+    let uploaded = 0;
+    let skipped = 0;
+    for (let i = 0; i < localBooks.length; i++) {
+      const b = localBooks[i];
+      try {
+        if (b.blobHash) {
+          const headRes = await customSyncBlobHead(baseUrl, token, b.blobHash);
+          if (headRes.exists) {
+            skipped += 1;
+            continue;
+          }
+        }
+        setBlobProgress(true, `打包并检查《${b.title}》(${i + 1}/${localBooks.length})...`, Math.round((i / Math.max(1, localBooks.length)) * 100));
+        const packed = await packBookToSRB1(b);
+        if (!packed) continue;
+        b.blobHash = packed.hash;
+        b.blobSize = packed.size;
+        await idbWriteBookMetaOnly(b);
+
+        const head2 = await customSyncBlobHead(baseUrl, token, packed.hash);
+        if (head2.exists) {
+          skipped += 1;
+          continue;
+        }
+        setBlobProgress(true, `正在上传《${b.title}》(${formatBytesShort(packed.size)})...`, Math.round(((i + 0.5) / Math.max(1, localBooks.length)) * 100));
+        const putRes = await customSyncBlobUpload(baseUrl, token, packed.hash, packed.bytes);
+        if (putRes.status === 507) {
+          appendSyncLog(`上传《${b.title}》中止：阿里云同步空间已达 5GB 上限`);
+          if (!silent) showToast("阿里云同步存储配额已满（5GB）");
+          break;
+        }
+        if (putRes.status >= 400) {
+          appendSyncLog(`上传《${b.title}》失败（HTTP ${putRes.status}）：${putRes.body || ""}`);
+          continue;
+        }
+        uploaded += 1;
+        appendSyncLog(`已上传《${b.title}》（${formatBytesShort(packed.size)}）至阿里云`);
+      } catch (err) {
+        appendSyncLog(`打包/上传《${b.title}》跳过：${err && err.message ? err.message : String(err)}`);
+      }
+    }
+    setBlobProgress(false);
+    return { uploaded, skipped };
+  }
+
+  async function downloadCloudBookOnDemand(book) {
+    const baseUrl = (state.customSyncUrl || "").trim().replace(/\/+$/, "");
+    const token = (state.customSyncToken || "").trim();
+    if (!baseUrl || !token) {
+      showToast("请先在「云同步」中配置阿里云服务器地址与密钥");
+      return false;
+    }
+    showToast(`正在从阿里云下载《${book.title}》(${formatBytesShort(book.blobSize || 0)})...`);
+    setBlobProgress(true, `正在下载《${book.title}》...`, 0);
+    try {
+      const bytes = await customSyncBlobDownload(baseUrl, token, book.blobHash, book.id, (pct) => {
+        setBlobProgress(true, `正在下载《${book.title}》...`, pct);
+      });
+      await unpackSRB1IntoBook(book, bytes, book.blobHash);
+      setBlobProgress(false);
+      renderShelf();
+      renderDesk();
+      showToast(`《${book.title}》已下载完成`);
+      return true;
+    } catch (err) {
+      setBlobProgress(false);
+      const msg = err && err.message ? err.message : String(err);
+      appendSyncLog(`下载《${book.title}》失败：${msg}`);
+      showToast(`下载失败：${msg}`);
+      return false;
+    }
+  }
+
+  if (syncChkBooks) {
+    syncChkBooks.addEventListener("change", () => {
+      state.syncBooksEnabled = syncChkBooks.checked;
+      savePersisted(true);
+    });
+  }
+  if (syncPullAllBooksBtn) {
+    syncPullAllBooksBtn.addEventListener("click", async () => {
+      const cloudList = state.library.filter(b => b && b.cloudOnly && b.blobHash);
+      if (!cloudList.length) {
+        showToast("当前所有云端书籍均已缓存到本地");
+        return;
+      }
+      syncPullAllBooksBtn.disabled = true;
+      let okCount = 0;
+      for (let i = 0; i < cloudList.length; i++) {
+        const b = cloudList[i];
+        appendSyncLog(`批量拉取 (${i + 1}/${cloudList.length})：《${b.title}》...`);
+        const ok = await downloadCloudBookOnDemand(b);
+        if (ok) okCount += 1;
+      }
+      syncPullAllBooksBtn.disabled = false;
+      showToast(`批量拉取完成：成功 ${okCount}/${cloudList.length} 本`);
+    });
+  }
+
   async function runCustomServerSync(silent) {
     const baseUrl = (customSyncUrlInput.value || state.customSyncUrl || "").trim().replace(/\/+$/, "");
     const token = (customSyncTokenInput.value || state.customSyncToken || "").trim();
@@ -7135,6 +7959,10 @@ ${renderCol(p1, tab.pageIdx)}
         }
       }
 
+      const blobSyncRes = await uploadLocalBooksToAliyun(baseUrl, token, silent);
+      if (blobSyncRes.uploaded > 0) {
+        appendSyncLog(`本次新上传 ${blobSyncRes.uploaded} 本书本/漫画，去重跳过 ${blobSyncRes.skipped} 本`);
+      }
       const payload = buildSyncPayload();
       let pushRes = await customSyncHttp("PUT", `${baseUrl}/api/v1/snapshot`, token, { baseRev: serverRev, snapshot: payload });
       if (pushRes.status === 409 && pushRes.body) {
@@ -7559,20 +8387,15 @@ ${renderCol(p1, tab.pageIdx)}
   const quickNightBtn = document.getElementById("quick-night-btn");
   if (quickNightBtn) {
     quickNightBtn.addEventListener("click", () => {
-      const nextTheme = state.theme === "theme-dark" ? "theme-sepia" : "theme-dark";
-      state.theme = nextTheme;
-      document.body.className = document.body.className.replace(/theme-\w+/g, "").trim() + " " + nextTheme;
-      document.querySelectorAll("#theme-chips .opt-chip").forEach(c => c.classList.toggle("active", c.getAttribute("data-theme") === nextTheme));
-      quickNightBtn.classList.toggle("active", nextTheme === "theme-dark");
-      quickNightBtn.innerHTML = nextTheme === "theme-dark"
-        ? '<span class="ft-ico">☀️</span><span class="ft-lbl">日间纸张</span>'
-        : '<span class="ft-ico">🌙</span><span class="ft-lbl">夜间模式</span>';
-      savePersisted();
+      state.theme = state.theme === "theme-dark" ? "theme-sepia" : "theme-dark";
+      state.prefsUpdatedAt = Date.now();
+      applyPersistedReaderPrefs();
+      savePersisted(true);
     });
   }
 
   // ==================== v1.3.2 IN-APP VERSION CHECK & CROSS-PLATFORM UPDATER ====================
-  const APP_VERSION = "1.3.9";
+  const APP_VERSION = "1.4.0";
   const UPDATE_REPO = "kxsswd/study-reader";
   const PWA_VERSION_URL = "https://kxsswd.github.io/study-reader/version.json";
   let _latestUpdateInfo = null;
@@ -7612,6 +8435,47 @@ ${renderCol(p1, tab.pageIdx)}
   const updateActionBtn = document.getElementById("update-action-btn");
   const updateCloseBtn = document.getElementById("update-close-btn");
   const updateSkipBtn = document.getElementById("update-skip-btn");
+  const homeUpdateBanner = document.getElementById("home-update-banner");
+  const homeUpdateBadge = document.getElementById("home-update-badge");
+  const homeUpdateTitle = document.getElementById("home-update-title");
+  const homeUpdateSub = document.getElementById("home-update-sub");
+  const homeUpdateNowBtn = document.getElementById("home-update-now-btn");
+  const homeUpdateDismissBtn = document.getElementById("home-update-dismiss-btn");
+  let _homeBannerDismissedVer = "";
+
+  function renderHomeUpdateBanner(remoteVer, notes, show) {
+    if (!homeUpdateBanner) return;
+    if (!show || !remoteVer || state.skippedUpdateVersion === remoteVer || _homeBannerDismissedVer === remoteVer) {
+      homeUpdateBanner.style.display = "none";
+      return;
+    }
+    if (homeUpdateBadge) homeUpdateBadge.textContent = "新版本 v" + remoteVer;
+    if (homeUpdateTitle) homeUpdateTitle.textContent = `发现 StudyReader v${remoteVer}（当前 v${APP_VERSION}）`;
+    const firstLine = String(notes || "").split(/\r?\n/).map(s => s.replace(/^[#>*\-\s]+/, "").trim()).find(Boolean);
+    if (homeUpdateSub) {
+      homeUpdateSub.textContent = firstLine || "支持软件内直接完成下载与安装，完整保留本地书库与阅读进度";
+    }
+    homeUpdateBanner.style.display = "flex";
+  }
+
+  if (homeUpdateNowBtn) {
+    homeUpdateNowBtn.addEventListener("click", () => {
+      updateModal.classList.add("open");
+      if (_latestUpdateInfo && updateActionBtn && updateActionBtn.style.display !== "none" && !updateActionBtn.disabled) {
+        updateActionBtn.click();
+      } else {
+        checkForAppUpdate(false, false);
+      }
+    });
+  }
+  if (homeUpdateDismissBtn) {
+    homeUpdateDismissBtn.addEventListener("click", () => {
+      if (_latestUpdateInfo && _latestUpdateInfo.version) {
+        _homeBannerDismissedVer = String(_latestUpdateInfo.version).replace(/^v/i, "");
+      }
+      if (homeUpdateBanner) homeUpdateBanner.style.display = "none";
+    });
+  }
 
   async function checkForAppUpdate(silent, autoPopup) {
     const plat = detectRuntimePlatform();
@@ -7667,12 +8531,14 @@ ${renderCol(p1, tab.pageIdx)}
         if (plat.id === "windows") updateActionBtn.textContent = "立即更新（软件内下载安装）";
         else if (plat.id === "android") updateActionBtn.textContent = "立即更新（软件内下载并安装）";
         else updateActionBtn.textContent = "立即更新（软件内刷新升级）";
+        renderHomeUpdateBanner(remoteVer, info.notes, true);
         if (autoPopup && state.skippedUpdateVersion !== remoteVer) {
           updateModal.classList.add("open");
         } else if (!silent) {
           showToast(`发现新版本 v${remoteVer}`);
         }
       } else {
+        renderHomeUpdateBanner("", "", false);
         updateStatusMsg.textContent = `当前 v${APP_VERSION} 已是最新版本，无需更新。`;
         updateActionBtn.style.display = "none";
         if (updateCloseBtn) updateCloseBtn.textContent = "关闭";
@@ -7698,6 +8564,7 @@ ${renderCol(p1, tab.pageIdx)}
         const rv = String(_latestUpdateInfo.version).replace(/^v/i, "");
         state.skippedUpdateVersion = rv;
         savePersisted(true);
+        renderHomeUpdateBanner("", "", false);
         showToast(`已跳过 v${rv}，可随时点击右上角版本号手动更新`);
       }
       updateModal.classList.remove("open");
@@ -7891,8 +8758,37 @@ ${renderCol(p1, tab.pageIdx)}
     }, { passive: true });
   })();
 
+  // v1.4.0: Guarantee pending settings flush before app exit / backgrounding
+  window.addEventListener("pagehide", () => savePersisted(true));
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") savePersisted(true);
+  });
+
+  // v1.4.0: Motion Primitives inspired sliding pill indicator for shelf filter tabs
+  (function initFilterPillIndicator() {
+    const wrap = document.getElementById("shelf-filter-pills");
+    if (!wrap) return;
+    const ind = document.createElement("span");
+    ind.className = "filter-pill-indicator";
+    wrap.prepend(ind);
+    wrap.classList.add("has-indicator");
+    function syncIndicator() {
+      const active = wrap.querySelector(".pill-btn.active");
+      if (!active) { ind.style.opacity = "0"; return; }
+      ind.style.width = active.offsetWidth + "px";
+      ind.style.transform = `translateX(${active.offsetLeft}px)`;
+      ind.style.opacity = "1";
+    }
+    wrap.querySelectorAll(".pill-btn").forEach(btn => {
+      btn.addEventListener("click", () => requestAnimationFrame(syncIndicator));
+    });
+    window.addEventListener("resize", () => requestAnimationFrame(syncIndicator));
+    requestAnimationFrame(() => setTimeout(syncIndicator, 60));
+  })();
+
   (async function bootstrapApp() {
     loadPersisted();
+    applyPersistedReaderPrefs();
     const savedBooks = await idbLoadBookMetas();
     const deletedSet = new Set(state.deletedBookIds || []);
     state.library = state.library.filter(b => !deletedSet.has(b.id));

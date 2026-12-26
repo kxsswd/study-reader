@@ -1,4 +1,4 @@
-use base64::{engine::general_purpose::URL_SAFE_NO_PAD, Engine as _};
+use base64::{engine::general_purpose::{STANDARD, URL_SAFE_NO_PAD}, Engine as _};
 use rand::RngCore;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -444,6 +444,7 @@ async fn download_and_run_windows_installer(
         if !launched {
             return Err(format!("无法启动安装程序，请手动运行: {}", dest.to_string_lossy()));
         }
+        std::thread::sleep(std::time::Duration::from_millis(600));
         app.exit(0);
     }
 
@@ -582,6 +583,161 @@ async fn custom_sync_request(
     Ok(CustomSyncHttpResponse { status, body: text })
 }
 
+
+#[derive(Serialize)]
+struct CustomSyncBlobHeadResponse {
+    exists: bool,
+    status: u16,
+    size: u64,
+}
+
+#[derive(Serialize)]
+struct CustomSyncBlobDownloadResponse {
+    status: u16,
+    size: u64,
+    data_b64: String,
+}
+
+#[derive(Serialize, Clone)]
+struct BlobSyncProgressPayload {
+    book_id: String,
+    downloaded: u64,
+    total: u64,
+    percent: u8,
+}
+
+#[tauri::command]
+async fn custom_sync_blob_head(
+    url: String,
+    token: String,
+) -> Result<CustomSyncBlobHeadResponse, String> {
+    let client = reqwest::Client::builder()
+        .user_agent(format!("StudyReader/{}", env!("CARGO_PKG_VERSION")))
+        .build()
+        .map_err(|e| e.to_string())?;
+    let mut req = client.head(url.trim());
+    if !token.trim().is_empty() {
+        req = req.bearer_auth(token.trim());
+    }
+    let resp = req
+        .send()
+        .await
+        .map_err(|e| format!("检查云端书籍失败: {e}"))?;
+    let status = resp.status().as_u16();
+    let size = resp.content_length().unwrap_or(0);
+    Ok(CustomSyncBlobHeadResponse {
+        exists: status == 200,
+        status,
+        size,
+    })
+}
+
+#[tauri::command]
+async fn custom_sync_blob_upload(
+    url: String,
+    token: String,
+    data_b64: String,
+) -> Result<CustomSyncHttpResponse, String> {
+    let bytes = STANDARD
+        .decode(data_b64.trim())
+        .map_err(|e| format!("书籍数据编码无效: {e}"))?;
+    let client = reqwest::Client::builder()
+        .user_agent(format!("StudyReader/{}", env!("CARGO_PKG_VERSION")))
+        .build()
+        .map_err(|e| e.to_string())?;
+    let mut req = client
+        .put(url.trim())
+        .header("Content-Type", "application/octet-stream")
+        .body(bytes);
+    if !token.trim().is_empty() {
+        req = req.bearer_auth(token.trim());
+    }
+    let resp = req
+        .send()
+        .await
+        .map_err(|e| format!("上传书籍到自建服务器失败: {e}"))?;
+    let status = resp.status().as_u16();
+    let body = resp.text().await.unwrap_or_default();
+    Ok(CustomSyncHttpResponse { status, body })
+}
+
+#[tauri::command]
+async fn custom_sync_blob_download(
+    app: tauri::AppHandle,
+    url: String,
+    token: String,
+    book_id: String,
+) -> Result<CustomSyncBlobDownloadResponse, String> {
+    let client = reqwest::Client::builder()
+        .user_agent(format!("StudyReader/{}", env!("CARGO_PKG_VERSION")))
+        .build()
+        .map_err(|e| e.to_string())?;
+    let mut req = client.get(url.trim());
+    if !token.trim().is_empty() {
+        req = req.bearer_auth(token.trim());
+    }
+    let mut resp = req
+        .send()
+        .await
+        .map_err(|e| format!("从自建服务器下载书籍失败: {e}"))?;
+    let status = resp.status().as_u16();
+    if status != 200 {
+        return Ok(CustomSyncBlobDownloadResponse {
+            status,
+            size: 0,
+            data_b64: String::new(),
+        });
+    }
+    let total = resp.content_length().unwrap_or(0);
+    let mut buf: Vec<u8> = if total > 0 && total <= 220 * 1024 * 1024 {
+        Vec::with_capacity(total as usize)
+    } else {
+        Vec::new()
+    };
+    let mut downloaded: u64 = 0;
+    let mut last_pct: u8 = 0;
+    while let Some(chunk) = resp
+        .chunk()
+        .await
+        .map_err(|e| format!("读取书籍下载流失败: {e}"))?
+    {
+        buf.extend_from_slice(&chunk);
+        downloaded += chunk.len() as u64;
+        let pct = if total > 0 {
+            ((downloaded.saturating_mul(100)) / total).min(100) as u8
+        } else {
+            0
+        };
+        if pct != last_pct {
+            last_pct = pct;
+            let _ = app.emit(
+                "blob-sync-progress",
+                BlobSyncProgressPayload {
+                    book_id: book_id.clone(),
+                    downloaded,
+                    total,
+                    percent: pct,
+                },
+            );
+        }
+    }
+    let _ = app.emit(
+        "blob-sync-progress",
+        BlobSyncProgressPayload {
+            book_id,
+            downloaded,
+            total: total.max(downloaded),
+            percent: 100,
+        },
+    );
+    let data_b64 = STANDARD.encode(&buf);
+    Ok(CustomSyncBlobDownloadResponse {
+        status,
+        size: downloaded,
+        data_b64,
+    })
+}
+
 #[tauri::command]
 fn open_external_url(app: tauri::AppHandle, url: String) -> Result<(), String> {
     app.opener()
@@ -606,6 +762,9 @@ pub fn run() {
             download_and_run_windows_installer,
             download_android_apk_in_app,
             custom_sync_request,
+            custom_sync_blob_head,
+            custom_sync_blob_upload,
+            custom_sync_blob_download,
             open_external_url
         ])
         .run(tauri::generate_context!())

@@ -1,6 +1,6 @@
 {
-  "version": "1.3.9",
-  "notes": "StudyReader v1.3.9：新增阿里云/自建服务器多端同步（支持阅读进度按最新时间合并、书签/标注/小书架/密码本智能合并，Windows/Android 原生直连无跨域限制，iPhone 可直接访问同源网页免域名备案）。",
+  "version": "1.4.0",
+  "notes": "v1.4.0: 修复排版/主题退出重置；新增阿里云书本与漫画本体跨端同步（流式防OOM+SHA-256去重+按需下载）；首页新增新版本醒目提示横幅与原生微交互动效。",
   "release_url": "https://github.com/kxsswd/study-reader/releases/latest",
   "windows_exe": "",
   "android_apk": "",
