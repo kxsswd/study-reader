@@ -32,43 +32,60 @@
   --reader-ink: #2C2419;
   --reader-mute: #756651;
   --reader-border: #DDD0B6;
-  --reader-font: var(--font-serif);
-  --reader-size: 16px;
-  --reader-lh: 1.70;
+  --reader-font: var(--font-sans);
+  --reader-size: 20px;
+  --reader-lh: 1.88;
+  --reader-para-gap: 0.95em;
   --manga-filter: none;
 }
 
 body.theme-white {
-  --reader-bg: #ECEFF2;
-  --reader-page: #FFFFFF;
-  --reader-ink: #171B1E;
-  --reader-mute: #667078;
-  --reader-border: #E2E6EA;
+  --reader-bg: #F6F6F6;
+  --reader-page: #F6F6F6;
+  --reader-ink: #222222;
+  --reader-mute: #8A8A8E;
+  --reader-border: #EAEAEA;
   --manga-filter: none;
 }
 body.theme-sepia {
-  --reader-bg: #E7DCC7;
-  --reader-page: #F9F3E4;
+  --reader-bg: #E6DBC6;
+  --reader-page: #EFE6D5;
   --reader-ink: #2E251A;
   --reader-mute: #766650;
-  --reader-border: #DCD0B7;
+  --reader-border: #D8CBB2;
   --manga-filter: sepia(0.22) brightness(0.98);
 }
+body.theme-wood {
+  --reader-bg: #F2D8B0;
+  --reader-page: #F6E2C2;
+  --reader-ink: #342516;
+  --reader-mute: #7E6244;
+  --reader-border: #E5C69A;
+  --manga-filter: sepia(0.28) brightness(0.97);
+}
 body.theme-green {
-  --reader-bg: #D9E4DB;
-  --reader-page: #EDF4EE;
-  --reader-ink: #1C2C21;
-  --reader-mute: #576D5E;
-  --reader-border: #CAD9CE;
+  --reader-bg: #DCEAD5;
+  --reader-page: #E5F0DF;
+  --reader-ink: #1F2E22;
+  --reader-mute: #5D7261;
+  --reader-border: #C9DBC1;
   --manga-filter: sepia(0.1) hue-rotate(55deg) saturate(0.85);
 }
 body.theme-dark {
-  --reader-bg: #101316;
-  --reader-page: #1A1F24;
-  --reader-ink: #DDE3E8;
-  --reader-mute: #8D98A2;
-  --reader-border: #2B333B;
-  --manga-filter: invert(0.9) hue-rotate(180deg) brightness(0.92);
+  --reader-bg: #1E1E20;
+  --reader-page: #1E1E20;
+  --reader-ink: #CECECE;
+  --reader-mute: #7A7A80;
+  --reader-border: #2C2C30;
+  --manga-filter: invert(0.9) hue-rotate(180deg) brightness(0.90);
+}
+body.theme-oled {
+  --reader-bg: #000000;
+  --reader-page: #000000;
+  --reader-ink: #B8B8BC;
+  --reader-mute: #66666A;
+  --reader-border: #1C1C1E;
+  --manga-filter: invert(0.92) hue-rotate(180deg) brightness(0.84);
 }
 
 * { box-sizing: border-box; }
@@ -2810,6 +2827,365 @@ body.theme-green { --reader-mute: #4E6455; }
       }
     }
 
+
+    /* ==================== v1.4.1: Clean Qidian-Style Typography, 6 Swatches, Float TTS & Drawer ==================== */
+    .eye-care-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9998;
+      background: rgba(255, 198, 105, 0.15);
+      mix-blend-mode: multiply;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+    body.eye-care-on .eye-care-overlay { opacity: 1; }
+    body.theme-dark.eye-care-on .eye-care-overlay,
+    body.theme-oled.eye-care-on .eye-care-overlay {
+      mix-blend-mode: normal;
+      background: rgba(255, 178, 72, 0.08);
+    }
+
+    /* Clean flat reading typography matching reference screenshots */
+    .page-col p, .scroll-para {
+      text-indent: 2em;
+      margin: 0 0 var(--reader-para-gap, 0.95em) 0 !important;
+      line-height: var(--reader-lh, 1.88) !important;
+      font-size: var(--reader-size, 20px) !important;
+      letter-spacing: 0.02em;
+    }
+    .page-col h2.chapter-title, .scroll-chapter-title {
+      font-size: calc(var(--reader-size, 20px) + 5px) !important;
+      font-weight: 700 !important;
+      text-align: left !important;
+      line-height: 1.38 !important;
+      margin: 4px 0 22px 0 !important;
+      letter-spacing: 0.01em;
+      color: var(--reader-ink);
+    }
+    body.theme-white .book-spread,
+    body.theme-dark .book-spread,
+    body.theme-oled .book-spread {
+      box-shadow: none !important;
+      border-color: transparent !important;
+    }
+    .book-spread.single-mode {
+      max-width: 740px;
+      padding: 26px 22px 40px !important;
+    }
+    @media (max-width: 680px) {
+      .book-spread.single-mode {
+        padding: 36px 20px 44px !important;
+      }
+    }
+
+    /* Immersive top minimal book title bar */
+    .immersive-top-bar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 30px;
+      padding: 0 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--reader-mute);
+      background: transparent;
+      z-index: 12;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+    }
+    .immersive-top-bar .imm-book-back {
+      pointer-events: auto;
+      background: none;
+      border: none;
+      color: inherit;
+      font-size: 12px;
+      padding: 4px 6px 4px 0;
+      cursor: pointer;
+      max-width: 70%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .reader-view.hud-visible .immersive-top-bar { opacity: 0; pointer-events: none; }
+
+    /* Immersive bottom status bar: left page+pct, right clock (matching reference IMG_4326) */
+    .immersive-status-bar {
+      flex-direction: row-reverse !important;
+      padding: 0 18px !important;
+      font-size: 11.5px !important;
+      color: var(--reader-mute) !important;
+      opacity: 0.85;
+    }
+
+    /* Floating circular TTS "听" button at bottom-right */
+    .float-tts-btn {
+      position: absolute;
+      right: 18px;
+      bottom: 44px;
+      z-index: 18;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(58, 58, 62, 0.86);
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.24);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease, opacity 0.22s ease;
+    }
+    .float-tts-btn:active { transform: scale(0.92); }
+    .float-tts-btn.speaking {
+      background: #D63B3B;
+      box-shadow: 0 0 0 6px rgba(214, 59, 59, 0.22), 0 6px 18px rgba(214, 59, 59, 0.36);
+    }
+    .float-tts-btn.hidden-float { display: none !important; }
+    .reader-view.hud-visible .float-tts-btn { bottom: 138px; }
+
+    /* Qidian-style bottom settings sheet (typo-popover upgrade) */
+    .typo-popover {
+      width: min(440px, calc(100vw - 20px)) !important;
+      padding: 16px 16px 14px !important;
+      border-radius: 22px !important;
+      gap: 13px !important;
+    }
+    .sr-setting-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .sr-setting-lbl {
+      font-size: 12.5px;
+      color: var(--reader-mute);
+      min-width: 30px;
+      flex-shrink: 0;
+      font-weight: 600;
+    }
+    .sr-stepper-capsule {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      flex: 1;
+      height: 38px;
+      border-radius: 999px;
+      background: rgba(128, 128, 134, 0.14);
+      padding: 3px;
+    }
+    .sr-step-btn {
+      width: 44px;
+      height: 32px;
+      border-radius: 999px;
+      border: none;
+      background: rgba(255, 255, 255, 0.88);
+      color: #222;
+      font-size: 18px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    }
+    body.theme-dark .sr-step-btn, body.theme-oled .sr-step-btn {
+      background: rgba(255, 255, 255, 0.14);
+      color: #f0f0f2;
+    }
+    .sr-step-val {
+      font-size: 14px;
+      font-weight: 700;
+      min-width: 40px;
+      text-align: center;
+      color: var(--reader-ink);
+    }
+    .sr-pill-action {
+      height: 38px;
+      padding: 0 13px;
+      border-radius: 999px;
+      border: 1px solid var(--reader-border);
+      background: rgba(128, 128, 134, 0.12);
+      color: var(--reader-ink);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .sr-pill-action.active {
+      border-color: #D63B3B;
+      color: #D63B3B;
+      background: rgba(214, 59, 59, 0.10);
+    }
+    .sr-switch-lbl {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      color: var(--reader-ink);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .theme-dots-row {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+      align-items: center;
+      justify-items: center;
+    }
+    .theme-dot-btn {
+      position: relative;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 2px solid rgba(128, 128, 134, 0.28);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 0;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease;
+    }
+    .theme-dot-btn:active { transform: scale(0.92); }
+    .theme-dot-btn.active {
+      border-color: #D63B3B !important;
+      box-shadow: 0 0 0 2px rgba(214, 59, 59, 0.22);
+    }
+    .theme-dot-btn.active::after {
+      content: "✓";
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      font-weight: 800;
+      color: #D63B3B;
+    }
+    .theme-dot-btn .td-tag {
+      position: absolute;
+      bottom: -3px;
+      padding: 1px 5px;
+      border-radius: 999px;
+      font-size: 9px;
+      line-height: 1.25;
+      color: #fff;
+      white-space: nowrap;
+    }
+    .sr-quick-pills {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+    }
+    .sr-quick-pill {
+      min-height: 36px;
+      border-radius: 999px;
+      border: 1px solid var(--reader-border);
+      background: rgba(128, 128, 134, 0.12);
+      color: var(--reader-ink);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 6px;
+      white-space: nowrap;
+    }
+    .sr-quick-pill.active {
+      border-color: #D63B3B;
+      color: #D63B3B;
+      background: rgba(214, 59, 59, 0.10);
+    }
+    .font-spacing-subpanel {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      padding: 10px 11px;
+      border-radius: 14px;
+      background: rgba(128, 128, 134, 0.09);
+      border: 1px solid var(--reader-border);
+    }
+    .font-spacing-subpanel.open { display: flex; }
+
+    /* Directory drawer upgrades (matching reference IMG_4324) */
+    .drawer-header-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      border-bottom: 1px solid var(--reader-border);
+      padding-right: 10px;
+    }
+    .drawer-header-bar .drawer-tabs {
+      flex: 1;
+      border-bottom: none !important;
+    }
+    .drawer-tab.active {
+      color: #D63B3B !important;
+      position: relative;
+    }
+    .drawer-tab.active::after {
+      content: "";
+      position: absolute;
+      bottom: 2px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 18px;
+      height: 3px;
+      border-radius: 999px;
+      background: #D63B3B;
+    }
+    .drawer-jump-edge-btn {
+      flex-shrink: 0;
+      border: none;
+      background: rgba(128, 128, 134, 0.12);
+      color: var(--reader-ink);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 5px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .drawer-book-heading {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--reader-ink);
+      padding: 4px 2px 10px;
+      border-bottom: 1px solid var(--reader-border);
+      margin-bottom: 8px;
+    }
+    .toc-row-btn {
+      display: flex;
+      align-items: center;
+      width: 100%;
+      min-height: 48px;
+      padding: 10px 8px;
+      border: none;
+      border-bottom: 1px solid var(--reader-border);
+      background: transparent;
+      color: var(--reader-ink);
+      font-size: 14px;
+      text-align: left;
+      cursor: pointer;
+      line-height: 1.4;
+    }
+    .toc-row-btn.toc-active {
+      color: #D63B3B !important;
+      font-weight: 700;
+      background: rgba(214, 59, 59, 0.06);
+      border-radius: 8px;
+    }
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@zip.js/zip.js@2.7.29/dist/zip-no-worker.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
@@ -2906,42 +3282,69 @@ body.theme-green { --reader-mute: #4E6455; }
       </div>
 
       <div class="typo-popover" id="typo-popover">
-        <div class="typo-row">
-          <div class="typo-label"><span>纸张主题（小说与漫画统一）</span></div>
-          <div class="chip-grid-4" id="theme-chips">
-            <button class="opt-chip" data-theme="theme-white" type="button">素白</button>
-            <button class="opt-chip active" data-theme="theme-sepia" type="button">羊皮纸</button>
-            <button class="opt-chip" data-theme="theme-green" type="button">护眼绿</button>
-            <button class="opt-chip" data-theme="theme-dark" type="button">深夜黑</button>
+        <div class="sr-setting-row">
+          <span class="sr-setting-lbl">亮度</span>
+          <input type="range" id="brightness-range" min="50" max="100" step="5" value="100" style="flex:1;">
+          <span id="brightness-val" style="font-size:11.5px; color:var(--reader-mute); min-width:34px; text-align:right;">100%</span>
+          <button class="sr-pill-action" id="brightness-reset-btn" type="button" style="height:30px; padding:0 9px; font-size:11.5px;">还原</button>
+          <label class="sr-switch-lbl"><input type="checkbox" id="eyecare-toggle-chk"><span>护眼</span></label>
+        </div>
+
+        <div class="sr-setting-row">
+          <span class="sr-setting-lbl">字号</span>
+          <div class="sr-stepper-capsule">
+            <button class="sr-step-btn" id="font-dec-btn" type="button" aria-label="减小字号">−</button>
+            <span class="sr-step-val" id="font-size-val">20px</span>
+            <button class="sr-step-btn" id="font-inc-btn" type="button" aria-label="增大字号">+</button>
+          </div>
+          <button class="sr-pill-action" id="font-spacing-toggle-btn" type="button">字体与间距 ›</button>
+        </div>
+
+        <div class="font-spacing-subpanel" id="font-spacing-subpanel">
+          <div class="typo-row">
+            <div class="typo-label"><span>字体选择</span></div>
+            <div class="chip-grid" id="font-chips">
+              <button class="opt-chip active" data-font="sans" type="button">黑体（默认）</button>
+              <button class="opt-chip" data-font="serif" type="button">思源宋体</button>
+              <button class="opt-chip" data-font="kai" type="button">楷体风格</button>
+              <button class="opt-chip" data-font="mono" type="button">等宽字体</button>
+            </div>
+          </div>
+          <div class="typo-row">
+            <div class="typo-label"><span>精细字号</span></div>
+            <input type="range" id="font-size-range" min="14" max="30" step="1" value="20">
+          </div>
+          <div class="typo-row">
+            <div class="typo-label"><span>行间距</span><span id="line-height-val">1.88</span></div>
+            <input type="range" id="line-height-range" min="1.40" max="2.30" step="0.04" value="1.88">
+          </div>
+          <div class="typo-row">
+            <div class="typo-label"><span>段间距</span><span id="para-spacing-val">0.95em</span></div>
+            <input type="range" id="para-spacing-range" min="0.40" max="1.60" step="0.05" value="0.95">
+          </div>
+          <div class="typo-row">
+            <div class="typo-label"><span>翻页方式</span></div>
+            <div class="chip-grid" id="page-turn-chips">
+              <button class="opt-chip active" data-turn-mode="curl" type="button">仿真翻页</button>
+              <button class="opt-chip" data-turn-mode="none" type="button">无动画直切</button>
+            </div>
           </div>
         </div>
-        <div class="typo-row">
-          <div class="typo-label"><span>字体选择</span></div>
-          <div class="chip-grid" id="font-chips">
-            <button class="opt-chip active" data-font="serif" type="button">思源宋体</button>
-            <button class="opt-chip" data-font="sans" type="button">思源黑体</button>
-            <button class="opt-chip" data-font="kai" type="button">楷体风格</button>
-            <button class="opt-chip" data-font="mono" type="button">等宽字体</button>
-          </div>
+
+        <div class="theme-dots-row" id="theme-chips">
+          <button class="opt-chip theme-dot-btn active" data-theme="theme-white" type="button" style="background:#F6F6F6;" title="素白"></button>
+          <button class="opt-chip theme-dot-btn" data-theme="theme-dark" type="button" style="background:#2A2A2D;" title="夜间"><span class="td-tag" style="background:#3A3A40;">夜间</span></button>
+          <button class="opt-chip theme-dot-btn" data-theme="theme-oled" type="button" style="background:#000000;" title="省电纯黑"><span class="td-tag" style="background:#0E9AA7;">省电</span></button>
+          <button class="opt-chip theme-dot-btn" data-theme="theme-green" type="button" style="background:#DCEAD5;" title="护眼绿"><span class="td-tag" style="background:#56A846;">护眼</span></button>
+          <button class="opt-chip theme-dot-btn" data-theme="theme-sepia" type="button" style="background:#E6DBC6;" title="羊皮纸"></button>
+          <button class="opt-chip theme-dot-btn" data-theme="theme-wood" type="button" style="background:#F2D8B0;" title="暖木"></button>
         </div>
-        <div class="typo-row">
-          <div class="typo-label"><span>字号大小</span><span id="font-size-val">16px</span></div>
-          <input type="range" id="font-size-range" min="12" max="26" step="1" value="16">
-        </div>
-        <div class="typo-row">
-          <div class="typo-label"><span>行间距</span><span id="line-height-val">1.70</span></div>
-          <input type="range" id="line-height-range" min="1.35" max="2.2" step="0.05" value="1.70">
-        </div>
-        <div class="typo-row">
-          <div class="typo-label"><span>画面亮度</span><span id="brightness-val">100%</span></div>
-          <input type="range" id="brightness-range" min="55" max="100" step="5" value="100">
-        </div>
-        <div class="typo-row">
-          <div class="typo-label"><span>翻页效果</span></div>
-          <div class="chip-grid" id="page-turn-chips">
-            <button class="opt-chip active" data-turn-mode="curl" type="button">仿真翻页</button>
-            <button class="opt-chip" data-turn-mode="none" type="button">无动画直切</button>
-          </div>
+
+        <div class="sr-quick-pills">
+          <button class="sr-quick-pill" id="quick-turn-mode-btn" type="button">翻页方式</button>
+          <button class="sr-quick-pill" id="quick-scroll-pill-btn" type="button">上下滚屏</button>
+          <button class="sr-quick-pill" id="quick-dual-pill-btn" type="button">双页模式</button>
+          <button class="sr-quick-pill" id="quick-float-tts-btn" type="button">悬浮听书</button>
         </div>
       </div>
 
@@ -2954,16 +3357,24 @@ body.theme-green { --reader-mute: #4E6455; }
           <span class="page-turn-arrow">›</span>
         </div>
 
+        <div class="immersive-top-bar" id="immersive-top-bar">
+          <button class="imm-book-back" id="imm-book-back-btn" type="button">‹ 木案阅读</button>
+          <span id="imm-top-chapter"></span>
+        </div>
         <div class="reader-canvas-wrap" id="reader-canvas-wrap"></div>
+        <button class="float-tts-btn" id="float-tts-btn" type="button" title="一键听书">听</button>
         <div class="page-turn-overlay" id="page-turn-overlay"></div>
         <div class="edge-back-pill" id="edge-back-pill">← 返回书架</div>
 
         <aside class="side-drawer" id="side-drawer">
-          <div class="drawer-tabs" id="drawer-tabs">
-            <button class="drawer-tab active" data-dtab="toc" type="button">目录</button>
-            <button class="drawer-tab" data-dtab="bookmarks" type="button">书签</button>
-            <button class="drawer-tab" data-dtab="notes" type="button">笔记</button>
-            <button class="drawer-tab" data-dtab="search" type="button">搜词/生词</button>
+          <div class="drawer-header-bar">
+            <div class="drawer-tabs" id="drawer-tabs">
+              <button class="drawer-tab active" data-dtab="toc" type="button">目录</button>
+              <button class="drawer-tab" data-dtab="bookmarks" type="button">书签</button>
+              <button class="drawer-tab" data-dtab="notes" type="button">笔记</button>
+              <button class="drawer-tab" data-dtab="search" type="button">生词</button>
+            </div>
+            <button class="drawer-jump-edge-btn" id="drawer-scroll-toggle-btn" type="button">↓ 去底部</button>
           </div>
           <div class="drawer-content" id="drawer-content"></div>
         </aside>
@@ -2981,16 +3392,16 @@ body.theme-green { --reader-mute: #4E6455; }
           <span id="page-indicator">1 / 1</span>
         </div>
         <div class="reader-footer-row1">
-          <button class="tool-btn footer-step-btn" id="prev-page-btn" type="button">上一页</button>
+          <button class="tool-btn footer-step-btn" id="prev-page-btn" type="button">‹ 上一页</button>
           <div class="reader-progress-wrap">
             <input type="range" id="reader-progress-slider" min="0" max="0" step="1" value="0" title="拖动快速跳转进度">
             <span id="progress-pct-label" style="font-family:var(--font-mono); font-size:12px; font-weight:600; min-width:36px; text-align:right;">0%</span>
           </div>
-          <button class="tool-btn footer-step-btn" id="next-page-btn" type="button">下一页</button>
+          <button class="tool-btn footer-step-btn" id="next-page-btn" type="button">下一页 ›</button>
         </div>
         <div class="reader-footer-row2">
           <button class="footer-tab-btn" id="drawer-toggle-btn" type="button"><span class="ft-ico">📑</span><span class="ft-lbl">目录笔记</span></button>
-          <button class="footer-tab-btn" id="typo-toggle-btn" type="button"><span class="ft-ico">Aa</span><span class="ft-lbl">排版主题</span></button>
+          <button class="footer-tab-btn" id="typo-toggle-btn" type="button"><span class="ft-ico">⚙</span><span class="ft-lbl">设置</span></button>
           <button class="footer-tab-btn" id="scroll-mode-btn" type="button"><span class="ft-ico">📖</span><span class="ft-lbl">翻页模式</span></button>
           <button class="footer-tab-btn" id="quick-night-btn" type="button"><span class="ft-ico">🌙</span><span class="ft-lbl">夜间模式</span></button>
           <button class="footer-tab-btn hide-sm" id="layout-toggle-btn" type="button"><span class="ft-ico">🗐</span><span class="ft-lbl">双页跨页</span></button>
@@ -3295,6 +3706,7 @@ body.theme-green { --reader-mute: #4E6455; }
 </div>
 <div class="drop-overlay" id="drop-overlay">松手即可快速导入本地书籍或漫画</div>
 <div class="toast" id="toast"></div>
+<div class="eye-care-overlay" id="eye-care-overlay"></div>
 
 <script>
 (() => {
@@ -3588,10 +4000,14 @@ body.theme-green { --reader-mute: #4E6455; }
     dualPage: true,
     pageTurnMode: "curl",
     mangaRtl: true,
-    theme: "theme-sepia",
-    font: "serif",
-    fontSize: 16,
-    lineHeight: 1.70,
+    theme: "theme-white",
+    font: "sans",
+    fontSize: 20,
+    lineHeight: 1.88,
+    paraSpacing: 0.95,
+    eyeCare: false,
+    showFloatTts: true,
+    prefsPresetVersion: "1.4.1",
     drawerOpen: false,
     drawerTab: "toc",
     annotations: [],
@@ -3666,11 +4082,26 @@ body.theme-green { --reader-mute: #4E6455; }
         if (typeof parsed.skippedUpdateVersion === "string") state.skippedUpdateVersion = parsed.skippedUpdateVersion;
         if (typeof parsed.syncBooksEnabled === "boolean") state.syncBooksEnabled = parsed.syncBooksEnabled;
         if (typeof parsed.prefsUpdatedAt === "number") state.prefsUpdatedAt = parsed.prefsUpdatedAt;
-        // v1.4.0: Restore ALL typography & appearance preferences on startup
-        if (typeof parsed.theme === "string" && /^theme-[a-z0-9-]+$/i.test(parsed.theme)) state.theme = parsed.theme;
-        if (typeof parsed.font === "string" && ["serif", "sans", "kai", "mono"].includes(parsed.font)) state.font = parsed.font;
-        if (typeof parsed.fontSize === "number" && parsed.fontSize >= 12 && parsed.fontSize <= 32) state.fontSize = parsed.fontSize;
-        if (typeof parsed.lineHeight === "number" && parsed.lineHeight >= 1.2 && parsed.lineHeight <= 2.6) state.lineHeight = parsed.lineHeight;
+        // v1.4.1: Auto-switch once to new clean Qidian defaults on first upgrade, then persist user choices
+        if (parsed.prefsPresetVersion === "1.4.1") {
+          state.prefsPresetVersion = "1.4.1";
+          if (typeof parsed.theme === "string" && /^theme-[a-z0-9-]+$/i.test(parsed.theme)) state.theme = parsed.theme;
+          if (typeof parsed.font === "string" && ["serif", "sans", "kai", "mono"].includes(parsed.font)) state.font = parsed.font;
+          if (typeof parsed.fontSize === "number" && parsed.fontSize >= 12 && parsed.fontSize <= 32) state.fontSize = parsed.fontSize;
+          if (typeof parsed.lineHeight === "number" && parsed.lineHeight >= 1.2 && parsed.lineHeight <= 2.6) state.lineHeight = parsed.lineHeight;
+          if (typeof parsed.paraSpacing === "number" && parsed.paraSpacing >= 0.3 && parsed.paraSpacing <= 2.0) state.paraSpacing = parsed.paraSpacing;
+          if (typeof parsed.eyeCare === "boolean") state.eyeCare = parsed.eyeCare;
+          if (typeof parsed.showFloatTts === "boolean") state.showFloatTts = parsed.showFloatTts;
+        } else {
+          state.prefsPresetVersion = "1.4.1";
+          state.theme = "theme-white";
+          state.font = "sans";
+          state.fontSize = 20;
+          state.lineHeight = 1.88;
+          state.paraSpacing = 0.95;
+          state.eyeCare = false;
+          state.showFloatTts = true;
+        }
         if (typeof parsed.dualPage === "boolean") state.dualPage = parsed.dualPage;
         if (typeof parsed.mangaRtl === "boolean") state.mangaRtl = parsed.mangaRtl;
         if (typeof parsed.scrollMode === "boolean") state.scrollMode = parsed.scrollMode;
@@ -3709,10 +4140,14 @@ body.theme-green { --reader-mute: #4E6455; }
           skippedUpdateVersion: state.skippedUpdateVersion,
           syncBooksEnabled: state.syncBooksEnabled,
           prefsUpdatedAt: state.prefsUpdatedAt,
+          prefsPresetVersion: "1.4.1",
           theme: state.theme,
           font: state.font,
           fontSize: state.fontSize,
           lineHeight: state.lineHeight,
+          paraSpacing: state.paraSpacing,
+          eyeCare: state.eyeCare,
+          showFloatTts: state.showFloatTts,
           dualPage: state.dualPage,
           mangaRtl: state.mangaRtl,
           scrollMode: state.scrollMode,
@@ -5985,6 +6420,94 @@ body.theme-green { --reader-mute: #4E6455; }
     return true;
   }
 
+
+  // ==================== v1.4.1 CROSS-DEVICE PROGRESS SYNC HELPERS (4-BUG FIX) ====================
+  function normalizeBookSyncKey(title, format) {
+    const cleanTitle = String(title || "").trim().toLowerCase().replace(/[\s\u3000《》【】\[\]()（）·._-]+/g, "");
+    const cleanFmt = String(format || "TXT").trim().toUpperCase();
+    return cleanTitle ? `${cleanTitle}::${cleanFmt}` : "";
+  }
+
+  function getBookSyncKey(book) {
+    if (!book) return "";
+    if (book.blobHash) return "hash:" + String(book.blobHash).toLowerCase();
+    return normalizeBookSyncKey(book.title, book.format);
+  }
+
+  function findBestReadingPosition(book) {
+    if (!book || !state.readingPositions) return null;
+    const direct = state.readingPositions[book.id] || null;
+    const targetHash = book.blobHash ? String(book.blobHash).toLowerCase() : "";
+    const targetKey = normalizeBookSyncKey(book.title, book.format);
+    let best = direct;
+    let bestTs = direct ? Number(direct.lastReadAt || 0) : -1;
+    for (const [k, pos] of Object.entries(state.readingPositions)) {
+      if (!pos || typeof pos !== "object") continue;
+      const sameId = (k === book.id);
+      const sameHash = Boolean(targetHash && pos.blobHash && String(pos.blobHash).toLowerCase() === targetHash);
+      const sameKey = Boolean(targetKey && (
+        pos.syncKey === targetKey ||
+        normalizeBookSyncKey(pos.title, pos.format) === targetKey
+      ));
+      if (sameId || sameHash || sameKey) {
+        const ts = Number(pos.lastReadAt || 0);
+        if (ts > bestTs) {
+          bestTs = ts;
+          best = pos;
+        }
+      }
+    }
+    return best;
+  }
+
+  function applyReadingPositionsToLibraryAndTabs(fromRemoteSync) {
+    if (!state.readingPositions || typeof state.readingPositions !== "object") return false;
+    let activeTabUpdated = false;
+    for (const book of state.library) {
+      const pos = findBestReadingPosition(book);
+      if (!pos) continue;
+      // Mirror onto local book.id so future lookups & shelf sort are instant
+      const curDirect = state.readingPositions[book.id];
+      if (!curDirect || Number(pos.lastReadAt || 0) > Number(curDirect.lastReadAt || 0)) {
+        state.readingPositions[book.id] = Object.assign({}, pos, {
+          syncKey: pos.syncKey || normalizeBookSyncKey(book.title, book.format),
+          blobHash: book.blobHash || pos.blobHash || "",
+          title: book.title,
+          format: book.format
+        });
+      }
+      if (typeof pos.progress === "number" && pos.progress >= 0) {
+        book.progress = Math.max(0, Math.min(100, Math.round(pos.progress)));
+      }
+    }
+    // Hot-update already-open tabs so remote progress is NEVER clobbered by stale open tabs
+    for (const tab of state.tabs) {
+      const book = getBook(tab.bookId);
+      if (!book) continue;
+      const pos = findBestReadingPosition(book);
+      if (!pos) continue;
+      const remoteTs = Number(pos.lastReadAt || 0);
+      if (remoteTs > Number(tab.lastSyncedAt || 0)) {
+        const changed = (tab.volIdx !== (pos.volIdx || 0))
+          || ((tab.chapterIdx || 0) !== (pos.chapterIdx || 0))
+          || ((tab.pageIdx || 0) !== (pos.pageIdx || 0));
+        tab.volIdx = Number(pos.volIdx || 0);
+        tab.chapterIdx = Number(pos.chapterIdx || 0);
+        tab.pageIdx = Number(pos.pageIdx || 0);
+        if (typeof pos.pageRatio === "number" && isFinite(pos.pageRatio)) {
+          tab.pendingPageRatio = Math.max(0, Math.min(1, pos.pageRatio));
+        }
+        tab.lastSyncedAt = remoteTs;
+        if (changed && tab.tabId === state.activeTabId) activeTabUpdated = true;
+      }
+    }
+    if (fromRemoteSync && activeTabUpdated && state.view === "reader") {
+      renderReader(true);
+      showToast("已同步至最新跨端阅读进度");
+    }
+    return activeTabUpdated;
+  }
+
   async function openBookInReader(bookId, volIdx) {
     const book = getBook(bookId);
     if (!book) return;
@@ -6021,15 +6544,32 @@ body.theme-green { --reader-mute: #4E6455; }
       return;
     }
 
-    const savedPos = state.readingPositions[bookId];
-    const startPage = (savedPos && savedPos.volIdx === volIdx) ? (savedPos.pageIdx || 0) : 0;
-    const startCh = (savedPos && savedPos.volIdx === volIdx) ? (savedPos.chapterIdx || 0) : 0;
-    const existing = state.tabs.find(t => t.bookId === bookId && t.volIdx === volIdx);
+    const savedPos = findBestReadingPosition(book);
+    const effectiveVolIdx = (savedPos && typeof savedPos.volIdx === "number" && book.volumes[savedPos.volIdx]) ? savedPos.volIdx : volIdx;
+    const startPage = (savedPos && savedPos.volIdx === effectiveVolIdx) ? (savedPos.pageIdx || 0) : 0;
+    const startCh = (savedPos && savedPos.volIdx === effectiveVolIdx) ? (savedPos.chapterIdx || 0) : 0;
+    const startRatio = (savedPos && savedPos.volIdx === effectiveVolIdx && typeof savedPos.pageRatio === "number") ? savedPos.pageRatio : null;
+    const savedTs = savedPos ? Number(savedPos.lastReadAt || 0) : 0;
+    const existing = state.tabs.find(t => t.bookId === bookId && t.volIdx === effectiveVolIdx);
     if (existing) {
+      if (savedTs > Number(existing.lastSyncedAt || 0)) {
+        existing.chapterIdx = startCh;
+        existing.pageIdx = startPage;
+        if (startRatio !== null) existing.pendingPageRatio = startRatio;
+        existing.lastSyncedAt = savedTs;
+      }
       state.activeTabId = existing.tabId;
     } else {
       const tabId = "tab_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
-      state.tabs.push({ tabId, bookId, volIdx, chapterIdx: startCh, pageIdx: startPage });
+      state.tabs.push({
+        tabId,
+        bookId,
+        volIdx: effectiveVolIdx,
+        chapterIdx: startCh,
+        pageIdx: startPage,
+        pendingPageRatio: startRatio,
+        lastSyncedAt: savedTs
+      });
       state.activeTabId = tabId;
     }
     openTabCountEl.textContent = String(state.tabs.length);
@@ -6149,7 +6689,7 @@ body.theme-green { --reader-mute: #4E6455; }
     return html;
   }
 
-  async function renderReader() {
+  async function renderReader(skipTimestampBump) {
     openTabCountEl.textContent = String(state.tabs.length);
     const tab = getActiveTab();
     if (!tab) { setView("study"); return; }
@@ -6300,15 +6840,42 @@ ${renderCol(p1, tab.pageIdx)}
       }
     }
 
-    // Save reading progress & last position
+    // v1.4.1: Resolve cross-screen pageRatio once total pages on this viewport is known
+    if (typeof tab.pendingPageRatio === "number" && total > 0) {
+      const targetIdx = Math.max(0, Math.min(total - 1, Math.round(tab.pendingPageRatio * Math.max(0, total - 1))));
+      tab.pendingPageRatio = null;
+      if (targetIdx !== tab.pageIdx) {
+        tab.pageIdx = targetIdx;
+        return renderReader(true);
+      }
+    }
+
+    // Save reading progress & last position with syncKey + pageRatio + exact percentage
     const isLazy = Boolean((vol.isLazyEpub && vol.spine && vol.spine.length) || (vol.isLazyTxt && vol.txtChapters && vol.txtChapters.length));
     const totalCh = vol.isLazyEpub ? (vol.spine || []).length : (vol.isLazyTxt ? (vol.txtChapters || []).length : 1);
     const curCh = isLazy ? (tab.chapterIdx || 0) : 0;
-    const pct = isLazy
-      ? Math.round(((curCh + 1) / totalCh) * 100)
-      : (total > 1 ? Math.round(((tab.pageIdx + 1) / total) * 100) : 100);
+    const pageRatio = total > 1 ? Number((tab.pageIdx / (total - 1)).toFixed(4)) : 0;
+    const exactPct = isLazy
+      ? (((curCh + pageRatio) / Math.max(1, totalCh)) * 100)
+      : (total > 1 ? (((tab.pageIdx + 1) / total) * 100) : 100);
+    const pct = Math.max(0, Math.min(100, Math.round(exactPct)));
+    const exactPctStr = Math.max(0, Math.min(100, exactPct)).toFixed(2) + "%";
     book.progress = pct;
-    state.readingPositions[book.id] = { volIdx: tab.volIdx, chapterIdx: curCh, pageIdx: tab.pageIdx, lastReadAt: Date.now() };
+    const prevRec = state.readingPositions[book.id];
+    const nowTs = skipTimestampBump && prevRec && prevRec.lastReadAt ? prevRec.lastReadAt : Date.now();
+    tab.lastSyncedAt = nowTs;
+    state.readingPositions[book.id] = {
+      volIdx: tab.volIdx,
+      chapterIdx: curCh,
+      pageIdx: tab.pageIdx,
+      pageRatio,
+      progress: pct,
+      syncKey: normalizeBookSyncKey(book.title, book.format),
+      blobHash: book.blobHash || "",
+      title: book.title,
+      format: book.format,
+      lastReadAt: nowTs
+    };
     savePersisted();
 
     slider.max = String(Math.max(0, (isLazy ? totalCh : total) - 1));
@@ -6328,7 +6895,11 @@ ${renderCol(p1, tab.pageIdx)}
       barSubEl.textContent = chName || "沉浸阅读中";
     }
     const immPageEl = document.getElementById("immersive-page-info");
-    if (immPageEl) immPageEl.textContent = `${pageStr} · ${pct}%`;
+    if (immPageEl) immPageEl.textContent = `${tab.pageIdx + 1}/${total}   ${exactPctStr}`;
+    const immBookBackBtn = document.getElementById("imm-book-back-btn");
+    if (immBookBackBtn) immBookBackBtn.textContent = `‹ ${book.title}`;
+    const immTopCh = document.getElementById("imm-top-chapter");
+    if (immTopCh) immTopCh.textContent = chName || "";
     const mins = Math.floor(state.readSeconds / 60);
     readerStatusLeft.textContent = `${book.format} · 点击左右侧翻页 · 本次已读 ${mins} 分钟`;
 
@@ -6433,24 +7004,21 @@ ${renderCol(p1, tab.pageIdx)}
 
     if (state.drawerTab === "toc") {
       drawerContent.innerHTML = `
-        <div style="margin-bottom:10px; font-weight:700; color:var(--reader-ink);">分卷与章节</div>
+        <div class="drawer-book-heading">${escapeHtml(book.title)}</div>
         ${book.volumes.map((v, vIdx) => `
-          <div class="drawer-item" style="border-color:${vIdx === tab.volIdx ? "var(--teal)" : "var(--reader-border)"};">
-            <div style="font-weight:700; margin-bottom:6px;">${escapeHtml(v.volTitle)}</div>
+          <div style="margin-bottom:10px;">
+            <div style="font-size:12px; font-weight:700; color:var(--reader-mute); padding:6px 4px; background:rgba(128,128,134,0.08); border-radius:6px; margin-bottom:4px;">${escapeHtml(v.volTitle)}</div>
             ${((v.isLazyEpub && v.spine) || (v.isLazyTxt && v.txtChapters)) ? (() => {
               const list = v.isLazyEpub ? v.spine : v.txtChapters;
               const isCurVol = vIdx === tab.volIdx;
               const cur = isCurVol ? (tab.chapterIdx || 0) : -1;
-              const start = isCurVol ? Math.max(0, cur - 40) : 0;
-              const end = Math.min(list.length, start + 140);
+              const start = isCurVol ? Math.max(0, cur - 50) : 0;
+              const end = Math.min(list.length, start + 180);
               const slice = list.slice(start, end);
-              return `<div style="font-size:11.5px;color:var(--reader-mute);margin-bottom:6px;">共 ${list.length} 章（当前定位第 ${start + 1}–${end} 章）</div>` +
+              return `<div style="font-size:11px;color:var(--reader-mute);padding:2px 4px 6px;">共 ${list.length} 章（显示第 ${start + 1}–${end} 章）</div>` +
                 slice.map((ch, off) => {
                   const isAct = isCurVol && (start + off === cur);
-                  return `
-                  <div style="margin:3px 0;">
-                    <button class="link-btn ${isAct ? "toc-active" : ""}" ${isAct ? 'data-toc-active="1"' : ""} data-jump-v="${vIdx}" data-jump-ch="${start + off}" type="button">${isAct ? "▶ " : "• "}${escapeHtml(ch.title)}</button>
-                  </div>`;
+                  return `<button class="toc-row-btn ${isAct ? "toc-active" : ""}" ${isAct ? 'data-toc-active="1"' : ""} data-jump-v="${vIdx}" data-jump-ch="${start + off}" type="button">${escapeHtml(ch.title)}</button>`;
                 }).join("");
             })() : (v.pages && v.pages.length ? (() => {
               const chStarts = v.pages.map((p, pIdx) => ({ p, pIdx })).filter(x => x.p.showChapterTitle !== false && !(x.p.chapter || "").endsWith("· 续"));
@@ -6462,13 +7030,10 @@ ${renderCol(p1, tab.pageIdx)}
               }
               return chStarts.map(({ p, pIdx }, k) => {
                 const isAct = (k === activeStartIdx);
-                return `
-                  <div style="margin:3px 0;">
-                    <button class="link-btn ${isAct ? "toc-active" : ""}" ${isAct ? 'data-toc-active="1"' : ""} data-jump-v="${vIdx}" data-jump-p="${pIdx}" type="button">${isAct ? "▶ " : "• "}${escapeHtml(p.chapter)}</button>
-                  </div>`;
+                return `<button class="toc-row-btn ${isAct ? "toc-active" : ""}" ${isAct ? 'data-toc-active="1"' : ""} data-jump-v="${vIdx}" data-jump-p="${pIdx}" type="button">${escapeHtml(p.chapter)}</button>`;
               }).join("");
             })() : `
-              <button class="link-btn ${vIdx === tab.volIdx ? "toc-active" : ""}" ${vIdx === tab.volIdx ? 'data-toc-active="1"' : ""} data-jump-v="${vIdx}" data-jump-p="0" type="button">${vIdx === tab.volIdx ? "▶ " : "• "}进入本卷漫画（${(v.mangaPages || []).length} 页）</button>
+              <button class="toc-row-btn ${vIdx === tab.volIdx ? "toc-active" : ""}" ${vIdx === tab.volIdx ? 'data-toc-active="1"' : ""} data-jump-v="${vIdx}" data-jump-p="0" type="button">进入本卷漫画（${(v.mangaPages || []).length} 页）</button>
             `)}
           </div>
         `).join("")}
@@ -6859,6 +7424,25 @@ ${renderCol(p1, tab.pageIdx)}
     if (brRange) brRange.value = String(br);
     if (brVal) brVal.textContent = br + "%";
     if (readerCanvasWrap) readerCanvasWrap.style.filter = br < 100 ? `brightness(${br / 100})` : "";
+    const ps = Number(state.paraSpacing || 0.95);
+    document.documentElement.style.setProperty("--reader-para-gap", ps.toFixed(2) + "em");
+    const psRange = document.getElementById("para-spacing-range");
+    const psVal = document.getElementById("para-spacing-val");
+    if (psRange) psRange.value = String(ps);
+    if (psVal) psVal.textContent = ps.toFixed(2) + "em";
+    document.body.classList.toggle("eye-care-on", Boolean(state.eyeCare));
+    const ecChk = document.getElementById("eyecare-toggle-chk");
+    if (ecChk) ecChk.checked = Boolean(state.eyeCare);
+    const ftBtn = document.getElementById("float-tts-btn");
+    if (ftBtn) ftBtn.classList.toggle("hidden-float", state.showFloatTts === false);
+    const qftBtn = document.getElementById("quick-float-tts-btn");
+    if (qftBtn) qftBtn.classList.toggle("active", state.showFloatTts !== false);
+    const qDual = document.getElementById("quick-dual-pill-btn");
+    if (qDual) qDual.classList.toggle("active", Boolean(state.dualPage));
+    const qScroll = document.getElementById("quick-scroll-pill-btn");
+    if (qScroll) qScroll.classList.toggle("active", Boolean(state.scrollMode));
+    const qTurn = document.getElementById("quick-turn-mode-btn");
+    if (qTurn) qTurn.textContent = state.pageTurnMode === "none" ? "无动画直切" : "仿真翻页";
   }
   document.getElementById("theme-chips").querySelectorAll(".opt-chip").forEach(btn => {
     btn.addEventListener("click", () => {
@@ -7024,6 +7608,8 @@ ${renderCol(p1, tab.pageIdx)}
     state.ttsSpeaking = false;
     ttsBtn.classList.remove("active");
     ttsBtn.textContent = "🔊";
+    const ft = document.getElementById("float-tts-btn");
+    if (ft) ft.classList.remove("speaking");
   }
   ttsBtn.addEventListener("click", async () => {
     if (!window.speechSynthesis) { showToast("当前内核暂不支持语音朗读"); return; }
@@ -7287,7 +7873,7 @@ ${renderCol(p1, tab.pageIdx)}
 
   function buildSyncPayload() {
     return {
-      schema: "studyreader-sync-v1.4.0",
+      schema: "studyreader-sync-v1.4.1",
       updatedAt: Date.now(),
       exportedAt: new Date().toISOString(),
       deskBookId: state.deskBookId,
@@ -7322,6 +7908,21 @@ ${renderCol(p1, tab.pageIdx)}
       if (!lPos || (Number(rPos.lastReadAt || 0) > Number(lPos.lastReadAt || 0))) {
         merged[bookId] = rPos;
       }
+      // Cross-ID syncKey / blobHash propagation so independently imported copies stay in sync
+      const rHash = rPos.blobHash ? String(rPos.blobHash).toLowerCase() : "";
+      const rKey = rPos.syncKey || normalizeBookSyncKey(rPos.title, rPos.format);
+      if (rHash || rKey) {
+        for (const [lId, existingPos] of Object.entries(merged)) {
+          if (lId === bookId || !existingPos) continue;
+          const eHash = existingPos.blobHash ? String(existingPos.blobHash).toLowerCase() : "";
+          const eKey = existingPos.syncKey || normalizeBookSyncKey(existingPos.title, existingPos.format);
+          if ((rHash && eHash && rHash === eHash) || (rKey && eKey && rKey === eKey)) {
+            if (Number(rPos.lastReadAt || 0) > Number(existingPos.lastReadAt || 0)) {
+              merged[lId] = Object.assign({}, rPos);
+            }
+          }
+        }
+      }
     }
     return merged;
   }
@@ -7338,6 +7939,8 @@ ${renderCol(p1, tab.pageIdx)}
         if (Array.isArray(remote.annotations)) state.annotations = remote.annotations;
         if (Array.isArray(remote.vocab)) state.vocab = remote.vocab;
         if (Array.isArray(remote.passwordVault)) state.passwordVault = remote.passwordVault;
+        if (Array.isArray(remote.cloudBooks)) reconcileRemoteCloudBooks(remote.cloudBooks);
+        applyReadingPositionsToLibraryAndTabs(true);
       }
       return;
     }
@@ -7365,6 +7968,7 @@ ${renderCol(p1, tab.pageIdx)}
     if (Array.isArray(remote.cloudBooks)) {
       reconcileRemoteCloudBooks(remote.cloudBooks);
     }
+    applyReadingPositionsToLibraryAndTabs(true);
   }
 
   const syncTabAliyun = document.getElementById("sync-tab-aliyun");
@@ -8387,7 +8991,7 @@ ${renderCol(p1, tab.pageIdx)}
   const quickNightBtn = document.getElementById("quick-night-btn");
   if (quickNightBtn) {
     quickNightBtn.addEventListener("click", () => {
-      state.theme = state.theme === "theme-dark" ? "theme-sepia" : "theme-dark";
+      state.theme = (state.theme === "theme-dark" || state.theme === "theme-oled") ? "theme-white" : "theme-dark";
       state.prefsUpdatedAt = Date.now();
       applyPersistedReaderPrefs();
       savePersisted(true);
@@ -8395,7 +8999,7 @@ ${renderCol(p1, tab.pageIdx)}
   }
 
   // ==================== v1.3.2 IN-APP VERSION CHECK & CROSS-PLATFORM UPDATER ====================
-  const APP_VERSION = "1.4.0";
+  const APP_VERSION = "1.4.1";
   const UPDATE_REPO = "kxsswd/study-reader";
   const PWA_VERSION_URL = "https://kxsswd.github.io/study-reader/version.json";
   let _latestUpdateInfo = null;
@@ -8758,6 +9362,126 @@ ${renderCol(p1, tab.pageIdx)}
     }, { passive: true });
   })();
 
+
+  // ==================== v1.4.1 NEW UI CONTROLS WIRING ====================
+  const fontDecBtn = document.getElementById("font-dec-btn");
+  const fontIncBtn = document.getElementById("font-inc-btn");
+  function bumpFontSize(delta) {
+    state.fontSize = Math.max(14, Math.min(30, Number(state.fontSize || 20) + delta));
+    applyPersistedReaderPrefs();
+    savePersisted(true);
+    scheduleReflow();
+  }
+  if (fontDecBtn) fontDecBtn.addEventListener("click", () => bumpFontSize(-1));
+  if (fontIncBtn) fontIncBtn.addEventListener("click", () => bumpFontSize(1));
+
+  const fontSpacingToggleBtn = document.getElementById("font-spacing-toggle-btn");
+  const fontSpacingSubpanel = document.getElementById("font-spacing-subpanel");
+  if (fontSpacingToggleBtn && fontSpacingSubpanel) {
+    fontSpacingToggleBtn.addEventListener("click", () => {
+      const open = fontSpacingSubpanel.classList.toggle("open");
+      fontSpacingToggleBtn.classList.toggle("active", open);
+      fontSpacingToggleBtn.textContent = open ? "收起间距 ⌄" : "字体与间距 ›";
+    });
+  }
+
+  const paraSpacingRange = document.getElementById("para-spacing-range");
+  if (paraSpacingRange) {
+    paraSpacingRange.addEventListener("input", (e) => {
+      state.paraSpacing = Number(e.target.value);
+      applyPersistedReaderPrefs();
+      savePersisted();
+      scheduleReflow();
+    });
+    paraSpacingRange.addEventListener("change", () => savePersisted(true));
+  }
+
+  const brightnessResetBtn = document.getElementById("brightness-reset-btn");
+  if (brightnessResetBtn) {
+    brightnessResetBtn.addEventListener("click", () => {
+      state.brightness = 100;
+      applyPersistedReaderPrefs();
+      savePersisted(true);
+    });
+  }
+
+  const eyeCareChk = document.getElementById("eyecare-toggle-chk");
+  if (eyeCareChk) {
+    eyeCareChk.addEventListener("change", () => {
+      state.eyeCare = eyeCareChk.checked;
+      applyPersistedReaderPrefs();
+      savePersisted(true);
+    });
+  }
+
+  const quickTurnModeBtn = document.getElementById("quick-turn-mode-btn");
+  if (quickTurnModeBtn) {
+    quickTurnModeBtn.addEventListener("click", () => {
+      state.pageTurnMode = state.pageTurnMode === "none" ? "curl" : "none";
+      if (pageTurnChips) {
+        pageTurnChips.querySelectorAll("[data-turn-mode]").forEach(b => b.classList.toggle("active", b.getAttribute("data-turn-mode") === state.pageTurnMode));
+      }
+      applyPersistedReaderPrefs();
+      savePersisted(true);
+      showToast(state.pageTurnMode === "none" ? "已切换为无动画直切" : "已切换为仿真翻页");
+    });
+  }
+
+  const quickScrollPillBtn = document.getElementById("quick-scroll-pill-btn");
+  if (quickScrollPillBtn) {
+    quickScrollPillBtn.addEventListener("click", () => {
+      const sb = document.getElementById("scroll-mode-btn");
+      if (sb) sb.click();
+      applyPersistedReaderPrefs();
+    });
+  }
+
+  const quickDualPillBtn = document.getElementById("quick-dual-pill-btn");
+  if (quickDualPillBtn) {
+    quickDualPillBtn.addEventListener("click", () => {
+      state.dualPage = !state.dualPage;
+      applyPersistedReaderPrefs();
+      savePersisted(true);
+      renderReader();
+    });
+  }
+
+  const quickFloatTtsBtn = document.getElementById("quick-float-tts-btn");
+  if (quickFloatTtsBtn) {
+    quickFloatTtsBtn.addEventListener("click", () => {
+      state.showFloatTts = state.showFloatTts === false;
+      applyPersistedReaderPrefs();
+      savePersisted(true);
+      showToast(state.showFloatTts ? "已显示右下角悬浮「听」按钮" : "已隐藏悬浮「听」按钮");
+    });
+  }
+
+  const floatTtsBtn = document.getElementById("float-tts-btn");
+  if (floatTtsBtn) {
+    floatTtsBtn.addEventListener("click", () => {
+      if (ttsBtn) ttsBtn.click();
+      floatTtsBtn.classList.toggle("speaking", Boolean(state.ttsSpeaking));
+    });
+  }
+
+  const immBookBackBtnEl = document.getElementById("imm-book-back-btn");
+  if (immBookBackBtnEl) {
+    immBookBackBtnEl.addEventListener("click", () => {
+      const backBtn = document.getElementById("back-to-study-btn");
+      if (backBtn) backBtn.click();
+    });
+  }
+
+  const drawerScrollToggleBtn = document.getElementById("drawer-scroll-toggle-btn");
+  if (drawerScrollToggleBtn) {
+    drawerScrollToggleBtn.addEventListener("click", () => {
+      if (!drawerContent) return;
+      const atBottom = drawerContent.scrollTop + drawerContent.clientHeight >= drawerContent.scrollHeight - 40;
+      drawerContent.scrollTo({ top: atBottom ? 0 : drawerContent.scrollHeight, behavior: "smooth" });
+      drawerScrollToggleBtn.textContent = atBottom ? "↓ 去底部" : "↑ 回顶部";
+    });
+  }
+
   // v1.4.0: Guarantee pending settings flush before app exit / backgrounding
   window.addEventListener("pagehide", () => savePersisted(true));
   document.addEventListener("visibilitychange", () => {
@@ -8808,6 +9532,7 @@ ${renderCol(p1, tab.pageIdx)}
     if (state.deskBookId && !getBook(state.deskBookId)) {
       state.deskBookId = state.library.length ? state.library[0].id : null;
     }
+    applyReadingPositionsToLibraryAndTabs(false);
     updateVaultCount();
     renderShelf();
     renderDesk();

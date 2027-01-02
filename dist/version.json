@@ -1,6 +1,6 @@
 {
-  "version": "1.4.0",
-  "notes": "v1.4.0: 修复排版/主题退出重置；新增阿里云书本与漫画本体跨端同步（流式防OOM+SHA-256去重+按需下载）；首页新增新版本醒目提示横幅与原生微交互动效。",
+  "version": "1.4.1",
+  "notes": "v1.4.1: 全新极简素白护眼排版（默认20px黑体、6色圆形主题、护眼滤镜、悬浮听书、目录高亮与去底部）；彻底修复跨设备同步阅读进度不同步的4个底层Bug。",
   "release_url": "https://github.com/kxsswd/study-reader/releases/latest",
   "windows_exe": "",
   "android_apk": "",

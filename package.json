@@ -1,8 +1,8 @@
 {
   "name": "study-reader",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "private": true,
-  "description": "木案 StudyReader v1.4 — 拟物书房跨端本地阅读器（支持书本漫画多端同步）",
+  "description": "木案 StudyReader v1.4.1 — 极简护眼排版与跨端进度精准同步",
   "scripts": {
     "tauri": "tauri",
     "dev": "tauri dev",
